@@ -6,7 +6,7 @@ import { ALUR, type Tugas } from "@/lib/alur";
 import { cariLembar } from "@/lib/lembar";
 import { hitungSemua, hitungTahap, ubahCentang, useCentang } from "@/lib/progres";
 import { BatangProgres } from "./batang-progres";
-import { IkonPanah } from "./ikon";
+import { IkonPanah, IkonWa } from "./ikon";
 
 export function AlurSkripsi() {
   const centang = useCentang();
@@ -137,7 +137,7 @@ function ItemTugas({
             )}
           </details>
         )}
-        {(tugas.lembar || tugas.tautan) && (
+        {(tugas.lembar || tugas.pesan || tugas.tautan) && (
           <div className="flex flex-wrap gap-2 pt-1">
             {tugas.lembar?.map((kode) => (
               <Link
@@ -148,6 +148,14 @@ function ItemTugas({
                 Isi {cariLembar(kode)?.label.toLowerCase()} <IkonPanah />
               </Link>
             ))}
+            {tugas.pesan && (
+              <Link
+                href={`/pesan#${tugas.pesan}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-wa px-4 text-sm font-bold text-white hover:bg-wa-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wa"
+              >
+                <IkonWa /> Buat pesan
+              </Link>
+            )}
             {tugas.tautan && (
               <a
                 href={tugas.tautan.url}

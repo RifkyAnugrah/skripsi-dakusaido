@@ -1,4 +1,5 @@
 import type { KodeLembar } from "./lembar";
+import type { JenisPesan } from "./pesan";
 
 export type Tugas = {
   /** Kunci penyimpanan centang. Jangan diubah setelah web dipakai, supaya centang lama tidak hilang. */
@@ -9,6 +10,8 @@ export type Tugas = {
   berkas?: string[];
   /** Lembar di web ini yang bisa langsung diisi untuk tugas tersebut. */
   lembar?: KodeLembar[];
+  /** Jenis pesan WhatsApp ke dosen yang cocok untuk tugas ini. */
+  pesan?: JenisPesan;
   tautan?: { label: string; url: string };
 };
 
@@ -77,6 +80,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-bimbingan-2",
         judul: "Bimbingan dengan Pembimbing II",
+        pesan: "bimbingan",
         catatan: "Minta tanda tangan pengesahan saat proposal sudah disetujui.",
         berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal"],
       },
@@ -84,6 +88,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-bimbingan-1",
         judul: "Bimbingan dengan Pembimbing I",
+        pesan: "bimbingan",
         berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal", "KRS"],
       },
       { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
@@ -117,6 +122,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
+        pesan: "seminar",
         catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
       },
       { id: "proposal-cetak-berita-acara", judul: "Cetak berita acara seminar proposal" },
@@ -128,6 +134,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-ttd-berita-acara",
         judul: "Lengkapi nilai dan tanda tangan berita acara",
+        pesan: "tanda-tangan",
         catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
       },
       {
@@ -155,6 +162,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-bimbingan-penguji",
         judul: "Bimbingan revisi dengan Penguji I dan II",
+        pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi proposal"],
       },
       { id: "hasil-acc-penguji", judul: "Revisi proposal disetujui kedua penguji" },
@@ -221,6 +229,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-bimbingan-pembimbing",
         judul: "Bimbingan hasil dengan Pembimbing I dan II",
+        pesan: "bimbingan",
         berkas: [
           "Naskah",
           "Lembar konsultasi",
@@ -341,6 +350,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
+        pesan: "seminar",
         catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
       },
       { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil" },
@@ -348,6 +358,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-ttd-berita-acara",
         judul: "Lengkapi nilai dan tanda tangan berita acara",
+        pesan: "tanda-tangan",
         catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
       },
       {
@@ -377,12 +388,14 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-bimbingan-penguji",
         judul: "Bimbingan revisi dengan Penguji I dan II",
+        pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi hasil"],
       },
       { id: "tutup-acc-penguji", judul: "Revisi hasil disetujui kedua penguji" },
       {
         id: "tutup-bimbingan-pembimbing",
         judul: "Bimbingan akhir dengan Pembimbing I dan II",
+        pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi hasil", "Lembar pengesahan skripsi"],
       },
       { id: "tutup-acc-pembimbing", judul: "Skripsi disetujui kedua pembimbing" },
@@ -410,6 +423,7 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
+        pesan: "seminar",
         catatan: "Paling lambat dua hari sebelum ujian, lalu ingatkan lagi pada harinya.",
       },
       {
@@ -503,6 +517,7 @@ export const ALUR: Tahap[] = [
       {
         id: "sebar-ttd-dosen",
         judul: "Minta tanda tangan pembimbing dan penguji",
+        pesan: "tanda-tangan",
         catatan: "Sekalian tanyakan apakah skripsinya diminta dalam bentuk cetak atau file.",
       },
       {
