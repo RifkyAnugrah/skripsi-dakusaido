@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "ping-supabase-03": {
+      "schedule": "0 3 * * *",
+      "timezone": "Asia/Makassar",
+      "path": "/api/ping",
+      "requestMethod": "GET"
+    },
+    "ping-supabase-09": {
+      "schedule": "0 9 * * *",
+      "timezone": "Asia/Makassar",
+      "path": "/api/ping",
+      "requestMethod": "GET"
+    },
+    "ping-supabase-15": {
+      "schedule": "0 15 * * *",
+      "timezone": "Asia/Makassar",
+      "path": "/api/ping",
+      "requestMethod": "GET"
+    },
+    "ping-supabase-21": {
+      "schedule": "0 21 * * *",
+      "timezone": "Asia/Makassar",
+      "path": "/api/ping",
+      "requestMethod": "GET"
+    }
+  }
+}
