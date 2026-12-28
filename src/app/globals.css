@@ -180,16 +180,30 @@ body {
   }
 }
 
-/* Di layar lebar pos berkelok ke samping, tiga per baris dan sama tinggi. */
+/* Di layar lebar pos berkelok ke samping, sampai lima per baris dan sama tinggi. */
 @media (width >= 64rem) {
   .peta {
     --lebar: 0rem;
   }
 
   .peta-kelok {
+    /* Garis tengah pos, cincin di sekelilingnya, dan jarak cincin ke titik jalur. */
+    --bulat: 3.75rem;
+    --cincin: calc(var(--bulat) * 1.4);
+    --jarak: 0.75rem;
     display: grid;
     grid-template-columns: repeat(var(--kolom), minmax(0, 1fr));
     grid-auto-rows: 1fr;
+    max-width: calc(var(--kolom) * 18rem);
+    margin-inline: auto;
+  }
+
+  .peta-kelok[data-baris="1"] {
+    --bulat: 5rem;
+  }
+
+  .peta-kelok[data-baris="1"][data-sedikit] {
+    --bulat: 6rem;
   }
 
   .peta-kelok > li {

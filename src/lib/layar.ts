@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-/** Sama dengan `lg` di Tailwind: mulai lebar ini peta dan isi pos tampil berdampingan. */
+/** Sama dengan `lg` di Tailwind: mulai lebar ini pos di peta berjajar ke samping. */
 const LEBAR = "(min-width: 64rem)";
 
 export const layarLebar = () => window.matchMedia(LEBAR).matches;

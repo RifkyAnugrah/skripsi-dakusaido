@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import type { Dunia, Pos } from "@/lib/alur";
+import { SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
+import { useLayarLebar } from "@/lib/layar";
 import { hitungTahap, posBerikut, type Centang } from "@/lib/progres";
 import { Confetti } from "./confetti";
 import { Bintang, IkonPosPeta, IkonTutup, SatuBintang } from "./ikon-peta";
@@ -12,7 +13,7 @@ const gayaTombol =
 /** Yang baru saja diselesaikan dan sedang dirayakan. */
 export type Rayakan = "pos" | "dunia" | undefined;
 
-/** Panel di HP: naik dari bawah, atau dialog di tengah di tablet. */
+/** Naik dari bawah di HP, di tengah layar mulai dari tablet. */
 export function DialogPos({
   terbuka,
   dunia,
@@ -45,16 +46,15 @@ export function DialogPos({
         // Peristiwa tertunda dari penutupan sebelumnya, padahal panel sudah dibuka lagi.
         if (!e.currentTarget.open) saatTutup();
       }}
-      className="panel stiker mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-3xl bg-kartu p-0 text-tinta backdrop:bg-black/60 open:flex sm:m-auto sm:max-h-[min(46rem,calc(100dvh-3rem))] sm:max-w-xl sm:rounded-3xl"
+      className="panel stiker mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-3xl bg-kartu p-0 text-tinta backdrop:bg-black/60 open:flex sm:m-auto sm:max-h-[min(46rem,calc(100dvh-3rem))] sm:max-w-xl sm:rounded-3xl lg:max-h-[85dvh] lg:max-w-160"
     >
       {terbuka && children}
     </dialog>
   );
 }
 
-/** Isi pos beserta perayaannya; dipakai di dialog HP dan di kolom kanan layar lebar. */
+/** Isi pos beserta perayaannya. */
 export function IsiPos({
-  idJudul,
   dunia,
   pos,
   centang,
@@ -62,11 +62,9 @@ export function IsiPos({
   rayakan,
   saatUbah,
   saatTutup,
-  saatSelesaiRayakan,
   saatLanjut,
   saatPindahPos,
 }: {
-  idJudul: string;
   dunia: Dunia;
   pos: Pos;
   centang: Centang;
@@ -74,14 +72,12 @@ export function IsiPos({
   berikutnya?: Dunia;
   rayakan: Rayakan;
   saatUbah: (id: string, selesai: boolean) => void;
-  /** Kosong bila panelnya menetap di halaman. */
-  saatTutup?: () => void;
-  saatSelesaiRayakan: () => void;
+  saatTutup: () => void;
   saatLanjut: (tujuan: Dunia) => void;
   /** Mengganti isi panel tanpa menutupnya. */
   saatPindahPos: (tujuan: { dunia: Dunia; pos: Pos }) => void;
 }) {
-  const tutup = saatTutup ?? saatSelesaiRayakan;
+  const lebar = useLayarLebar();
   const h = hitungTahap(pos, centang);
   const lanjutan = h.tuntas ? posBerikut(centang, pos.kode) : undefined;
 
@@ -93,7 +89,7 @@ export function IsiPos({
           <span className="stiker warna-dunia bintang-muncul grid size-28 place-items-center rounded-full">
             <SatuBintang className="size-16" />
           </span>
-          <h2 id={idJudul} className="huruf-judul text-3xl text-balance">
+          <h2 id="judul-panel" className="huruf-judul text-3xl text-balance">
             {berikutnya ? `${dunia.nama} selesai!` : "Semua tahap selesai!"}
           </h2>
           <p role="status" className="max-w-sm text-pretty text-redup">
@@ -109,7 +105,7 @@ export function IsiPos({
                 data-dunia={berikutnya.kode}
                 onClick={() => {
                   saatLanjut(berikutnya);
-                  saatTutup?.();
+                  saatTutup();
                 }}
                 className={`${gayaTombol} warna-dunia`}
               >
@@ -119,10 +115,10 @@ export function IsiPos({
             <button
               type="button"
               autoFocus={!berikutnya}
-              onClick={tutup}
+              onClick={saatTutup}
               className={`${gayaTombol} bg-kartu text-tinta`}
             >
-              {saatTutup ? "Lihat peta" : "Lihat tugasnya"}
+              Lihat peta
             </button>
           </div>
         </div>
@@ -133,33 +129,27 @@ export function IsiPos({
           <div className="warna-dunia flex items-center gap-3 border-b-[2.5px] border-tepi px-4 py-3 sm:px-6">
             <IkonPosPeta nama={pos.ikon} className="size-8 shrink-0" />
             <div className="min-w-0 flex-1">
-              <h2 id={idJudul} tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none">
+              <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none">
                 {pos.nama}
               </h2>
               <p className="text-sm font-semibold">
                 {h.selesai} dari {h.jumlah} tugas selesai
               </p>
             </div>
-            {saatTutup && (
-              <button
-                type="button"
-                onClick={saatTutup}
-                aria-label="Tutup"
-                className="tombol-3d grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-kartu text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-arang"
-              >
-                <IkonTutup />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={saatTutup}
+              aria-label="Tutup"
+              className="tombol-3d grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-kartu text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-arang"
+            >
+              <IkonTutup />
+            </button>
           </div>
           <div key={pos.kode} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
-            {pos.panduan && (
+            {pos.panduan && !lebar && (
               <section className="mt-4 rounded-2xl bg-biru-muda p-4">
                 <h3 className="font-extrabold">Belum punya judul? Mulai dari sini</h3>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-pretty">
-                  {pos.panduan.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ol>
+                <Panduan isi={pos.panduan} />
               </section>
             )}
             <ul className="divide-y-2 divide-garis">
@@ -172,6 +162,16 @@ export function IsiPos({
                 />
               ))}
             </ul>
+            {pos.panduan && lebar && (
+              <details className="mt-2 rounded-2xl bg-biru-muda px-4">
+                <summary className="min-h-11 cursor-pointer py-2.5 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus">
+                  Belum punya judul? Mulai dari sini
+                </summary>
+                <div className="pb-4">
+                  <Panduan isi={pos.panduan} />
+                </div>
+              </details>
+            )}
           </div>
           <div role="status">
             {h.tuntas && (
@@ -181,30 +181,78 @@ export function IsiPos({
                   <Bintang jumlah={3} muncul={rayakan === "pos"} ukuran="size-8" />
                   <p className="huruf-judul mt-1 text-lg">Mantap, pos ini beres!</p>
                 </div>
-                {lanjutan ? (
+                {lebar ? null : lanjutan ? (
                   <button
                     type="button"
                     data-dunia={lanjutan.dunia.kode}
                     onClick={() => {
                       saatPindahPos(lanjutan);
-                      document.getElementById(idJudul)?.focus();
+                      document.getElementById("judul-panel")?.focus();
                     }}
                     className={`${gayaTombol} warna-dunia`}
                   >
                     Lanjut: {lanjutan.pos.nama}
                   </button>
                 ) : (
-                  saatTutup && (
-                    <button type="button" onClick={saatTutup} className={`${gayaTombol} warna-dunia`}>
-                      Kembali ke peta
-                    </button>
-                  )
+                  <button type="button" onClick={saatTutup} className={`${gayaTombol} warna-dunia`}>
+                    Kembali ke peta
+                  </button>
                 )}
               </div>
             )}
           </div>
+          {lebar && <PindahPos pos={pos} tuntas={h.tuntas} saatPindah={saatPindahPos} />}
         </>
       )}
     </>
+  );
+}
+
+const Panduan = ({ isi }: { isi: readonly string[] }) => (
+  <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-pretty">
+    {isi.map((p) => (
+      <li key={p}>{p}</li>
+    ))}
+  </ol>
+);
+
+/** Ke pos di sebelahnya tanpa menutup panel; menyambung juga ke tahap lain. */
+function PindahPos({
+  pos,
+  tuntas,
+  saatPindah,
+}: {
+  pos: Pos;
+  tuntas: boolean;
+  saatPindah: (tujuan: { dunia: Dunia; pos: Pos }) => void;
+}) {
+  const i = SEMUA_POS.findIndex((x) => x.pos === pos);
+  return (
+    <nav aria-label="Pindah pos" className="grid grid-cols-2 gap-4 border-t-[2.5px] border-tepi px-6 pt-3 pb-4">
+      {[
+        { nama: "Pos sebelumnya", tujuan: SEMUA_POS[i - 1], gaya: "col-start-1 text-left", utama: false },
+        { nama: "Pos berikutnya", tujuan: SEMUA_POS[i + 1], gaya: "col-start-2 text-right", utama: tuntas },
+      ].map(
+        ({ nama, tujuan, gaya, utama }) =>
+          tujuan && (
+            <button
+              key={nama}
+              type="button"
+              data-dunia={tujuan.dunia.kode}
+              onClick={() => {
+                saatPindah(tujuan);
+                // Judulnya difokuskan supaya pembaca layar membacakan pos yang baru.
+                document.getElementById("judul-panel")?.focus();
+              }}
+              className={`tombol-3d min-h-12 min-w-0 cursor-pointer rounded-xl px-4 py-1.5 leading-tight focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus ${gaya} ${
+                utama ? "warna-dunia" : "bg-kartu text-tinta"
+              }`}
+            >
+              <span className="block text-xs font-semibold">{nama}</span>
+              <span className="block truncate font-bold">{tujuan.pos.nama}</span>
+            </button>
+          ),
+      )}
+    </nav>
   );
 }
