@@ -220,7 +220,8 @@ export async function masuk(): Promise<boolean> {
     const { error } = await (await ambilKlien()).auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + window.location.pathname,
+        // Tombolnya di /masuk, tetapi alamat kembalinya tetap yang sudah terdaftar.
+        redirectTo: `${window.location.origin}/alur`,
         // Di komputer bersama, akunnya harus selalu dipilih sendiri.
         queryParams: { prompt: "select_account" },
       },

@@ -52,7 +52,7 @@ const garis = {
 const TEMA: { kode: Tema; label: string; ikon: ReactNode }[] = [
   {
     kode: "perangkat",
-    label: "Ikuti perangkat",
+    label: "Perangkat",
     ikon: (
       <svg {...garis}>
         <path d="M4 5h16v11H4zM9 20h6M12 16v4" />
@@ -80,11 +80,11 @@ const TEMA: { kode: Tema; label: string; ikon: ReactNode }[] = [
   },
 ];
 
-/** Pilihan tema di kepala semua halaman. */
-export function PilihTema() {
-  const tema = useSyncExternalStore(dengarkan, baca, () => "perangkat" as const);
+const useTema = () => useSyncExternalStore(dengarkan, baca, () => "perangkat" as const);
 
-  // Bilah alamat browser di HP mengikuti tema yang dipilih sendiri.
+/** Bilah alamat browser di HP mengikuti tema yang dipilih sendiri. Dipasang di semua halaman. */
+export function WarnaBilah() {
+  const tema = useTema();
   useEffect(() => {
     if (tema === "perangkat") return;
     const meta = document.createElement("meta");
@@ -93,16 +93,19 @@ export function PilihTema() {
     document.head.prepend(meta);
     return () => meta.remove();
   }, [tema]);
+  return null;
+}
 
+export function PilihTema() {
+  const tema = useTema();
   return (
-    <fieldset className="shrink-0">
+    <fieldset>
       <legend className="sr-only">Tema tampilan</legend>
-      <div className="flex rounded-2xl border-[2.5px] border-tepi bg-latar p-0.5">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-lembut p-1">
         {TEMA.map((t) => (
           <label
             key={t.kode}
-            title={t.label}
-            className="flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl sm:w-11 transition-colors hover:bg-lapis has-checked:bg-biru has-checked:text-arang has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-tinta"
+            className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-transparent text-xs font-extrabold text-redup transition-colors hover:text-tinta has-checked:border-garis has-checked:bg-kartu has-checked:text-tautan has-focus-visible:outline-3 has-focus-visible:outline-fokus"
           >
             <input
               type="radio"
@@ -112,7 +115,7 @@ export function PilihTema() {
               onChange={() => ubahTema(t.kode)}
             />
             {t.ikon}
-            <span className="sr-only">{t.label}</span>
+            {t.label}
           </label>
         ))}
       </div>

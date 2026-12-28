@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { DaftarBerkas } from "@/components/daftar-berkas";
 import { HakCipta } from "@/components/hak-cipta";
 import { IkonPanah } from "@/components/ikon";
+import { Kartu } from "@/components/kartu";
+import { TautanTombol } from "@/components/tombol";
 
 export const metadata: Metadata = {
   title: "Berkas | Skripsi Dakusaido",
@@ -12,24 +13,21 @@ export const metadata: Metadata = {
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:max-w-322 lg:py-10">
-        <h1 className="huruf-judul text-3xl sm:text-4xl">Berkas pelengkap</h1>
-        <p className="mt-3 mb-8 text-pretty text-redup">
+      <main className="mx-auto max-w-264 px-4 pt-4 pb-10 lg:p-8">
+        <h1 className="huruf-judul text-[1.375rem] leading-tight sm:text-[1.625rem]">Berkas pelengkap</h1>
+        <p className="mt-1 mb-5 text-sm text-pretty text-redup">
           Unduh berkasnya, lalu isi sendiri. Pastikan ke admin jurusan bahwa formatnya masih berlaku.
         </p>
         <DaftarBerkas />
-        <section className="mt-8 lg:stiker rounded-2xl bg-biru-muda p-4 sm:p-6">
-          <h2 className="text-lg font-bold">Lembar konsultasi dan pengesahan</h2>
-          <p className="mt-1 mb-4 text-pretty">
+        <Kartu className="mt-5 p-4 sm:p-6">
+          <h2 className="font-extrabold">Lembar konsultasi dan pengesahan</h2>
+          <p className="mt-1 mb-4 text-sm text-pretty text-redup">
             Lembar ini tidak perlu diunduh kosong. Isi datanya di web ini, lalu simpan hasilnya sebagai PDF.
           </p>
-          <Link
-            href="/isi"
-            className="lg:tombol-3d inline-flex min-h-11 items-center gap-2 rounded-lg bg-biru px-4 text-sm font-bold text-arang hover:bg-biru-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
-          >
+          <TautanTombol href="/isi">
             Isi lembar <IkonPanah />
-          </Link>
-        </section>
+          </TautanTombol>
+        </Kartu>
       </main>
       <HakCipta className="pb-8" />
     </>

@@ -1,19 +1,15 @@
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { posMilik, SEMUA_TUGAS } from "@/lib/alur";
 import type { KodeLembar } from "@/lib/lembar";
 import { ubahCentang, useCentang } from "@/lib/progres";
 import { IkonCentang } from "./ikon-peta";
+import { TautanTombol, Tombol } from "./tombol";
 
 /** Tugas yang mengantar pengguna ke /isi, dari alamat `?tugas=`; kosong bila tidak dari peta. */
 function useTugasAsal() {
   const id = useSearchParams().get("tugas");
   return SEMUA_TUGAS.find((t) => t.id === id);
 }
-
-const gayaTombol =
-  "tombol-3d inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta";
 
 const PanahKiri = () => (
   <svg
@@ -34,10 +30,10 @@ export function KembaliKePeta() {
   const tugas = useTugasAsal();
   if (!tugas) return null;
   return (
-    <div className="mx-auto mb-5 max-w-7xl text-left lg:m-0 lg:shrink-0">
-      <Link href={`/alur#${posMilik(tugas.id)}`} className={`${gayaTombol} bg-kartu text-tinta`}>
+    <div className="mb-4">
+      <TautanTombol href={`/alur#${posMilik(tugas.id)}`}>
         <PanahKiri /> Kembali ke peta
-      </Link>
+      </TautanTombol>
     </div>
   );
 }
@@ -52,8 +48,8 @@ export function TandaiSelesai({ kode }: { kode: KodeLembar }) {
   if (!tugas) return null;
   const selesai = !!centang[tugas.id];
   return (
-    <div className="mx-auto mb-4 max-w-lg rounded-xl bg-biru-muda p-3 text-sm">
-      <p className="font-semibold">{tugas.judul}</p>
+    <div className="mx-auto mb-4 max-w-lg rounded-2xl bg-lembut p-3 text-sm">
+      <p className="font-extrabold">{tugas.judul}</p>
       {!selesai && (tugas.lembar?.length ?? 0) > 1 && (
         <p>Tugas ini butuh {tugas.lembar?.length} lembar. Tandai kalau semuanya sudah dibuat.</p>
       )}
@@ -63,17 +59,13 @@ export function TandaiSelesai({ kode }: { kode: KodeLembar }) {
             <IkonCentang className="size-5" /> Selesai
           </p>
         ) : (
-          <button
-            type="button"
-            onClick={() => ubahCentang(tugas.id, true)}
-            className={`${gayaTombol} bg-emas text-arang`}
-          >
+          <Tombol jenis="utama" onClick={() => ubahCentang(tugas.id, true)}>
             <IkonCentang className="size-5" /> Tandai tugas selesai
-          </button>
+          </Tombol>
         )}
-        <Link href={`/alur#${posMilik(tugas.id)}`} className={`${gayaTombol} bg-kartu text-tinta`}>
+        <TautanTombol href={`/alur#${posMilik(tugas.id)}`}>
           Kembali ke peta
-        </Link>
+        </TautanTombol>
       </div>
     </div>
   );

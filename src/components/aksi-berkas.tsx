@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { IkonCetak, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
+import { Popup } from "./popup";
+import { gayaTombol, Tombol } from "./tombol";
 
 /** Di HP, PDF bisa langsung diteruskan ke WhatsApp lewat menu berbagi bawaan. */
 function bisaBagikanBerkas() {
@@ -110,15 +112,8 @@ export function useAksiBerkas(
   };
 }
 
-const gayaTombol =
-  "tombol-3d inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 " +
-  "text-sm font-bold sm:text-base " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus";
-
 /** Di HP ikon di atas teks, supaya ketiga tombol muat sampai layar 320 px. */
-const gayaBerjajar = `${gayaTombol} max-sm:flex-1 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2 max-sm:leading-none`;
-
-const gayaTerkunci = "disabled:cursor-not-allowed disabled:bg-garis disabled:text-redup";
+const berjajar = "flex-1 whitespace-nowrap px-1! max-sm:flex-col max-sm:gap-1 max-sm:leading-none sm:px-3!";
 
 /** Ketiga tombol terkunci sampai semua isian lengkap dan benar. */
 export function TombolAksi({
@@ -138,7 +133,7 @@ export function TombolAksi({
         type="submit"
         form="formulir"
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-biru text-arang`}
+        className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} text-sm! ${berjajar}`}
       >
         <IkonGoyang nama="unduh" ukuran={20} />
         Simpan PDF
@@ -147,7 +142,7 @@ export function TombolAksi({
         type="button"
         onClick={aksi.kirimWa}
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-wa text-white`}
+        className={`${gayaTombol({ jenis: "wa", ukuran: "md" })} text-sm! ${berjajar}`}
       >
         <IkonWa />
         Kirim ke WA
@@ -156,7 +151,7 @@ export function TombolAksi({
         type="button"
         onClick={aksi.cetak}
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} bg-kartu`}
+        className={`${gayaTombol({ ukuran: "md" })} text-sm! ${berjajar} max-w-24`}
       >
         <IkonCetak />
         Cetak
@@ -177,22 +172,9 @@ export function PanduanWa({
   namaLembar: string;
   onTutup: () => void;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    if (buka) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [buka]);
-
   return (
-    <dialog
-      ref={dialog}
-      onClose={onTutup}
-      onClick={(e) => e.target === e.currentTarget && onTutup()}
-      aria-labelledby="judul-wa"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-kartu p-0 text-tinta backdrop:bg-black/50"
-    >
-      <div className="p-6">
+    <Popup terbuka={buka} saatTutup={onTutup} idJudul="judul-wa" className="sm:max-w-md">
+      <div className="overflow-y-auto p-5 pb-6 sm:p-6">
         <h2 id="judul-wa" className="huruf-judul text-xl">
           PDF tersimpan, tinggal dilampirkan
         </h2>
@@ -210,20 +192,16 @@ export function PanduanWa({
             href={`https://wa.me/?text=${encodeURIComponent(`${namaLembar} (PDF terlampir)`)}`}
             target="_blank"
             rel="noreferrer"
-            className={`${gayaTombol} flex-1 bg-wa text-white`}
+            className={`${gayaTombol({ jenis: "wa", ukuran: "md" })} flex-1 whitespace-nowrap`}
           >
             <IkonWa />
             Buka WhatsApp
           </a>
-          <button
-            type="button"
-            onClick={onTutup}
-            className={`${gayaTombol} bg-kartu`}
-          >
+          <Tombol ukuran="md" onClick={onTutup}>
             Tutup
-          </button>
+          </Tombol>
         </div>
       </div>
-    </dialog>
+    </Popup>
   );
 }

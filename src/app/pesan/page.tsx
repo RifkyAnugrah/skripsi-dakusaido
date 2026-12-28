@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HakCipta } from "@/components/hak-cipta";
+import { Kartu } from "@/components/kartu";
 import { PesanDosen } from "@/components/pesan-dosen";
 
 export const metadata: Metadata = {
@@ -10,20 +11,18 @@ export const metadata: Metadata = {
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:max-w-322 lg:py-10">
-        <h1 className="huruf-judul text-3xl sm:text-4xl">Pesan ke dosen</h1>
-        <p className="mt-3 mb-8 text-pretty text-redup">
-          Pilih keperluannya, lalu buka pesannya di WhatsApp. Datamu sama dengan yang dipakai di lembar.
-        </p>
+      <main className="mx-auto max-w-264 px-4 pt-4 pb-10 lg:p-8">
+        <h1 className="huruf-judul text-[1.375rem] leading-tight sm:text-[1.625rem]">Pesan ke dosen</h1>
+        <p className="mt-1 mb-5 text-sm text-pretty text-redup">Pilih keperluannya, lalu buka di WhatsApp.</p>
         <PesanDosen />
-        <section className="mt-6 rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker">
-          <h2 className="huruf-judul text-xl">Tips menghubungi dosen</h2>
+        <Kartu className="mt-5 p-4 sm:p-6">
+          <h2 className="huruf-judul text-lg">Tips menghubungi dosen</h2>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-pretty">
             <li>Kirim pesan satu kali saja.</li>
             <li>Bila belum dibalas, tunggu sampai besok sebelum mengingatkan.</li>
             <li>Siapkan catatan sebelum bimbingan.</li>
           </ul>
-        </section>
+        </Kartu>
       </main>
       <HakCipta className="pb-8" />
     </>

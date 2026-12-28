@@ -10,11 +10,12 @@ import { kosongkanData, ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import { jumlahWajib, NAMA_PERAN, nipTercetak, peranTercetak, periksa, periksaDosen } from "@/lib/periksa";
 import { susunLembar } from "@/lib/tata-letak";
 import { PanduanWa, TombolAksi, useAksiBerkas } from "./aksi-berkas";
+import { BarProgres } from "./bar-progres";
 import { KembaliKePeta, TandaiSelesai } from "./dari-peta";
 import { HakCipta } from "./hak-cipta";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
-import { LogoGabungan, LogoKecil, RodaLatar } from "./logo";
+import { gayaKartu } from "./kartu";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
 import { TumpukanKertas } from "./tumpukan-kertas";
@@ -152,52 +153,43 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
 
   return (
     <>
-      <header
-        ref={kepala}
-        className="relative isolate overflow-hidden bg-kepala px-4 pt-7 pb-24 text-center sm:pt-9 sm:pb-28 lg:px-6 lg:pt-5 lg:pb-19"
-      >
-        <RodaLatar
-          lubang={65}
-          putaran={-terisi}
-          className="absolute top-26 left-1/2 -z-1 size-[46rem] -translate-x-1/2 -translate-y-1/2 text-roda-kepala sm:top-30 sm:size-[60rem]"
-        />
-        <div className="lg:mx-auto lg:flex lg:max-w-310 lg:items-center lg:gap-5">
-          <Suspense>
-            <KembaliKePeta />
-          </Suspense>
-          <LogoGabungan className="w-44 sm:w-60 lg:hidden" />
-          <h1 className="huruf-judul masuk mt-4 text-3xl sm:text-5xl lg:mt-0 lg:text-4xl">
-            <span className="lg:hidden">Skripsi Dakusaido</span>
-            <span className="max-lg:hidden">Buat lembar</span>
-          </h1>
-        </div>
-      </header>
-
-      {/* Versi ringkas kepala halaman; muncul setelah logo besar tergulir keluar layar. */}
+      {/* Judul lembar dan kelengkapannya; muncul setelah kepala halaman tergulir keluar layar. */}
       <div
         aria-hidden
-        className={`fixed inset-x-0 top-0 z-20 bg-arang text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
+        className={`fixed inset-x-0 top-0 z-20 border-b-2 border-garis bg-latar/95 backdrop-blur-sm transition-transform duration-300 lg:left-64 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl lg:max-w-322 items-center gap-3 px-4 sm:px-6">
-          <LogoKecil className="h-8 sm:h-10" />
-          <p className="min-w-0 flex-1 truncate font-bold">{lembar.namaBerkas}</p>
-          <p className="shrink-0 text-sm font-semibold tabular-nums">
+        <div className="mx-auto flex h-13 max-w-264 items-center gap-3 px-4 text-sm lg:px-8">
+          <p className="min-w-0 flex-1 truncate font-extrabold">{lembar.namaBerkas}</p>
+          <p className="shrink-0 font-bold text-redup tabular-nums">
             {terisi} dari {wajib} terisi
           </p>
         </div>
-        <div className="h-1 bg-white/20">
+        <div className="h-1 bg-garis">
           <div
-            className="h-full origin-left bg-biru transition-transform duration-500 ease-out"
+            className="h-full origin-left bg-utama transition-transform duration-500 ease-out"
             style={{ transform: `scaleX(${terisi / wajib})` }}
           />
         </div>
       </div>
 
-      <main className="relative mx-auto -mt-14 grid max-w-7xl gap-10 overflow-x-clip lg:max-w-322 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+      <main className="mx-auto max-w-264 overflow-x-clip px-4 pt-4 pb-10 lg:p-8">
+        <Suspense>
+          <KembaliKePeta />
+        </Suspense>
+        <header ref={kepala} className="mb-5">
+          <div className="mb-2 flex items-end justify-between gap-3">
+            <h1 className="huruf-judul text-[1.375rem] leading-tight sm:text-[1.625rem]">Buat lembar</h1>
+            <p className="text-sm font-bold text-redup tabular-nums">
+              {terisi} dari {wajib} terisi
+            </p>
+          </div>
+          <BarProgres persen={Math.floor((terisi / wajib) * 100)} label="Kelengkapan isian" />
+        </header>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <form
           id="formulir"
           noValidate
-          className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 border-2 border-tepi shadow-tebal sm:p-7"
+          className={`${gayaKartu} grid min-w-0 content-start gap-8 p-4 sm:p-6`}
           onFocus={(e) => saatFokus((e.target as HTMLElement).id)}
           onBlur={() => setAktif(undefined)}
           onSubmit={(e) => {
@@ -250,7 +242,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             >
               <select
                 id="prodi"
-                className={`${gayaIsian} h-11.5`}
+                className={`${gayaIsian} h-12`}
                 value={data.prodi}
                 aria-invalid={!!galat.prodi}
                 aria-describedby={
@@ -309,7 +301,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 <Baris id="tanggal" label="Tanggal">
                   <select
                     id="tanggal"
-                    className={`${gayaIsian} h-11.5`}
+                    className={`${gayaIsian} h-12`}
                     value={data.tanggal}
                     aria-invalid={!!galat.tanggal}
                     aria-describedby={galat.tanggal ? "tanggal-galat" : undefined}
@@ -325,7 +317,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 <Baris id="bulan" label="Bulan">
                   <select
                     id="bulan"
-                    className={`${gayaIsian} h-11.5`}
+                    className={`${gayaIsian} h-12`}
                     value={data.bulan}
                     aria-invalid={!!galat.tanggal}
                     onChange={(e) => ubahData({ bulan: e.target.value })}
@@ -365,7 +357,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             <button
               type="button"
               onClick={kosongkan}
-              className="mt-1 cursor-pointer rounded-md py-2 font-semibold underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
+              className="min-h-11 cursor-pointer rounded-md font-extrabold underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
             >
               Kosongkan isian
             </button>
@@ -374,19 +366,19 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
 
         <section
           aria-label="Pratinjau"
-          className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-lg lg:sticky lg:top-20 lg:self-start"
+          className="min-w-0 max-xl:mx-auto max-xl:w-full max-xl:max-w-lg xl:sticky xl:top-20 xl:self-start"
         >
           <div className="mb-3 flex min-h-11 items-center justify-between gap-3 max-sm:flex-col max-sm:items-start">
-            <h2 className="text-balance font-bold leading-tight">{lembar.namaBerkas}</h2>
+            <h2 className="text-balance font-extrabold leading-tight">{lembar.namaBerkas}</h2>
             {halaman.length > 1 && (
-              <div className="flex shrink-0 rounded-lg bg-kartu p-1 text-sm font-semibold shadow-sm">
+              <div className="flex shrink-0 gap-1 rounded-2xl bg-lembut p-1 text-sm font-extrabold">
                 {peran.map((p) => NAMA_PERAN[p]).map((t, i) => (
                   <button
                     key={t}
                     type="button"
                     aria-pressed={depan === i}
                     onClick={() => tukar(i)}
-                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-utama aria-pressed:text-atas-utama"
+                    className="min-h-11 cursor-pointer rounded-xl px-3 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-utama aria-pressed:text-atas-utama"
                   >
                     {t}
                   </button>
@@ -396,7 +388,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           </div>
 
           {/* Lebar kertas mengikuti tinggi layar supaya seluruh halaman dan tombolnya terlihat. */}
-          <div className="mx-auto w-full pr-2.5 lg:max-w-[max(18rem,calc((100dvh-15.5rem)*0.707))]">
+          <div className="mx-auto w-full pr-2.5 xl:max-w-[max(17rem,calc((100dvh-16.5rem)*0.707))]">
             {aset ? (
               <TumpukanKertas
                 key={kode}
@@ -416,7 +408,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             )}
           </div>
 
-          <div className="fixed inset-x-0 bottom-0 z-10 border-t border-garis bg-kartu px-4 py-3 lg:static lg:mt-5 lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="bar-aksi">
             <div role="alert" className="mb-2 text-sm font-medium text-galat empty:hidden">
               {aksi.gagal}
             </div>
@@ -429,11 +421,11 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
               </Suspense>
             )}
             <TombolAksi aksi={aksi} terkunci={!lengkap} idAlasan="kelengkapan" />
-            <p id="kelengkapan" className="mt-2 text-center text-sm text-redup">
+            <p id="kelengkapan" className="mt-2 text-center text-sm leading-tight text-redup max-xl:mt-3">
               {lengkap ? (
                 <>
                   Semua isian lengkap.
-                  <span className="max-lg:hidden"> Cetak di kertas A4, skala 100%.</span>
+                  <span className="max-xl:hidden"> Cetak di kertas A4, skala 100%.</span>
                 </>
               ) : (
                 <>
@@ -441,7 +433,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   <button
                     type="button"
                     onClick={tunjukkanYangKurang}
-                    className="cursor-pointer rounded py-1 font-semibold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
+                    className="-my-3 min-h-11 cursor-pointer rounded font-extrabold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
                   >
                     Tunjukkan
                   </button>
@@ -450,10 +442,11 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             </p>
           </div>
         </section>
+        </div>
       </main>
 
       {/* Di HP, ruang bawahnya disediakan untuk tombol simpan yang menempel di layar. */}
-      <HakCipta className={aksi.sudahDibuat ? "pb-80 lg:pb-8" : "pb-36 lg:pb-8"} />
+      <HakCipta className={aksi.sudahDibuat ? "pb-80 xl:pb-8" : "pb-36 xl:pb-8"} />
 
       <PanduanWa
         buka={aksi.panduanWa}

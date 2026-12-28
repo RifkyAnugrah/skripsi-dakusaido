@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { useState } from "react";
 import type { Tugas } from "@/lib/alur";
 import { cariBerkas } from "@/lib/berkas";
@@ -6,10 +5,7 @@ import { cariLembar } from "@/lib/lembar";
 import { IkonPanah, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { IkonCentang } from "./ikon-peta";
-
-const gayaTombol =
-  "tombol-3d inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus";
+import { gayaTombol, TautanTombol } from "./tombol";
 
 /** Satu tugas di dalam pos, beserta catatan, langkah, berkas, dan tombolnya. */
 export function ItemTugas({
@@ -36,11 +32,11 @@ export function ItemTugas({
               setBarusan(e.target.checked);
               saatUbah(e.target.checked);
             }}
-            className="size-7 cursor-pointer appearance-none rounded-lg border-[2.5px] border-redup bg-kartu checked:border-tepi checked:bg-(--dunia) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
+            className="size-7 cursor-pointer appearance-none rounded-lg border-2 border-redup bg-kartu checked:border-(--dunia-bibir) checked:bg-(--dunia) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
           />
           {selesai && (
             <IkonCentang
-              className={`pointer-events-none absolute size-5 text-arang ${barusan ? "bintang-muncul" : ""}`}
+              className={`pointer-events-none absolute size-5 text-(--atas-dunia) ${barusan ? "bintang-muncul" : ""}`}
             />
           )}
           {selesai && barusan && (
@@ -81,27 +77,27 @@ export function ItemTugas({
         {(unduhan || tugas.lembar || tugas.pesan || tugas.tautan) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {unduhan && (
-              <a href={unduhan.lokasi} download className={`${gayaTombol} bg-biru text-arang`}>
+              <a href={unduhan.lokasi} download className={gayaTombol({ jenis: "utama" })}>
                 <IkonGoyang nama="unduh" ukuran={20} /> Unduh formulir
               </a>
             )}
             {tugas.lembar?.map((kode) => (
-              <Link key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} className={`${gayaTombol} min-h-13! w-full justify-center bg-biru text-base! text-arang`}>
+              <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis="utama" ukuran="md" className="w-full">
                 Buat lembarnya
                 {tugas.lembar!.length > 1 && `: ${cariLembar(kode)?.label.toLowerCase()}`} <IkonPanah />
-              </Link>
+              </TautanTombol>
             ))}
             {tugas.pesan && (
-              <Link href={`/pesan#${tugas.pesan}`} className={`${gayaTombol} bg-wa text-white`}>
+              <TautanTombol href={`/pesan#${tugas.pesan}`} jenis="wa">
                 <IkonWa /> Buat pesan
-              </Link>
+              </TautanTombol>
             )}
             {tugas.tautan && (
               <a
                 href={tugas.tautan.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${gayaTombol} bg-kartu text-tinta`}
+                className={gayaTombol()}
               >
                 {tugas.tautan.label}
               </a>

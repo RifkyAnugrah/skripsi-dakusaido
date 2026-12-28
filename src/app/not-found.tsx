@@ -1,16 +1,13 @@
-import Link from "next/link";
+import { TautanTombol } from "@/components/tombol";
 
 export default function TidakDitemukan() {
   return (
-    <main className="relative grid min-h-dvh place-content-center gap-4 bg-kepala px-6 text-center">
-      <h1 className="huruf-judul text-4xl">Halaman tidak ditemukan</h1>
-      <p className="font-medium">Alamatnya mungkin salah ketik. Yuk, kembali ke beranda.</p>
-      <Link
-        href="/"
-        className="tombol-3d mx-auto rounded-xl bg-emas px-6 py-3 font-bold text-arang focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta"
-      >
+    <main className="relative grid min-h-[70dvh] place-content-center gap-4 px-6 text-center">
+      <h1 className="huruf-judul text-2xl sm:text-4xl">Halaman tidak ditemukan</h1>
+      <p className="text-redup">Alamatnya mungkin salah ketik. Yuk, kembali ke beranda.</p>
+      <TautanTombol href="/" jenis="utama" ukuran="md" className="mx-auto">
         Ke beranda
-      </Link>
+      </TautanTombol>
     </main>
   );
 }

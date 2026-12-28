@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { HakCipta } from "@/components/hak-cipta";
+import { Kartu } from "@/components/kartu";
 
 export const metadata: Metadata = {
   title: "Privasi | Skripsi Dakusaido",
@@ -27,11 +27,8 @@ const BAGIAN: [string, ReactNode][] = [
     "Keluar dan menghapus",
     <>
       Saat kamu keluar, salinan centang di browser itu dihapus, sedangkan yang di akun tetap ada. Untuk
-      menghapus yang di akun, login lalu tekan &ldquo;Hapus progres di akun&rdquo; di halaman{" "}
-      <Link href="/progres" className={tautan}>
-        Progres
-      </Link>
-      . Tombol itu tidak menghapus nama, email, dan foto profilmu. Untuk menghapusnya juga, hubungi
+      menghapus yang di akun, login lalu tekan &ldquo;Hapus progres di akun&rdquo; di menu Profil.
+      Tombol itu tidak menghapus nama, email, dan foto profilmu. Untuk menghapusnya juga, hubungi
       Admin Dakusaido di Instagram{" "}
       <a
         href="https://www.instagram.com/dakusaido23/"
@@ -49,16 +46,16 @@ const BAGIAN: [string, ReactNode][] = [
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="huruf-judul mb-8 text-4xl sm:text-5xl">Privasi</h1>
-        <div className="grid gap-7">
+      <main className="mx-auto max-w-3xl px-4 pt-4 pb-10 lg:p-8">
+        <h1 className="huruf-judul mb-5 text-[1.375rem] leading-tight sm:text-[1.625rem]">Privasi</h1>
+        <Kartu className="grid gap-6 p-4 sm:p-6">
           {BAGIAN.map(([judul, isi]) => (
             <section key={judul}>
-              <h2 className="huruf-judul text-xl">{judul}</h2>
-              <p className="mt-2 text-pretty">{isi}</p>
+              <h2 className="font-extrabold">{judul}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-pretty">{isi}</p>
             </section>
           ))}
-        </div>
+        </Kartu>
       </main>
       <HakCipta className="pb-8" />
     </>

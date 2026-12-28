@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { CONTOH, samarkanPejabat } from "@/lib/contoh";
 import { syaratParafSekjur, type Lembar } from "@/lib/lembar";
 import { sapaKamu } from "@/lib/sapaan";
 import { KERTAS, susunLembar, type Ukur } from "@/lib/tata-letak";
 import { tintaUntuk } from "@/lib/tinta";
 import { Pratinjau } from "./pratinjau";
+import { Popup } from "./popup";
 import { Tinta } from "./tinta";
+import { Tombol } from "./tombol";
 
 /** Jeda sebelum tanda tangan pertama, dan kecepatannya dibanding animasi di beranda. */
 const TUNDA = 500;
@@ -15,14 +17,8 @@ const LAJU = 0.75;
 
 /** Tombol "?" yang membuka peragaan siapa saja yang menandatangani, memaraf, dan memberi stempel di lembar ini. */
 export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Ukur }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [buka, setBuka] = useState(false);
   const [putaran, setPutaran] = useState(0);
-
-  useEffect(() => {
-    if (buka) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [buka]);
 
   const tutup = () => setBuka(false);
 
@@ -33,20 +29,12 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
         onClick={() => setBuka(true)}
         aria-label="Lihat contoh tanda tangan, paraf, dan stempel di lembar ini"
         title="Lihat contoh tanda tangan, paraf, dan stempel"
-        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-utama text-lg font-bold text-atas-utama transition-colors hover:bg-utama-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
+        className="tombol-3d grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl bg-utama text-lg font-extrabold text-atas-utama [--bibir:var(--color-utama-bibir)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
       >
         ?
       </button>
-      <dialog
-        ref={dialog}
-        onClose={tutup}
-        onClick={(e) => e.target === e.currentTarget && tutup()}
-        aria-labelledby="judul-ttd"
-        aria-live="off"
-        className="m-auto max-h-[calc(100dvh-2rem)] w-[min(42rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl bg-kartu p-0 text-tinta backdrop:bg-black/50"
-      >
-        {buka && (
-          <div className="p-4 sm:p-6">
+      <Popup terbuka={buka} saatTutup={tutup} idJudul="judul-ttd" className="sm:max-w-2xl">
+          <div aria-live="off" className="overflow-y-auto p-4 pb-6 sm:p-6">
             <h2 id="judul-ttd" className="huruf-judul text-xl text-balance">
               Tanda tangan, paraf, dan stempel
             </h2>
@@ -56,28 +44,19 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
             ) : (
               <p className="py-10 text-center text-redup">Memuat contoh lembar…</p>
             )}
-            <p className="mt-5 rounded-xl bg-biru-muda p-4 text-pretty">
+            <p className="mt-5 rounded-2xl bg-lembut p-4 text-pretty">
               {sapaKamu(syaratParafSekjur(lembar) ?? "")}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2 *:min-h-12 *:cursor-pointer *:rounded-xl *:px-5 *:font-bold *:focus-visible:outline-3 *:focus-visible:outline-offset-2 *:focus-visible:outline-fokus">
-              <button
-                type="button"
-                onClick={() => setPutaran((n) => n + 1)}
-                className="tombol-3d flex-auto bg-kartu"
-              >
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Tombol ukuran="md" className="flex-auto" onClick={() => setPutaran((n) => n + 1)}>
                 Ulangi animasi
-              </button>
-              <button
-                type="button"
-                onClick={tutup}
-                className="tombol-3d flex-auto bg-biru text-arang"
-              >
+              </Tombol>
+              <Tombol jenis="utama" ukuran="md" className="flex-auto" onClick={tutup}>
                 Tutup
-              </button>
+              </Tombol>
             </div>
           </div>
-        )}
-      </dialog>
+      </Popup>
     </>
   );
 }
@@ -111,11 +90,11 @@ function Peragaan({ lembar, ukur }: { lembar: Lembar; ukur: Ukur }) {
       <ul className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {penanda.map(([nama, selesai]) => (
           <li key={nama} className="flex items-center gap-2.5">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-biru">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-utama">
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden
-                className="centang size-6 rounded-full bg-biru p-1 text-arang"
+                className="centang size-6 rounded-full bg-utama p-1 text-atas-utama"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="3.5"

@@ -67,12 +67,12 @@ export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="bg-kepala px-4 pt-8 pb-12 text-center lg:px-6 lg:pt-10">
+      <header className="px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
         <LogoGabungan className="w-56 sm:w-80" />
-        <h1 className="huruf-judul masuk mx-auto mt-5 max-w-4xl text-balance text-[2rem] leading-[1.08] sm:text-6xl">
+        <h1 className="huruf-judul masuk mx-auto mt-4 max-w-4xl text-3xl leading-tight text-balance sm:text-5xl">
           Skripsimu mulai dari sini
         </h1>
-        <p className="masuk mx-auto mt-4 max-w-xl text-balance text-lg font-medium">
+        <p className="masuk mx-auto mt-4 max-w-xl text-balance text-redup sm:text-lg">
           Ikuti petanya satu per satu, dari cari judul sampai ambil ijazah. Berkasnya muncul saat
           kamu butuh.
         </p>
@@ -85,15 +85,15 @@ export default async function Beranda() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:max-w-322">
-        <h2 className="huruf-judul mb-8 text-balance text-3xl sm:text-5xl">
+      <main className="mx-auto max-w-264 px-4 py-10 lg:p-8">
+        <h2 className="huruf-judul mb-6 text-balance text-2xl sm:text-4xl">
           Berkas dibuatkan saat kamu sampai di posnya
         </h2>
         <PeragaanPengisian halaman={peragaan}>
-          <h3 className="huruf-judul text-balance text-2xl sm:text-3xl">
+          <h3 className="huruf-judul text-balance text-lg sm:text-2xl">
             Isi formulir, lembarnya langsung terisi
           </h3>
-          <p className="mt-3 text-pretty text-lg text-redup">
+          <p className="mt-2 text-pretty text-redup">
             Ketik datamu, lalu pilih dosen dari daftar. NIP-nya ikut terisi, dan yang tampil di
             layar sama dengan yang tercetak.
           </p>
@@ -101,50 +101,50 @@ export default async function Beranda() {
 
         <div className="mt-16 sm:mt-24">
           <PeragaanTandaTangan lembar={ditandatangani}>
-            <h3 className="huruf-judul text-balance text-2xl sm:text-3xl">
+            <h3 className="huruf-judul text-balance text-lg sm:text-2xl">
               Setelah dicetak, minta tanda tangan, paraf, dan stempel
             </h3>
-            <p className="mt-3 text-pretty text-lg text-redup">
+            <p className="mt-2 text-pretty text-redup">
               Semuanya dibubuhkan langsung di kertas, bukan dibuat oleh sistem ini.
             </p>
           </PeragaanTandaTangan>
-          <p className="mt-8 rounded-xl bg-biru-muda p-4 text-pretty sm:p-5">
+          <p className="mt-8 rounded-2xl bg-lembut p-4 text-pretty">
             <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silahkan bawa hard file
             proposal atau skripsimu (naskah asli sesuai pedoman penulisan skripsi).
           </p>
         </div>
 
-        <div className="mt-16 grid gap-10 rounded-2xl bg-arang p-6 text-white sm:mt-20 sm:p-10 md:grid-cols-2 md:gap-14">
+        <div className="kartu-3d mt-16 grid gap-10 rounded-kartu bg-kartu p-5 sm:mt-20 sm:p-8 md:grid-cols-2">
           <section>
-            <h2 className="huruf-judul text-2xl">Siapkan dulu</h2>
+            <h2 className="huruf-judul text-xl">Siapkan dulu</h2>
             <ul className="mt-5 grid gap-4">
               {PERSIAPAN.map(([judul, isi]) => (
                 <li key={judul}>
-                  <p className="font-semibold">{judul}</p>
-                  {isi && <p className="text-white/80">{isi}</p>}
+                  <p className="font-extrabold">{judul}</p>
+                  {isi && <p className="text-sm text-redup">{isi}</p>}
                 </li>
               ))}
             </ul>
           </section>
           <section>
-            <h2 className="huruf-judul text-2xl">Setelah diisi</h2>
+            <h2 className="huruf-judul text-xl">Setelah diisi</h2>
             <ul className="mt-5 grid gap-5">
               {HASIL.map((h) => (
                 <li key={h.judul} className="flex items-start gap-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-biru text-arang">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-utama text-atas-utama">
                     {h.ikon}
                   </span>
                   <div>
-                    <p className="font-semibold">{h.judul}</p>
-                    <p className="text-white/80">{h.isi}</p>
+                    <p className="font-extrabold">{h.judul}</p>
+                    <p className="text-sm text-redup">{h.isi}</p>
                   </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 border-t border-white/25 pt-5 text-white/80">
+            <p className="mt-6 border-t border-garis pt-5 text-sm text-redup">
               Isian lembar tidak dikirim ke server, hanya tersimpan di browser yang kamu pakai. Centang
               progres ikut tersimpan di akun hanya bila kamu login.
-              <Link href="/privasi" className="flex min-h-11 w-fit items-center underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-white">
+              <Link href="/privasi" className="flex min-h-11 w-fit items-center underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-fokus">
                 Baca soal privasi
               </Link>
             </p>

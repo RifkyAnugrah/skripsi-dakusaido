@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense, type ReactNode } from "react";
 import { Menu } from "@/components/menu";
+import { WarnaBilah } from "@/components/pilih-tema";
 import { Sinkronisasi } from "@/components/sinkronisasi";
 import { SkripTema } from "@/components/skrip-tema";
 import { WARNA_KEPALA } from "@/lib/tema";
@@ -33,9 +34,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SkripTema />
       </head>
       <body className="font-sans">
-        <Suspense fallback={<div className="h-[67px] border-b-[3px] border-tepi bg-kartu" />}>
+        <Suspense fallback={<div className="menu-bawah menu-samping" />}>
           <Menu />
         </Suspense>
+        <WarnaBilah />
         <Sinkronisasi />
         {children}
       </body>

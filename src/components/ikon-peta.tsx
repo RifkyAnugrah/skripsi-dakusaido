@@ -54,15 +54,15 @@ export function IkonPosPeta({
   );
 }
 
-export type IkonMenu = "progres" | Extract<NamaIkon, "peta" | "lembar" | "pesan" | "map">;
+export type IkonMenu = "profil" | Extract<NamaIkon, "peta" | "lembar" | "pesan" | "map">;
 
-export const IkonMenuUtama = ({ nama, aktif }: { nama: IkonMenu; aktif: boolean }) =>
-  nama === "progres" ? (
-    <svg {...garis} className="size-5 shrink-0">
-      <path d="M5 20v-6M12 20V9M19 20V4" />
+export const IkonMenuUtama = ({ nama, aktif, ukuran }: { nama: IkonMenu; aktif: boolean; ukuran: number }) =>
+  nama === "profil" ? (
+    <svg {...garis} width={ukuran} height={ukuran} className="shrink-0">
+      <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4.5 20.5c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5" />
     </svg>
   ) : (
-    <IkonGoyang nama={nama} ukuran={20} gaya={aktif ? "duotone" : "outline"} />
+    <IkonGoyang nama={nama} ukuran={ukuran} gaya={aktif ? "duotone" : "outline"} />
   );
 
 export const IkonCentang = ({ className = "" }: { className?: string }) => (
@@ -115,33 +115,11 @@ export const SatuBintang = ({
     viewBox="0 0 24 24"
     className={`shrink-0 ${className}`}
     style={tunda ? { animationDelay: `${tunda}s` } : undefined}
-    fill={penuh ? "var(--color-emas)" : "var(--color-kartu)"}
-    stroke={penuh ? "var(--color-arang)" : "var(--color-redup)"}
+    fill={penuh ? "var(--color-bintang)" : "var(--color-kunci)"}
+    stroke={penuh ? "var(--bintang-tepi)" : "var(--color-kunci-bibir)"}
     strokeWidth="2"
     strokeLinejoin="round"
   >
     <path d="m12 2.5 2.900 6.200 6.800.8-5 4.600 1.300 6.700-6-3.400-6 3.400 1.300-6.700-5-4.600 6.800-.8z" />
-  </svg>
-);
-
-/** Coretan kecil di latar peta. */
-const JALUR_CORETAN = [
-  // Kertas
-  "M12 5h18l8 8v30H12zM30 5v8h8M18 21h14M18 28h14M18 35h8",
-  // Pensil
-  "M8 40l3-11L33 7l8 8-22 22zM28 12l8 8M11 29l8 8",
-  // Cangkir kopi
-  "M8 20h26v12a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9zM34 23h4a5 5 0 0 1 0 11h-4M15 14c-3-4 3-5 0-9M25 14c-3-4 3-5 0-9",
-  // Simbol kode
-  "M15 14 5 24l10 10M33 14l10 10-10 10M28 8l-8 32",
-  // Buku
-  "M24 13c-4-3-10-4-18-4v27c8 0 14 1 18 4 4-3 10-4 18-4V9c-8 0-14 1-18 4zM24 13v27",
-  // Toga
-  "M24 10 4 20l20 10 20-10zM12 25v9c6 5 18 5 24 0v-9M44 20v12",
-];
-
-export const Coretan = ({ urutan, className = "" }: { urutan: number; className?: string }) => (
-  <svg {...garis} viewBox="0 0 48 48" strokeWidth={2.4} className={className}>
-    <path d={JALUR_CORETAN[urutan % JALUR_CORETAN.length]} />
   </svg>
 );

@@ -6,6 +6,7 @@ import { dosenAsal, masihSama, pemilikNip, TAUTAN_DATA_DOSEN } from "@/lib/dosen
 import { NAMA_PERAN, peranLain, type Peran } from "@/lib/periksa";
 import { Baris, gayaIsian } from "./isian";
 import { PilihDosen } from "./pilih-dosen";
+import { Tombol } from "./tombol";
 
 type Cara = "cari" | "manual";
 const CARA: [Cara, string][] = [
@@ -14,7 +15,7 @@ const CARA: [Cara, string][] = [
 ];
 
 const gayaTautan =
-  "cursor-pointer rounded font-semibold text-tautan underline underline-offset-3 hover:text-tinta " +
+  "-my-3 inline-flex min-h-11 cursor-pointer items-center rounded font-extrabold text-tautan underline underline-offset-3 hover:text-tinta " +
   "focus-visible:outline-3 focus-visible:outline-fokus";
 
 /** Satu dosen, diisi dengan memilih dari daftar atau menulis nama dan NIP sendiri. */
@@ -94,18 +95,18 @@ export function IsianDosen({
   return (
     <div role="group" aria-labelledby={`${kolomNama}-judul`} className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 id={`${kolomNama}-judul`} className="font-bold">
+        <h3 id={`${kolomNama}-judul`} className="font-extrabold">
           {label}
         </h3>
         <div
           role="radiogroup"
           aria-label={`Cara mengisi ${label}`}
-          className="flex rounded-lg bg-latar p-1 text-sm font-semibold"
+          className="flex gap-1 rounded-2xl bg-lembut p-1 text-sm font-extrabold"
         >
           {CARA.map(([kode, teks]) => (
             <label
               key={kode}
-              className="cursor-pointer rounded-md px-3 py-1.5 text-redup transition-colors hover:text-tinta has-checked:bg-utama has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-fokus"
+              className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-redup transition-colors hover:text-tinta has-checked:bg-utama has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-fokus"
             >
               <input
                 type="radio"
@@ -168,13 +169,9 @@ export function IsianDosen({
           </Baris>
           {mengubah && pemilik ? (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <button
-                type="button"
-                onClick={selesaiUbah}
-                className="cursor-pointer rounded-lg bg-utama px-4 py-2 font-bold text-atas-utama hover:bg-utama-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
-              >
+              <Tombol jenis="utama" onClick={selesaiUbah}>
                 Selesai
-              </button>
+              </Tombol>
               <button type="button" onClick={pakaiNamaDaftar} className={gayaTautan}>
                 Pakai nama di daftar
               </button>
@@ -243,7 +240,7 @@ export function IsianDosen({
 
 export function TautanDataDosen() {
   return (
-    <p className="rounded-lg bg-latar px-4 py-3 text-sm">
+    <p className="rounded-2xl bg-lembut px-4 py-3 text-sm">
       Data dosen tidak ada? Silahkan kunjungi{" "}
       <a href={TAUTAN_DATA_DOSEN} target="_blank" rel="noreferrer" className={gayaTautan}>
         daftar dosen Fakultas Teknik UNM

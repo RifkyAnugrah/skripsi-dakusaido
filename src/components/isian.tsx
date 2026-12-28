@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
 export const gayaIsian =
-  "w-full scroll-my-24 rounded-lg border border-garis bg-kartu px-3.5 py-2.5 text-base text-tinta outline-none " +
+  "w-full scroll-mt-24 scroll-mb-64 min-h-12 rounded-2xl border-2 border-garis bg-latar px-3.5 py-2.5 text-base text-tinta outline-none " +
   "transition-[border-color,box-shadow] duration-200 hover:border-redup " +
-  "focus-visible:border-tinta focus-visible:ring-4 focus-visible:ring-biru/40 " +
+  "focus-visible:border-utama focus-visible:ring-4 focus-visible:ring-utama/25 " +
   "aria-invalid:border-galat";
 
 export function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
     <fieldset className="masuk min-w-0">
-      <legend className="huruf-judul float-left mb-4 w-full text-xl">{judul}</legend>
+      <legend className="huruf-judul float-left mb-4 w-full text-lg">{judul}</legend>
       <div className="clear-both grid gap-4">{children}</div>
     </fieldset>
   );
@@ -32,7 +32,7 @@ export function Baris({
 }) {
   return (
     <div className="grid content-start gap-1.5">
-      <label htmlFor={id} className={labelTersembunyi ? "sr-only" : "text-sm font-semibold text-tinta"}>
+      <label htmlFor={id} className={labelTersembunyi ? "sr-only" : "text-sm font-bold text-tinta"}>
         {label}
       </label>
       {children}

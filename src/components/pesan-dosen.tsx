@@ -20,6 +20,8 @@ import {
 import { IkonWa } from "./ikon";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen } from "./isian-dosen";
+import { gayaKartu, Kartu } from "./kartu";
+import { gayaTombol } from "./tombol";
 
 const MENIT = 60_000;
 
@@ -83,16 +85,16 @@ export function PesanDosen() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid gap-5 xl:grid-cols-2">
       <form
-        className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker"
+        className={`${gayaKartu} grid min-w-0 content-start gap-8 p-4 sm:p-6`}
         onSubmit={(e) => e.preventDefault()}
       >
         <Bagian judul="Jenis pesan">
           <Baris id="jenis" label="Keperluan">
             <select
               id="jenis"
-              className={`${gayaIsian} h-11.5`}
+              className={`${gayaIsian} h-12`}
               value={jenis}
               onChange={(e) => {
                 setJenis(e.target.value as JenisPesan);
@@ -111,7 +113,7 @@ export function PesanDosen() {
               <Baris id="acara" label="Acara">
                 <select
                   id="acara"
-                  className={`${gayaIsian} h-11.5`}
+                  className={`${gayaIsian} h-12`}
                   value={rincian.acara}
                   onChange={(e) => atur({ acara: e.target.value as Acara })}
                 >
@@ -158,7 +160,7 @@ export function PesanDosen() {
             <Baris id="peran" label="Peran">
               <select
                 id="peran"
-                className={`${gayaIsian} h-11.5`}
+                className={`${gayaIsian} h-12`}
                 value={peran}
                 onChange={(e) => atur({ peran: e.target.value as Peran })}
               >
@@ -172,7 +174,7 @@ export function PesanDosen() {
             <Baris id="sapaan" label="Sapaan">
               <select
                 id="sapaan"
-                className={`${gayaIsian} h-11.5`}
+                className={`${gayaIsian} h-12`}
                 value={rincian.sapaan}
                 onChange={(e) => atur({ sapaan: e.target.value as RincianPesan["sapaan"] })}
               >
@@ -211,7 +213,7 @@ export function PesanDosen() {
           <Baris id="prodi" label="Program studi">
             <select
               id="prodi"
-              className={`${gayaIsian} h-11.5`}
+              className={`${gayaIsian} h-12`}
               value={data.prodi}
               onChange={(e) => aturData({ prodi: e.target.value as KodeProdi | "" })}
             >
@@ -236,8 +238,8 @@ export function PesanDosen() {
         </Bagian>
       </form>
 
-      <section className="min-w-0 content-start rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker lg:sticky lg:top-6 lg:self-start">
-        <h2 className="huruf-judul text-xl">Pesanmu</h2>
+      <Kartu className="min-w-0 content-start p-4 sm:p-6 xl:sticky xl:top-8 xl:self-start">
+        <h2 className="huruf-judul text-lg">Pesanmu</h2>
         <p className="mt-1 text-sm text-redup">
           Baca lagi sebelum dikirim. Teksnya bisa kamu ubah di sini.
         </p>
@@ -251,14 +253,14 @@ export function PesanDosen() {
           <button
             type="button"
             onClick={() => setSuntingan(undefined)}
-            className="mt-2 cursor-pointer rounded py-2 text-sm font-semibold text-tautan underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-fokus"
+            className="mt-1 min-h-11 cursor-pointer rounded text-sm font-extrabold text-tautan underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-fokus"
           >
             Kembalikan teks otomatis
           </button>
         )}
 
         {menit > 0 && !jamKerja(kini) && (
-          <p className="mt-4 rounded-xl bg-biru-muda p-4 text-sm text-pretty">
+          <p className="mt-4 rounded-2xl bg-lembut p-4 text-sm text-pretty">
             Sekarang di luar jam kerja (Senin–Jumat, 08.00–17.00 WITA). Bila tidak mendesak, kirim
             pada jam kerja berikutnya.
           </p>
@@ -269,12 +271,12 @@ export function PesanDosen() {
             href={tautanWa(pesan)}
             target="_blank"
             rel="noopener noreferrer"
-            className="tombol-3d mt-4 flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wa"
+            className={`${gayaTombol({ jenis: "wa", ukuran: "lg" })} mt-4 w-full`}
           >
             <IkonWa /> Buka di WhatsApp
           </a>
         ) : (
-          <p role="status" className="mt-4 rounded-xl border border-garis p-4 text-sm">
+          <p role="status" className="mt-4 rounded-2xl border-2 border-garis p-4 text-sm">
             {kosong.length > 0
               ? `Lengkapi dulu: ${kosong.join(", ")}.`
               : "Isi pesan masih kosong."}
@@ -283,7 +285,7 @@ export function PesanDosen() {
         <p className="mt-3 text-sm text-redup">
           Pilih kontak dosen di WhatsApp, lalu tekan kirim.
         </p>
-      </section>
+      </Kartu>
     </div>
   );
 }

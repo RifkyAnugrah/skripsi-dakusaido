@@ -5,16 +5,19 @@ import { DUNIA, type IkonPos } from "@/lib/alur";
 import { hitungSemua, hitungTahap, posBerikut, useCentang } from "@/lib/progres";
 import { IkonPanah } from "./ikon";
 import { IkonCentang, IkonPosPeta } from "./ikon-peta";
+import { TautanTombol } from "./tombol";
 
-/** Pengguna baru memulai dari pos pertama; yang sudah punya centang melanjutkan ke pos berikutnya. */
+/** Pengguna baru memulai dari pos pertama; yang sudah punya centang kembali ke Dashboard. */
 export function TombolMulai() {
   const centang = useCentang();
   const { selesai, persen } = hitungSemua(centang);
   const berikut = posBerikut(centang);
   return (
-    <Link
-      href={berikut ? `/alur#${berikut.pos.kode}` : "/alur"}
-      className="tombol-3d inline-flex min-h-14 items-center gap-3 rounded-2xl bg-emas px-6 py-2.5 text-lg font-bold text-arang [--tebal:6px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta"
+    <TautanTombol
+      href={selesai === 0 && berikut ? `/alur#${berikut.pos.kode}` : "/alur"}
+      jenis="utama"
+      ukuran="lg"
+      className="gap-3!"
     >
       <span>
         {selesai === 0 ? "Mulai dari judul" : berikut ? "Lanjutkan" : "Lihat petamu"}
@@ -26,7 +29,7 @@ export function TombolMulai() {
         )}
       </span>
       <IkonPanah />
-    </Link>
+    </TautanTombol>
   );
 }
 
@@ -43,7 +46,7 @@ const IKON_DUNIA: Record<string, IkonPos> = {
 export function CuplikanPeta() {
   const centang = useCentang();
   return (
-    <nav aria-label="Enam tahap di peta" className="stiker mx-auto max-w-5xl lg:max-w-310 rounded-3xl bg-latar px-2 pt-6 pb-5 sm:px-6">
+    <nav aria-label="Enam tahap di peta" className="kartu-3d mx-auto max-w-5xl rounded-kartu bg-kartu px-2 pt-6 pb-6 sm:px-6">
       <ol className="grid grid-cols-3 gap-y-5 lg:grid-cols-6">
         {DUNIA.map((d, i) => {
           const { tuntas, persen } = hitungTahap(d, centang);
@@ -57,7 +60,7 @@ export function CuplikanPeta() {
                   {[1, 2].map((n) => (
                     <span
                       key={n}
-                      className={`size-2.5 rounded-full border-2 border-tepi ${tuntas ? "bg-(--dunia)" : "bg-kartu"}`}
+                      className={`size-2.5 rounded-full ${tuntas ? "bg-(--dunia)" : "bg-garis"}`}
                     />
                   ))}
                 </span>
@@ -66,10 +69,10 @@ export function CuplikanPeta() {
                 href={`/alur#${d.kode}`}
                 className="group flex flex-col items-center gap-3 rounded-2xl px-1 pb-1 text-center focus-visible:outline-3 focus-visible:outline-fokus"
               >
-                <span className="tombol-3d warna-dunia relative grid size-16 place-items-center rounded-full [--tebal:6px] sm:size-20">
+                <span className="tombol-3d warna-dunia relative grid size-16 place-items-center rounded-full [--tebal:7px] sm:size-20">
                   <IkonPosPeta nama={IKON_DUNIA[d.kode]} className="size-8 sm:size-9" />
                   {tuntas && (
-                    <span className="absolute -right-1.5 -bottom-1 grid size-7 place-items-center rounded-full border-2 border-tepi bg-white">
+                    <span className="absolute -right-1.5 -bottom-1 grid size-7 place-items-center rounded-full border-2 border-kartu bg-sukses text-(--teks-gelap)">
                       <IkonCentang className="size-4" />
                     </span>
                   )}

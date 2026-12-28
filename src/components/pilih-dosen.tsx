@@ -5,6 +5,7 @@ import { formatNip } from "@/lib/data";
 import { angkaNip, saringDosen } from "@/lib/dosen";
 import type { Pejabat } from "@/lib/pejabat";
 import { gayaIsian } from "./isian";
+import { Tombol } from "./tombol";
 
 /**
  * Daftar dosen yang bisa digulir atau dicari. Ketikan hanya dipakai untuk mencari;
@@ -148,7 +149,7 @@ export function PilihDosen({
         <div
           ref={panel}
           hidden={!buka}
-          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-28 overflow-hidden rounded-lg border border-garis bg-kartu shadow-tebal lg:scroll-mb-6"
+          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border-2 border-garis bg-kartu shadow-tebal lg:scroll-mb-6"
         >
           <ul
             id={`${id}-daftar`}
@@ -169,7 +170,7 @@ export function PilihDosen({
                 aria-disabled={!!alasan}
                 data-terpilih={d.nip === angkaNip(nipTerpilih)}
                 onClick={() => pilih(d)}
-                className="cursor-pointer rounded-md px-3 py-2 not-aria-disabled:hover:bg-biru-muda aria-disabled:cursor-not-allowed aria-disabled:text-redup aria-selected:bg-biru-muda data-[terpilih=true]:bg-utama data-[terpilih=true]:text-atas-utama"
+                className="cursor-pointer rounded-xl px-3 py-2 not-aria-disabled:hover:bg-lembut aria-disabled:cursor-not-allowed aria-disabled:text-redup aria-selected:bg-lembut data-[terpilih=true]:bg-utama data-[terpilih=true]:text-atas-utama"
               >
                 <span className="block font-semibold leading-snug">{d.nama}</span>
                 <span className="block text-sm tabular-nums opacity-75">
@@ -182,14 +183,9 @@ export function PilihDosen({
           {!hasil.length && (
             <div className="grid justify-items-start gap-2 p-4">
               <p className="break-words">Tidak ada dosen bernama “{kueri}” di daftar.</p>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => onManual(kueri ?? "")}
-                className="cursor-pointer rounded-lg bg-utama px-4 py-2 text-sm font-bold text-atas-utama hover:bg-utama-tua"
-              >
+              <Tombol jenis="utama" onMouseDown={(e) => e.preventDefault()} onClick={() => onManual(kueri ?? "")}>
                 Tulis manual
-              </button>
+              </Tombol>
             </div>
           )}
         </div>

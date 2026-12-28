@@ -69,11 +69,11 @@ export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; chi
       <div
         ref={panggung}
         aria-hidden
-        className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-10"
+        className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-10"
       >
         <FormulirTiruan adegan={adegan} selesai={waktu >= LAMA_MENGISI} />
         {/* Di HP cukup bagian atas lembar, supaya formulir dan lembarnya terlihat bersamaan. */}
-        <div className="aspect-[595/330] overflow-hidden bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)] sm:aspect-[595/400] lg:aspect-auto">
+        <div className="aspect-[595/330] overflow-hidden bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)] sm:aspect-[595/400] xl:aspect-auto">
           <Pratinjau halaman={lembarSebagian(halaman, adegan.terisi)} aktif={adegan.aktif} peraga />
         </div>
       </div>
@@ -85,7 +85,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
   const { terisi, aktif, mencari } = adegan;
   const dosen = terisi.pembimbing1Nama ? CONTOH.pembimbing1Nama : "";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl bg-kartu p-4 border-2 border-tepi shadow-tebal sm:gap-5 sm:p-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 kartu-3d rounded-kartu bg-kartu p-4 sm:gap-5 sm:p-6">
       <div className="grid grid-cols-[8fr_7fr] gap-3 sm:grid-cols-[3fr_2fr] sm:gap-4">
         <KolomTiruan label="Nama lengkap" aktif={aktif === "nama"} mengetik>
           {potong(CONTOH.nama, terisi.nama)}
@@ -113,14 +113,14 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
           {dosen && `NIP ${formatNip(CONTOH.pembimbing1Nip)} terisi sendiri`}
         </p>
         {mencari !== undefined && mencari > 0.4 && (
-          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-lg border border-garis bg-kartu p-1.5 shadow-tebal">
+          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-2xl border-2 border-garis bg-kartu p-1.5 shadow-tebal">
             {[
               [CONTOH.pembimbing1Nama, CONTOH.pembimbing1Nip],
               [CONTOH.pembimbing2Nama, CONTOH.pembimbing2Nip],
             ].map(([nama, nip], i) => (
               <div
                 key={nip}
-                className={`rounded-md px-3 py-1.5 ${i === 0 && mencari > 0.6 ? "bg-biru-muda" : ""}`}
+                className={`rounded-xl px-3 py-1.5 ${i === 0 && mencari > 0.6 ? "bg-lembut" : ""}`}
               >
                 <p className="truncate font-semibold">{nama}</p>
                 <p className="text-sm tabular-nums text-redup">NIP {formatNip(nip)}</p>
@@ -130,7 +130,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
         )}
       </div>
       <div
-        className={`flex min-h-12 items-center justify-center gap-2 rounded-lg font-bold transition-colors duration-500 ${selesai ? "bg-utama text-atas-utama" : "bg-latar text-redup"}`}
+        className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl font-extrabold transition-colors duration-500 ${selesai ? "bg-utama text-atas-utama shadow-[0_4px_0_var(--color-utama-bibir)]" : "bg-kunci text-redup shadow-[0_4px_0_var(--color-kunci-bibir)]"}`}
       >
         <IkonGoyang nama="unduh" ukuran={20} /> Simpan PDF
       </div>
@@ -155,9 +155,9 @@ function KolomTiruan({
 }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
-      <p className="text-sm font-semibold">{label}</p>
+      <p className="text-sm font-bold">{label}</p>
       <div
-        className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tinta ring-4 ring-biru/40" : "border-garis"}`}
+        className={`flex items-start gap-2 rounded-2xl border-2 bg-latar px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-utama ring-4 ring-utama/25" : "border-garis"}`}
       >
         <p className={`min-w-0 flex-1 ${tinggi ? "" : "truncate"}`}>
           {children}

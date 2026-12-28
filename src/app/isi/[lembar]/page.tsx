@@ -15,10 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: lembar?.namaBerkas ?? "Lembar tidak ditemukan" };
 }
 
-/** Warna latar kepala halaman tampil seketika saat berpindah dari beranda. */
 export default function Halaman({ params }: Props) {
   return (
-    <Suspense fallback={<div className="h-80 bg-kepala" />}>
+    <Suspense fallback={<div className="h-dvh" />}>
       <Isi params={params} />
     </Suspense>
   );

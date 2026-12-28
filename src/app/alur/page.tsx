@@ -1,36 +1,36 @@
 import type { Metadata } from "next";
-import { AkunProgres } from "@/components/akun-progres";
 import { HakCipta } from "@/components/hak-cipta";
-import { PetaAlur, RingkasPeta } from "@/components/peta-alur";
+import { Beranda } from "@/components/menu";
+import { PetaAlur } from "@/components/peta-alur";
+import { SimpanProgres } from "@/components/profil";
+import { RingkasanHp, RingkasanSamping } from "@/components/ringkasan-progres";
 
 export const metadata: Metadata = {
-  title: "Peta | Skripsi Dakusaido",
-  description: "Peta tugas skripsi JTIK UNM dari pengajuan judul sampai pengambilan ijazah.",
+  title: "Dashboard | Skripsi Dakusaido",
+  description: "Peta tugas dan progres skripsi JTIK UNM, dari pengajuan judul sampai pengambilan ijazah.",
 };
 
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:max-w-322 lg:py-5">
-        <div>
-          {/* Di layar lebar judul, login, dan ringkasan bintang sebaris; keterangannya di bawah. */}
-          <div className="mb-6 grid gap-4 lg:mb-3 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-x-8 lg:gap-y-1">
-            <div className="lg:contents">
-              <h1 className="huruf-judul text-4xl sm:text-5xl lg:text-3xl">Peta skripsi</h1>
-              <p className="mt-2 text-pretty lg:col-span-2 lg:row-start-2 lg:mt-0 lg:text-sm">
-                Pilih pos, centang tugasnya, kumpulkan bintang. Urutannya bebas, sesuaikan dengan kondisimu.
-              </p>
-              <p className="mt-2 text-sm text-pretty text-redup lg:col-span-2 lg:row-start-3 lg:-mt-1">
-                Syarat bisa berubah, cek lagi ke admin jurusan.
-              </p>
+      <main className="mx-auto flex max-w-264 gap-8 px-4 pt-3 pb-8 lg:p-8 xl:gap-12">
+        <div className="mx-auto w-full max-w-2xl min-w-0 flex-1">
+          <div className="mb-4 flex min-h-12 items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="shrink-0 max-[24rem]:hidden lg:hidden">
+                <Beranda />
+              </div>
+              <h1 className="huruf-judul text-[1.375rem] leading-tight sm:text-[1.625rem]">Dashboard</h1>
             </div>
-            <div className="lg:col-start-2 lg:row-start-1 lg:flex lg:items-center lg:justify-end lg:gap-4">
-              <AkunProgres ringkas />
-              <RingkasPeta />
-            </div>
+            <SimpanProgres />
           </div>
+          <RingkasanHp />
           <PetaAlur />
+          <p className="mt-4 text-center text-xs text-balance text-redup">
+            Urutannya bebas. Syarat bisa berubah, cek lagi ke admin jurusan.
+          </p>
         </div>
+        <RingkasanSamping />
       </main>
       <HakCipta className="pb-8" />
     </>
