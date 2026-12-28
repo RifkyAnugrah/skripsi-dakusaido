@@ -60,7 +60,7 @@ export function IsiMenu({ jalur }: { jalur: string }) {
 
   return (
     <>
-      <header className="z-20 border-b border-garis bg-latar lg:sticky lg:top-0">
+      <header className="z-20 border-b border-garis bg-kartu lg:sticky lg:top-0">
         <div className="mx-auto flex h-14 max-w-360 items-center justify-between gap-4 px-4 lg:h-16 lg:px-8">
           <Link href="/" aria-label="Beranda" className={`flex min-h-11 shrink-0 items-center rounded-lg ${fokus}`}>
             <LogoKecil className="h-8 lg:h-10" />
@@ -93,12 +93,12 @@ export function IsiMenu({ jalur }: { jalur: string }) {
         aria-label="Menu utama"
         className="menu-bawah fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg lg:hidden"
       >
-        <ul className="grid h-17 grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-3xl border border-garis-tegas bg-latar px-1.5">
+        <ul className="grid h-17 grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-3xl border border-garis-tegas bg-kartu px-1.5">
           {[LEMBAR, PESAN].map(bawah)}
           <li className="h-full px-1">
             <Link href={DASHBOARD.ke} aria-current={aktif(DASHBOARD.ke)} className={gayaBawah}>
               <span className="absolute -top-7.5 left-1/2 -translate-x-1/2">
-                <span className="timbul grid size-16 place-items-center rounded-full border-4 border-latar bg-utama text-atas-utama [--tebal:5px]">
+                <span className="timbul grid size-16 place-items-center rounded-full border-4 border-kartu bg-utama text-atas-utama [--tebal:5px]">
                   <IkonMenuUtama nama={DASHBOARD.ikon} aktif={!!aktif(DASHBOARD.ke)} ukuran={28} />
                 </span>
               </span>

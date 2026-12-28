@@ -8,6 +8,7 @@ import { BarProgres } from "./bar-progres";
 import { IkonPosPeta, TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
+import { RodaProgres } from "./roda-progres";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
@@ -62,14 +63,20 @@ export function IsiPos({
   return (
     <>
       {rayakan === "dunia" && (
-        <div className="grid justify-items-center gap-4 overflow-y-auto px-6 py-10 text-center">
+        <div className="grid justify-items-center gap-4 overflow-y-auto px-6 pt-6 pb-10 text-center">
           <Confetti />
-          <span className="bintang-muncul grid size-28 place-items-center rounded-full bg-utama text-atas-utama">
-            <span className="goyang inline-flex [animation-delay:0.35s]">
-              <IkonGoyang nama="piala" ukuran={64} gaya="duotone" />
-            </span>
-          </span>
-          <h2 id="judul-panel" className="huruf-judul text-xl text-balance">
+          <RodaProgres
+            gigi={20}
+            sudut={0}
+            kelasRoda="roda-penuh"
+            className="size-44 [--ikon:3.5rem]"
+            ikon={
+              <span className="bintang-muncul grid place-items-center text-tautan">
+                <IkonGoyang nama="piala" ukuran={56} gaya="duotone" />
+              </span>
+            }
+          />
+          <h2 id="judul-panel" className="huruf-judul text-xl text-balance lg:text-2xl">
             {berikutnya ? `${dunia.nama} selesai!` : "Semua tahap selesai!"}
           </h2>
           <p role="status" className="max-w-sm text-sm text-pretty text-redup">
@@ -110,7 +117,7 @@ export function IsiPos({
                 className={`size-8 shrink-0 text-tautan ${rayakan === "pos" ? "lompat" : ""}`}
               />
               <div className="min-w-0 flex-1">
-                <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none">
+                <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
                   {pos.nama}
                 </h2>
                 <p role="status" className="text-sm text-redup">

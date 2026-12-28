@@ -28,7 +28,7 @@ export function PilihLembar({
     <div className="grid gap-5">
       <fieldset>
         <legend className="sr-only">Tahap skripsi</legend>
-        <div className="relative grid grid-cols-3 rounded-2xl border border-garis p-1">
+        <div className="relative grid grid-cols-3 rounded-2xl border border-garis bg-kartu p-1">
           <span
             aria-hidden
             className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-xl bg-utama transition-transform duration-500 ease-gigi"
@@ -104,7 +104,7 @@ function KartuLembar({
           </span>
         </span>
       </span>
-      <span className="relative flex min-h-13 flex-1 items-center justify-center border-t border-garis bg-latar px-2 py-2 text-center text-sm font-extrabold leading-tight transition-colors duration-300 group-has-checked:border-utama group-has-checked:bg-utama group-has-checked:text-atas-utama">
+      <span className="relative flex min-h-13 flex-1 items-center justify-center border-t border-garis bg-kartu px-2 py-2 text-center text-sm font-extrabold leading-tight transition-colors duration-300 group-has-checked:border-utama group-has-checked:bg-utama group-has-checked:text-atas-utama">
         {lembar.label}
       </span>
     </label>

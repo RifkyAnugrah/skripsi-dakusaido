@@ -3,8 +3,8 @@ import type { ComponentProps } from "react";
 
 const JENIS = {
   utama: "timbul bg-utama text-atas-utama disabled:bg-kunci disabled:text-redup",
-  kedua: "border border-garis-tegas bg-latar text-tinta transition-colors hover:bg-lembut disabled:border-transparent disabled:bg-kunci disabled:text-redup",
-  bahaya: "border border-galat bg-latar text-galat transition-colors hover:bg-galat/10 disabled:border-transparent disabled:bg-kunci disabled:text-redup",
+  kedua: "border border-garis-tegas bg-kartu text-tinta transition-colors hover:bg-lembut disabled:border-transparent disabled:bg-kunci disabled:text-redup",
+  bahaya: "border border-galat bg-kartu text-galat transition-colors hover:bg-galat/10 disabled:border-transparent disabled:bg-kunci disabled:text-redup",
 } as const;
 
 const UKURAN = {

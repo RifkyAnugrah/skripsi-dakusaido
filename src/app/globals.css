@@ -24,26 +24,30 @@
   }
 }
 
-/* Hanya hitam, putih, dan biru dari logo; abu-abu netral untuk yang sekunder. Merah hanya untuk galat. */
+/* Nada hitam dan putih yang lembut, ditambah biru dari logo. Merah hanya untuk galat. */
 @theme {
   /* Kertas pratinjau dan teks di atasnya sama di kedua tema, seperti hasil cetaknya. */
   --color-arang: #0a0a0a;
 
-  --color-latar: #ffffff;
-  --color-tinta: #0a0a0a;
-  --color-redup: #595959;
-  --color-garis: #dedede;
+  --color-latar: #f3f6f9;
+  --color-kartu: #fbfcfe;
+  --color-popup: #fbfcfe;
+  --color-tinta: #1b2028;
+  --color-redup: #56606e;
+  --color-garis: #d8dfe7;
   /* Batas isian dan pos yang belum dikerjakan. */
-  --color-garis-tegas: #8a8a8a;
-  --color-lembut: #f3f3f3;
-  --color-kunci: #ebebeb;
+  --color-garis-tegas: #7d8896;
+  /* Titik jalur di peta yang belum dilewati. */
+  --color-jalur: #aab6c4;
+  --color-lembut: #e9eef3;
+  --color-kunci: #dfe6ed;
   --color-utama: #40b6fe;
   --color-utama-bibir: #1a86c7;
-  --color-atas-utama: #0a0a0a;
-  /* Biru untuk teks dan ikon; lebih tua di latar putih supaya terbaca. */
-  --color-tautan: #006ba6;
-  --color-fokus: #006ba6;
-  --color-galat: #c81e1e;
+  --color-atas-utama: #14181e;
+  /* Biru untuk teks dan ikon; lebih tua di latar terang supaya terbaca. */
+  --color-tautan: #0b66a0;
+  --color-fokus: #0b66a0;
+  --color-galat: #c02323;
 
   --radius-kartu: 1.25rem;
 
@@ -59,16 +63,19 @@ html {
 
   @variant dark {
     color-scheme: dark;
-    --color-latar: #0a0a0a;
-    --color-tinta: #ffffff;
-    --color-redup: #ababab;
-    --color-garis: #333333;
-    --color-garis-tegas: #757575;
-    --color-lembut: #1f1f1f;
-    --color-kunci: #292929;
+    --color-latar: #14181e;
+    --color-kartu: #1d232b;
+    --color-popup: #252c36;
+    --color-tinta: #e8edf3;
+    --color-redup: #a3aebb;
+    --color-garis: #343d49;
+    --color-garis-tegas: #7a8696;
+    --color-jalur: #566373;
+    --color-lembut: #2a323c;
+    --color-kunci: #343d49;
     --color-tautan: #40b6fe;
     --color-fokus: #40b6fe;
-    --color-galat: #ff6b6b;
+    --color-galat: #ff8585;
   }
 }
 
@@ -126,7 +133,7 @@ body {
     padding: 0.5rem 1rem calc(6.75rem + env(safe-area-inset-bottom));
     overflow-y: auto;
     border-top: 1px solid var(--color-garis);
-    background: var(--color-latar);
+    background: var(--color-kartu);
   }
 }
 
@@ -152,7 +159,7 @@ body {
 .pos-lain {
   --bibir: var(--color-garis);
   border: 2px solid var(--color-garis-tegas);
-  background-color: var(--color-latar);
+  background-color: var(--color-kartu);
 }
 
 .peta {
@@ -272,6 +279,17 @@ body {
   to {
     opacity: 0;
     transform: translate(var(--ke-x), var(--ke-y)) rotate(var(--putar));
+  }
+}
+
+/* Tombol dan isian di dalam pop-up mengikuti warna pop-upnya. */
+.panel {
+  --color-kartu: var(--color-popup);
+
+  @variant dark {
+    --color-lembut: #323b47;
+    --color-kunci: #36404c;
+    --color-garis: #414c5a;
   }
 }
 
@@ -416,6 +434,141 @@ body {
   from {
     opacity: 0;
     transform: translateY(-24px) scale(0.92);
+  }
+}
+
+/* ---------- Roda gigi progres ---------- */
+
+.roda-garis {
+  stroke-width: 1.25px;
+  opacity: 0.6;
+
+  & :is(path, circle) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (width >= 64rem) {
+    stroke-width: 1.75px;
+  }
+}
+
+.roda-badan {
+  fill: rgb(64 182 254 / 0.12);
+}
+
+.roda-nyala {
+  fill: var(--color-utama);
+}
+
+/* Hanya berputar karena perbuatan pengguna, bukan saat halaman dibuka atau progres disinkronkan. */
+[data-roda-maju] .roda {
+  transition: transform 0.5s var(--ease-gigi);
+}
+
+[data-roda-maju] .ikon-roda {
+  transition: scale 0.3s var(--ease-gigi);
+}
+
+@starting-style {
+  [data-roda-maju] .ikon-roda {
+    scale: 0.4;
+  }
+}
+
+/*
+ * Dua roda yang mengait. `--u` jari-jari per gigi, jadi giginya sama besar di kedua roda.
+ * `--x` dan `--y` pusat roda pertama dari pojok kanan atas, `--arah` letak roda kedua darinya.
+ */
+.roda-kait {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  & > [data-roda] {
+    position: absolute;
+    top: var(--y);
+    left: calc(100% - var(--x));
+    width: calc(2 * (var(--gigi) + 1.8) * var(--u));
+    aspect-ratio: 1;
+    translate: -50% -50%;
+  }
+
+  & > [data-roda] + [data-roda] {
+    top: calc(var(--y) + sin(var(--arah)) * var(--jumlah-gigi) * var(--u));
+    left: calc(100% - var(--x) + cos(var(--arah)) * var(--jumlah-gigi) * var(--u));
+  }
+}
+
+.roda-dashboard {
+  --u: 2.1px;
+  --x: 30px;
+  --y: 30px;
+  --arah: 120deg;
+
+  @media (width < 22.5rem) {
+    & > [data-roda]:first-child {
+      display: none;
+    }
+
+    & > [data-roda] + [data-roda] {
+      top: 38px;
+      left: calc(100% - 38px);
+    }
+  }
+
+  @media (width >= 64rem) {
+    --u: 4.2px;
+    --x: 64px;
+    --y: 40px;
+    --arah: 160deg;
+  }
+}
+
+.roda-beranda {
+  --u: 2.2px;
+  --x: 35px;
+  --y: 40px;
+  --arah: 98deg;
+
+  @media (width >= 64rem) {
+    --u: 5px;
+    --x: 12%;
+    --y: 104px;
+    --arah: 125deg;
+  }
+}
+
+/* Naik dari bawah sambil berputar; `--mulai` sebanding jumlah giginya supaya tetap mengait. */
+.roda-naik {
+  animation: roda-naik 1.1s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+
+  & .roda {
+    animation: roda-masuk 1.1s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+  }
+}
+
+@keyframes roda-naik {
+  from {
+    opacity: 0;
+    transform: translateY(5rem);
+  }
+}
+
+@keyframes roda-masuk {
+  from {
+    rotate: var(--mulai);
+  }
+}
+
+.roda-penuh {
+  animation: roda-penuh 1.2s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+@keyframes roda-penuh {
+  from {
+    rotate: -1turn;
   }
 }
 
@@ -700,6 +853,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .roda,
+  .roda-naik,
+  .ikon-roda {
+    animation: none !important;
+    transition: none !important;
+  }
+
   .timbul:active {
     translate: none;
   }

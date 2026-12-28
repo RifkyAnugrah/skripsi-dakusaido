@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DUNIA, SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
+import { DUNIA, SEMUA_POS, type Dunia, type IkonPos, type Pos } from "@/lib/alur";
 import {
   batalkanTandaan,
   hitungTahap,
@@ -11,9 +11,11 @@ import {
   useTandaan,
   type Centang,
 } from "@/lib/progres";
+import { putarRoda } from "@/lib/gerak";
 import { IkonLatar } from "./ikon-latar";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta, TigaBintang } from "./ikon-peta";
 import { DialogPos, IsiPos, type Rayakan } from "./panel-pos";
+import { KartuLanjutkan, RodaDashboard } from "./ringkasan-progres";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
@@ -43,6 +45,7 @@ const BELOKAN = [
 ] as const;
 
 const LAMA_URUNG = 5000;
+const LAMA_IKON = 1400;
 
 /** Alamatnya mengikuti tahap atau pos terakhir, supaya tombol kembali browser menuju ke sana lagi. */
 function tulisAlamat(kode: string) {
@@ -66,6 +69,11 @@ export function PetaAlur() {
   const [baru, setBaru] = useState<string>();
   // Centang terakhir, selama masih bisa diurungkan.
   const [urung, setUrung] = useState<{ id: string; selesai: boolean }>();
+  // Ikon pos yang sedang ditunjuk atau ditekan; tampil di roda kecil.
+  const [sorot, setSorot] = useState<IkonPos>();
+  const jedaSorot = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Centang di roda kecil bertahan sebentar setelah pop-up pos yang selesai ditutup.
+  const [baruSelesai, setBaruSelesai] = useState(false);
   const deretTahap = useRef<HTMLDivElement>(null);
 
   const dunia = DUNIA.find((d) => d.kode === pilihan) ?? kini ?? DUNIA[DUNIA.length - 1];
@@ -112,6 +120,26 @@ export function PetaAlur() {
     return () => clearTimeout(jeda);
   }, [urung]);
 
+  useEffect(() => {
+    if (!baruSelesai) return;
+    const jeda = setTimeout(() => {
+      putarRoda();
+      setBaruSelesai(false);
+    }, LAMA_IKON);
+    return () => clearTimeout(jeda);
+  }, [baruSelesai]);
+
+  function sorotPos(ikon?: IkonPos) {
+    clearTimeout(jedaSorot.current);
+    const ganti = () => {
+      putarRoda();
+      setSorot(ikon);
+    };
+    // Ditahan sebentar, supaya sentuhan singkat di HP pun sempat terlihat.
+    if (ikon) ganti();
+    else jedaSorot.current = setTimeout(ganti, LAMA_IKON / 2);
+  }
+
   // Di HP deretan tahap digeser sampai tahap yang dibuka terlihat, tanpa menggulir halaman.
   useEffect(() => {
     const deret = deretTahap.current;
@@ -121,13 +149,16 @@ export function PetaAlur() {
 
   function urungkan() {
     if (!urung) return;
+    putarRoda();
     ubahCentang(urung.id, !urung.selesai);
     setUrung(undefined);
     setRayakan(undefined);
     setBaru(undefined);
+    setBaruSelesai(false);
   }
 
   function pilih(d: Dunia) {
+    putarRoda();
     setPilihan(d.kode);
     setPosDipilih(undefined);
     setRayakan(undefined);
@@ -143,6 +174,7 @@ export function PetaAlur() {
 
   function bukaPos(tujuan: { dunia: Dunia; pos: Pos }) {
     // Peta tetap di tahap ini walau tahapnya baru saja tuntas.
+    putarRoda();
     setPilihan(tujuan.dunia.kode);
     setPosDipilih(tujuan.pos.kode);
     setRayakan(undefined);
@@ -150,6 +182,7 @@ export function PetaAlur() {
   }
 
   function ubah(id: string, selesai: boolean) {
+    putarRoda();
     ubahCentang(id, selesai);
     setUrung({ id, selesai });
     setPilihan(dunia.kode);
@@ -161,12 +194,22 @@ export function PetaAlur() {
 
   return (
     <>
+      <KartuLanjutkan>
+        <RodaDashboard dunia={dunia} sorot={sorot} posSelesai={!!rayakan || baruSelesai} />
+      </KartuLanjutkan>
       <div role="status">
         {tandaan.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-bold">{tandaan.length} tugas ditandai selesai.</p>
             <div className="flex gap-2">
-              <Tombol onClick={batalkanTandaan}>Batalkan</Tombol>
+              <Tombol
+                onClick={() => {
+                  putarRoda();
+                  batalkanTandaan();
+                }}
+              >
+                Batalkan
+              </Tombol>
               <Tombol onClick={tutupTandaan}>Oke</Tombol>
             </div>
           </div>
@@ -190,7 +233,7 @@ export function PetaAlur() {
               aria-pressed={aktif}
               aria-label={`Tahap ${d.nomor}: ${d.nama}, ${persen}% selesai`}
               onClick={() => pilih(d)}
-              className="flex min-h-14 shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl border border-garis px-3 py-1.5 text-left text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:border-utama aria-pressed:bg-utama/15 aria-pressed:text-tautan lg:min-w-0"
+              className="flex min-h-14 shrink-0 cursor-pointer items-center gap-2.5 rounded-2xl border border-garis bg-kartu px-3 py-1.5 text-left text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:border-utama aria-pressed:bg-[color-mix(in_srgb,var(--color-utama)_15%,var(--color-kartu))] aria-pressed:text-tautan lg:min-w-0"
             >
               <IkonPosPeta nama={IKON_TAHAP[d.kode]} aktif={aktif} className="size-6 shrink-0" />
               <span className="min-w-0">
@@ -209,7 +252,7 @@ export function PetaAlur() {
 
       <section id="peta" aria-labelledby="judul-dunia" className="peta relative mt-5 scroll-mt-20">
         <header className="flex items-baseline justify-between gap-3">
-          <h2 id="judul-dunia" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none">
+          <h2 id="judul-dunia" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
             {dunia.nama}
           </h2>
           <p className="shrink-0 text-sm text-redup tabular-nums">
@@ -219,7 +262,7 @@ export function PetaAlur() {
 
         <ol
           data-baris={Math.ceil(dunia.pos.length / PER_BARIS)}
-          className="peta-kelok overflow-x-clip pt-6 pb-6 lg:pt-4 lg:data-[baris='1']:pt-12 lg:data-[baris='1']:pb-14"
+          className="peta-kelok overflow-x-clip pt-3 pb-6 lg:pt-4 lg:data-[baris='1']:pt-12 lg:data-[baris='1']:pb-14"
           style={{ "--kolom": Math.min(dunia.pos.length, PER_BARIS) } as CSSProperties}
         >
           {dunia.pos.map((p, i) => (
@@ -231,7 +274,9 @@ export function PetaAlur() {
               centang={centang}
               berikutnya={dunia === kini && p === dunia.pos.find((x) => !hitungTahap(x, centang).tuntas)}
               baru={baru === p.kode}
+              saatSorot={sorotPos}
               saatBuka={() => {
+                sorotPos();
                 setBaru(undefined);
                 bukaPos({ dunia, pos: p });
                 setDialogBuka(true);
@@ -252,7 +297,7 @@ export function PetaAlur() {
 
       <div role="status">
         {urung && !dialogBuka && (
-          <p className="fixed bottom-[calc(var(--ruang-menu)+0.25rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-latar px-4 py-3 text-sm whitespace-nowrap lg:bottom-6">
+          <p className="fixed bottom-[calc(var(--ruang-menu)+0.25rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-popup px-4 py-3 text-sm whitespace-nowrap shadow-lg lg:bottom-6">
             <Urungkan saatUrung={urungkan} />
           </p>
         )}
@@ -261,7 +306,10 @@ export function PetaAlur() {
       <DialogPos
         terbuka={dialogBuka}
         saatTutup={() => {
-          if (rayakan) setBaru(pos.kode);
+          if (rayakan) {
+            setBaru(pos.kode);
+            setBaruSelesai(true);
+          }
           setRayakan(undefined);
           setDialogBuka(false);
           tulisAlamat(dunia.kode);
@@ -313,6 +361,7 @@ function PosDiPeta({
   centang,
   berikutnya,
   baru,
+  saatSorot,
   saatBuka,
 }: {
   pos: Pos;
@@ -321,6 +370,8 @@ function PosDiPeta({
   centang: Centang;
   berikutnya: boolean;
   baru: boolean;
+  /** Dipanggil saat pos mulai ditunjuk atau ditekan, dan tanpa isi saat dilepas. */
+  saatSorot: (ikon?: IkonPos) => void;
   saatBuka: () => void;
 }) {
   const { selesai, jumlah, tuntas } = hitungTahap(pos, centang);
@@ -328,7 +379,7 @@ function PosDiPeta({
   const nanti = letak(urutan + 1);
   const { baris, kolom, mundur } = petak(urutan);
   const adaLanjutan = urutan < jumlahPos - 1;
-  const titik = `size-2.5 rounded-full ${tuntas ? "bg-utama" : "bg-garis"}`;
+  const titik = `size-2.5 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`;
 
   return (
     <li className="relative" style={{ "--k": kolom + 1, "--b": baris + 1 } as CSSProperties}>
@@ -379,15 +430,15 @@ function PosDiPeta({
       )}
       <div className="geser relative mx-auto flex w-40 flex-col items-center lg:w-full" style={geser(x)}>
         {berikutnya && (
-          <p className="loncat relative mb-4 rounded-xl border border-tinta bg-latar px-3 py-1 text-xs font-extrabold tracking-wider uppercase lg:absolute lg:-top-3 lg:z-1 lg:mb-0">
+          <p className="loncat relative mb-2.5 rounded-xl border border-tinta bg-kartu px-3 py-1 text-xs font-extrabold tracking-wider uppercase lg:absolute lg:-top-3 lg:z-1 lg:mb-0">
             Mulai
             <span
               aria-hidden
-              className="absolute -bottom-[5px] left-1/2 size-2 -translate-x-1/2 rotate-45 border-r border-b border-tinta bg-latar"
+              className="absolute -bottom-[5px] left-1/2 size-2 -translate-x-1/2 rotate-45 border-r border-b border-tinta bg-kartu"
             />
           </p>
         )}
-        <div className="relative grid size-26 place-items-center lg:mt-6 lg:size-(--cincin)">
+        <div className="relative grid size-24 place-items-center lg:mt-6 lg:size-(--cincin)">
           {berikutnya && <span aria-hidden className="denyut absolute inset-1 rounded-full bg-utama" />}
           {selesai > 0 && !tuntas && (
             <svg aria-hidden viewBox="0 0 104 104" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="5">
@@ -408,6 +459,8 @@ function PosDiPeta({
             type="button"
             aria-haspopup="dialog"
             aria-label={`${pos.nama}${pos.acara ? `, ${pos.acara}` : ""}. ${selesai} dari ${jumlah} tugas selesai.${berikutnya ? " Mulai di sini." : ""}`}
+            onPointerEnter={() => saatSorot(pos.ikon)}
+            onPointerLeave={() => saatSorot()}
             onClick={saatBuka}
             className={`timbul relative grid size-20 scroll-mt-28 scroll-mb-40 cursor-pointer place-items-center rounded-full [--tebal:6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-fokus lg:size-(--bulat) ${
               tuntas ? "pos-selesai" : berikutnya ? "pos-berikut" : "pos-lain"
@@ -420,7 +473,7 @@ function PosDiPeta({
             )}
           </button>
         </div>
-        <p aria-hidden className="mt-1.5 text-center text-sm leading-snug font-extrabold">
+        <p aria-hidden className="mt-0.5 text-center text-sm leading-snug lg:mt-1.5 font-extrabold">
           {pos.nama}
         </p>
         {tuntas ? (
@@ -434,8 +487,8 @@ function PosDiPeta({
         )}
       </div>
       {adaLanjutan && (
-        <div aria-hidden className="my-3 grid justify-items-center gap-2.5 lg:hidden">
-          {[0.25, 0.5, 0.75].map((bagian) => (
+        <div aria-hidden className="mt-1.5 mb-1 grid justify-items-center gap-1.5 lg:hidden">
+          {[1 / 3, 2 / 3].map((bagian) => (
             <span key={bagian} style={geser(Number((x + (nanti - x) * bagian).toFixed(3)))} className={`geser ${titik}`} />
           ))}
         </div>

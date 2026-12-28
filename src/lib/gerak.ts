@@ -19,3 +19,15 @@ export function useKurangiGerak(): boolean {
 export function goyangkanSekali(e: { currentTarget: Element }) {
   e.currentTarget.dispatchEvent(new PointerEvent("pointerenter"));
 }
+
+let jedaRoda: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Dipanggil tepat sebelum pengguna mengubah isian atau centang, supaya roda gigi di latar berputar
+ * ke posisi barunya. Tanpa ini rodanya langsung pindah, misalnya saat progres disinkronkan.
+ */
+export function putarRoda() {
+  document.documentElement.dataset.rodaMaju = "";
+  clearTimeout(jedaRoda);
+  jedaRoda = setTimeout(() => delete document.documentElement.dataset.rodaMaju, 700);
+}

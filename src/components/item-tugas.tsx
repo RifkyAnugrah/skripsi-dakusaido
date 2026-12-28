@@ -34,7 +34,7 @@ export function ItemTugas({
               setBarusan(e.target.checked);
               saatUbah(e.target.checked);
             }}
-            className={`size-7 ${selesai && barusan ? "pantul" : ""} cursor-pointer appearance-none rounded-lg border-2 border-garis-tegas bg-latar checked:border-utama checked:bg-utama focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus`}
+            className={`size-7 ${selesai && barusan ? "pantul" : ""} cursor-pointer appearance-none rounded-lg border-2 border-garis-tegas bg-kartu checked:border-utama checked:bg-utama focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus`}
           />
           {selesai && (
             <IkonCentang gambar={barusan} className="pointer-events-none absolute size-5 text-atas-utama" />

@@ -6,6 +6,7 @@ import { BULAN, JUDUL_MAKS, type Kolom } from "@/lib/data";
 import { cariLembar, type KodeLembar, type Lembar } from "@/lib/lembar";
 import { buatPdf, muatAset, type Aset } from "@/lib/pdf";
 import { JURUSAN, KETUA_JURUSAN, PRODI, type KodeProdi } from "@/lib/pejabat";
+import { putarRoda } from "@/lib/gerak";
 import { kosongkanData, ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import { jumlahWajib, NAMA_PERAN, nipTercetak, peranTercetak, periksa, periksaDosen } from "@/lib/periksa";
 import { susunLembar } from "@/lib/tata-letak";
@@ -15,9 +16,12 @@ import { KembaliKePeta, TandaiSelesai } from "./dari-peta";
 import { HakCipta } from "./hak-cipta";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
+import { IkonGoyang } from "./ikon-goyang";
+import { IkonCentang } from "./ikon-peta";
 import { KepalaHalaman } from "./kepala-halaman";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
+import { RodaProgres } from "./roda-progres";
 import { TumpukanKertas } from "./tumpukan-kertas";
 
 /** Bulan dan tahun tercetak di baris yang sama dengan tanggal. */
@@ -60,6 +64,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const sisa = Object.keys(semuaGalat).length;
   const terisi = wajib - sisa;
   const lengkap = sisa === 0;
+  // Satu gigi roda untuk tiap isian.
+  const gigi = Math.max(8, wajib);
   const halaman = useMemo(
     () => (aset ? susunLembar(lembar, data, aset.ukur) : []),
     [aset, lembar, data],
@@ -127,8 +133,14 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     );
   }, [setGagal]);
 
+  function ubah(isi: Parameters<typeof ubahData>[0]) {
+    putarRoda();
+    ubahData(isi);
+  }
+
   function kosongkan() {
     if (!window.confirm("Hapus semua isian dari browser ini?")) return;
+    putarRoda();
     kosongkanData();
     setVersiDosen((n) => n + 1);
     setSudahDicek(false);
@@ -156,7 +168,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       {/* Judul lembar dan kelengkapannya; muncul setelah kepala halaman tergulir keluar layar. */}
       <div
         aria-hidden
-        className={`fixed inset-x-0 top-0 z-20 border-b border-garis bg-latar transition-transform duration-300 lg:hidden ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
+        className={`fixed inset-x-0 top-0 z-20 border-b border-garis bg-kartu transition-transform duration-300 lg:hidden ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
         <div className="mx-auto flex h-13 items-center gap-3 px-4 text-sm">
           <p className="min-w-0 flex-1 truncate font-extrabold">{lembar.namaBerkas}</p>
@@ -177,16 +189,28 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           <KembaliKePeta />
         </Suspense>
         <header ref={kepala}>
-          <KepalaHalaman judul="Buat lembar" ikon="lembar">
+          <KepalaHalaman
+            judul="Buat lembar"
+            hiasan={
+              <RodaProgres
+                gigi={gigi}
+                // Gigi yang baru menyala berhenti tepat di atas.
+                sudut={-90 + (terisi * 360) / gigi}
+                nyala={lengkap ? gigi : terisi}
+                tinggi={0.55}
+                kunciIkon={lengkap ? "lengkap" : "belum"}
+                ikon={lengkap ? <IkonCentang /> : <IkonGoyang nama="lembar" className="*:size-full" />}
+                className="absolute -top-2 right-0 size-22 [--ikon:1.75rem] lg:-top-4 lg:right-4 lg:size-32 lg:[--ikon:2.5rem]"
+              />
+            }
+          >
             <span className="tabular-nums">
               {terisi} dari {wajib} terisi
             </span>
           </KepalaHalaman>
-          <div className="mb-6">
-            <BarProgres persen={Math.floor((terisi / wajib) * 100)} label="Kelengkapan isian" />
-          </div>
+          <BarProgres persen={Math.floor((terisi / wajib) * 100)} label="Kelengkapan isian" />
         </header>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-12">
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-12">
         <form
           id="formulir"
           noValidate
@@ -214,7 +238,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   value={data.nama}
                   aria-invalid={!!galat.nama}
                   aria-describedby={galat.nama ? "nama-pesan" : undefined}
-                  onChange={(e) => ubahData({ nama: e.target.value })}
+                  onChange={(e) => ubah({ nama: e.target.value })}
                 />
               </Baris>
               <Baris id="nim" label="NIM" galat={galat.nim}>
@@ -227,7 +251,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   value={data.nim}
                   aria-invalid={!!galat.nim}
                   aria-describedby={galat.nim ? "nim-pesan" : undefined}
-                  onChange={(e) => ubahData({ nim: e.target.value })}
+                  onChange={(e) => ubah({ nim: e.target.value })}
                 />
               </Baris>
             </div>
@@ -249,7 +273,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 aria-describedby={
                   galat.prodi || (pengesahan && data.prodi) ? "prodi-pesan" : undefined
                 }
-                onChange={(e) => ubahData({ prodi: e.target.value as KodeProdi | "" })}
+                onChange={(e) => ubah({ prodi: e.target.value as KodeProdi | "" })}
               >
                 <option value="">Pilih program studi</option>
                 {Object.entries(PRODI).map(([k, p]) => (
@@ -268,7 +292,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 value={data.judul}
                 aria-invalid={!!galat.judul}
                 aria-describedby={galat.judul ? "judul-pesan" : undefined}
-                onChange={(e) => ubahData({ judul: e.target.value })}
+                onChange={(e) => ubah({ judul: e.target.value })}
               />
             </Baris>
             {pengesahan && (
@@ -288,7 +312,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   data={data}
                   galat={galat}
                   nipTercetak={nipTercetak(lembar)}
-                  ubah={ubahData}
+                  ubah={ubah}
                 />
               ))}
               <TautanDataDosen />
@@ -306,7 +330,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     value={data.tanggal}
                     aria-invalid={!!galat.tanggal}
                     aria-describedby={galat.tanggal ? "tanggal-galat" : undefined}
-                    onChange={(e) => ubahData({ tanggal: e.target.value })}
+                    onChange={(e) => ubah({ tanggal: e.target.value })}
                   >
                     {Array.from({ length: 31 }, (_, i) => (
                       <option key={i} value={i + 1}>
@@ -321,7 +345,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     className={`${gayaIsian} h-12`}
                     value={data.bulan}
                     aria-invalid={!!galat.tanggal}
-                    onChange={(e) => ubahData({ bulan: e.target.value })}
+                    onChange={(e) => ubah({ bulan: e.target.value })}
                   >
                     {BULAN.map((b, i) => (
                       <option key={b} value={i + 1}>
@@ -338,7 +362,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     maxLength={4}
                     value={data.tahun}
                     aria-invalid={!!galat.tanggal}
-                    onChange={(e) => ubahData({ tahun: e.target.value.replace(/\D/g, "") })}
+                    onChange={(e) => ubah({ tahun: e.target.value.replace(/\D/g, "") })}
                   />
                 </Baris>
               </div>

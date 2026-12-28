@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { CSSProperties } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { IkonCetak, IkonWa } from "@/components/ikon";
 import { IkonGoyang } from "@/components/ikon-goyang";
 import { HakCipta } from "@/components/hak-cipta";
-import { IkonLatar } from "@/components/ikon-latar";
+import { IkonPosPeta } from "@/components/ikon-peta";
 import { LogoGabungan } from "@/components/logo";
+import { RodaProgres } from "@/components/roda-progres";
 import { CuplikanPeta, TombolMulai } from "@/components/pembuka";
 import { PilihTahap } from "@/components/pilih-tahap";
 import { PeragaanPengisian } from "@/components/peragaan";
@@ -64,16 +66,45 @@ const HASIL = [
   { ikon: <IkonCetak />, judul: "Cetak", isi: "Langsung ke printer, ukuran A4, skala 100%." },
 ];
 
+/** Roda buku di kiri, dan roda toga yang mengait dengan roda lembar di kanan. */
+const TigaRoda = () => (
+  <>
+    <div aria-hidden className="roda-kait roda-beranda roda-naik [--x:calc(100%-40px)]! lg:[--x:88%]!">
+      <RodaProgres
+        gigi={16}
+        sudut={0}
+        ikon={<IkonGoyang nama="buku" gaya="duotone" className="*:size-full" />}
+        className="[--ikon:1.5rem] lg:[--ikon:3.25rem]"
+        style={{ "--mulai": "-90deg" } as CSSProperties}
+      />
+    </div>
+    <div aria-hidden className="roda-kait roda-beranda roda-naik" style={{ "--jumlah-gigi": 22 } as CSSProperties}>
+      <RodaProgres
+        gigi={13}
+        sudut={0}
+        ikon={<IkonPosPeta nama="toga" aktif />}
+        className="[--ikon:1.25rem] lg:[--ikon:2.75rem]"
+        style={{ "--mulai": `${(-6 * 360) / 13}deg` } as CSSProperties}
+      />
+      <RodaProgres
+        gigi={9}
+        sudut={180 + 20}
+        jariJari={3}
+        ikon={<IkonGoyang nama="lembar" gaya="duotone" className="*:size-full" />}
+        className="[--ikon:0.875rem] lg:[--ikon:1.875rem]"
+        style={{ "--mulai": `${(6 * 360) / 9}deg` } as CSSProperties}
+      />
+    </div>
+  </>
+);
+
 export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="relative overflow-x-clip px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
-        <IkonLatar nama="toga" className="top-8 left-[10%] size-32 -rotate-12 max-lg:hidden" />
-        <IkonLatar nama="buku" className="top-52 left-[20%] size-20 rotate-12 max-lg:hidden" />
-        <IkonLatar nama="ide" className="top-10 right-[11%] size-28 rotate-12 max-lg:hidden" />
-        <IkonLatar nama="pensil" className="top-56 right-[20%] size-20 -rotate-12 max-lg:hidden" />
-        <LogoGabungan className="w-56 sm:w-80" />
+      <header className="relative isolate overflow-hidden px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
+        <TigaRoda />
+        <LogoGabungan className="w-56 max-[22.5rem]:w-40 sm:w-80" />
         <h1 className="huruf-judul masuk mx-auto mt-4 max-w-4xl text-[1.75rem] leading-tight text-balance">
           Skripsimu mulai dari sini
         </h1>

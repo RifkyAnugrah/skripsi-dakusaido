@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useKurangiGerak } from "@/lib/gerak";
 
-const WARNA = ["#0a0a0a", "#ffffff", "#40b6fe"];
+const WARNA = ["#1b2028", "#fbfcfe", "#40b6fe"];
 
 /** Arah tiap potongan tetap, supaya hasilnya sama setiap kali digambar ulang. */
 const POTONGAN = Array.from({ length: 30 }, (_, i) => {

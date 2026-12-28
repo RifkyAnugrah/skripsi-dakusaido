@@ -51,7 +51,7 @@ export function CuplikanPeta() {
                   className={`absolute top-7 left-full flex -translate-x-1/2 gap-1.5 sm:top-9 ${i === 2 ? "max-lg:hidden" : ""}`}
                 >
                   {[1, 2].map((n) => (
-                    <span key={n} className={`size-2 rounded-full ${tuntas ? "bg-utama" : "bg-garis"}`} />
+                    <span key={n} className={`size-2 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`} />
                   ))}
                 </span>
               )}

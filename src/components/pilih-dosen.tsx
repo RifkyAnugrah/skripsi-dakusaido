@@ -149,7 +149,7 @@ export function PilihDosen({
         <div
           ref={panel}
           hidden={!buka}
-          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border border-garis-tegas bg-latar shadow-lg lg:scroll-mb-6"
+          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border border-garis-tegas bg-kartu shadow-lg lg:scroll-mb-6"
         >
           <ul
             id={`${id}-daftar`}

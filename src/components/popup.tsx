@@ -37,7 +37,7 @@ export function Popup({
         // Peristiwa tertunda dari penutupan sebelumnya, padahal pop-up sudah dibuka lagi.
         if (!e.currentTarget.open) saatTutup();
       }}
-      className={`panel mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-kartu border border-garis bg-latar p-0 text-left text-tinta backdrop:bg-black/60 open:flex max-sm:border-x-0 max-sm:border-b-0 sm:m-auto sm:max-h-[85dvh] sm:rounded-kartu ${className}`}
+      className={`panel mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-kartu border border-garis bg-popup p-0 text-left text-tinta backdrop:bg-[#0c0f13]/60 open:flex max-sm:border-x-0 max-sm:border-b-0 sm:m-auto sm:max-h-[85dvh] sm:rounded-kartu ${className}`}
     >
       {terbuka && children}
     </dialog>

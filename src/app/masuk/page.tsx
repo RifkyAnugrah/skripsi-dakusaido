@@ -27,7 +27,7 @@ export default function Halaman() {
             Simpan progres skripsimu supaya bisa dibuka di HP dan laptop.
           </p>
         </div>
-        <div className="masuk rounded-3xl border border-garis bg-latar p-5 [animation-delay:0.3s] sm:p-8">
+        <div className="masuk rounded-3xl border border-garis bg-kartu p-5 [animation-delay:0.3s] sm:p-8">
           <HalamanMasuk />
         </div>
         <Link

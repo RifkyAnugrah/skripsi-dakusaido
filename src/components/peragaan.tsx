@@ -85,7 +85,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
   const { terisi, aktif, mencari } = adegan;
   const dosen = terisi.pembimbing1Nama ? CONTOH.pembimbing1Nama : "";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-kartu border border-garis bg-latar p-4 sm:gap-5 sm:p-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-kartu border border-garis bg-kartu p-4 sm:gap-5 sm:p-6">
       <div className="grid grid-cols-[8fr_7fr] gap-3 sm:grid-cols-[3fr_2fr] sm:gap-4">
         <KolomTiruan label="Nama lengkap" aktif={aktif === "nama"} mengetik>
           {potong(CONTOH.nama, terisi.nama)}
@@ -113,7 +113,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
           {dosen && `NIP ${formatNip(CONTOH.pembimbing1Nip)} terisi sendiri`}
         </p>
         {mencari !== undefined && mencari > 0.4 && (
-          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-2xl border border-garis-tegas bg-latar p-1.5 shadow-lg">
+          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-2xl border border-garis-tegas bg-kartu p-1.5 shadow-lg">
             {[
               [CONTOH.pembimbing1Nama, CONTOH.pembimbing1Nip],
               [CONTOH.pembimbing2Nama, CONTOH.pembimbing2Nip],
@@ -157,7 +157,7 @@ function KolomTiruan({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
       <p className="text-sm font-bold">{label}</p>
       <div
-        className={`flex items-start gap-2 rounded-2xl border bg-latar px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tautan ring-3 ring-utama/40" : "border-garis-tegas"}`}
+        className={`flex items-start gap-2 rounded-2xl border bg-kartu px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tautan ring-3 ring-utama/40" : "border-garis-tegas"}`}
       >
         <p className={`min-w-0 flex-1 ${tinggi ? "" : "truncate"}`}>
           {children}
