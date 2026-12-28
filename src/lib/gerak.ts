@@ -23,7 +23,7 @@ export function goyangkanSekali(e: { currentTarget: Element }) {
 let jedaRoda: ReturnType<typeof setTimeout> | undefined;
 
 /**
- * Dipanggil tepat sebelum pengguna mengubah isian atau centang, supaya roda gigi di latar berputar
+ * Dipanggil tepat sebelum pengguna mengubah centang, supaya roda gigi di latar berputar
  * ke posisi barunya. Tanpa ini rodanya langsung pindah, misalnya saat progres disinkronkan.
  */
 export function putarRoda() {

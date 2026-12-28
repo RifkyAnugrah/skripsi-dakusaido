@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DUNIA, SEMUA_POS, type Dunia, type IkonPos, type Pos } from "@/lib/alur";
+import { DUNIA, SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
 import {
   batalkanTandaan,
   hitungTahap,
@@ -69,9 +69,6 @@ export function PetaAlur() {
   const [baru, setBaru] = useState<string>();
   // Centang terakhir, selama masih bisa diurungkan.
   const [urung, setUrung] = useState<{ id: string; selesai: boolean }>();
-  // Ikon pos yang sedang ditunjuk atau ditekan; tampil di roda kecil.
-  const [sorot, setSorot] = useState<IkonPos>();
-  const jedaSorot = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Centang di roda kecil bertahan sebentar setelah pop-up pos yang selesai ditutup.
   const [baruSelesai, setBaruSelesai] = useState(false);
   const deretTahap = useRef<HTMLDivElement>(null);
@@ -130,17 +127,6 @@ export function PetaAlur() {
     return () => clearTimeout(jeda);
   }, [baruSelesai]);
 
-  function sorotPos(ikon?: IkonPos) {
-    clearTimeout(jedaSorot.current);
-    const ganti = () => {
-      putarRoda();
-      setSorot(ikon);
-    };
-    // Ditahan sebentar, supaya sentuhan singkat di HP pun sempat terlihat.
-    if (ikon) ganti();
-    else jedaSorot.current = setTimeout(ganti, LAMA_IKON / 2);
-  }
-
   // Di HP deretan tahap digeser sampai tahap yang dibuka terlihat, tanpa menggulir halaman.
   useEffect(() => {
     const deret = deretTahap.current;
@@ -196,7 +182,7 @@ export function PetaAlur() {
   return (
     <>
       <KartuLanjutkan>
-        <RodaDashboard dunia={dunia} sorot={sorot} posSelesai={!!rayakan || baruSelesai} />
+        <RodaDashboard posSelesai={!!rayakan || baruSelesai} />
       </KartuLanjutkan>
       <div role="status">
         {tandaan.length > 0 && (
@@ -257,7 +243,7 @@ export function PetaAlur() {
             {dunia.nama}
           </h2>
           <p className="shrink-0 text-sm text-redup tabular-nums">
-            {posSelesai} dari {dunia.pos.length} pos
+            {posSelesai} dari {dunia.pos.length} langkah
           </p>
         </header>
 
@@ -276,9 +262,7 @@ export function PetaAlur() {
               berikutnya={p === posMulai}
               sebelumMulai={!!posMulai && dunia.pos[i + 1] === posMulai}
               baru={baru === p.kode}
-              saatSorot={sorotPos}
               saatBuka={() => {
-                sorotPos();
                 setBaru(undefined);
                 bukaPos({ dunia, pos: p });
                 setDialogBuka(true);
@@ -299,7 +283,7 @@ export function PetaAlur() {
 
       <div role="status">
         {urung && !dialogBuka && (
-          <p className="fixed bottom-[calc(var(--ruang-menu)+0.25rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-popup px-4 py-3 text-sm whitespace-nowrap shadow-lg lg:bottom-6 lg:left-6 lg:translate-x-0">
+          <p className="fixed bottom-[calc(var(--ruang-menu)-1.75rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-popup px-4 py-3 text-sm whitespace-nowrap shadow-lg lg:bottom-6 lg:left-6 lg:translate-x-0">
             <Urungkan saatUrung={urungkan} />
           </p>
         )}
@@ -364,7 +348,6 @@ function PosDiPeta({
   berikutnya,
   sebelumMulai,
   baru,
-  saatSorot,
   saatBuka,
 }: {
   pos: Pos;
@@ -375,8 +358,6 @@ function PosDiPeta({
   /** Pos sesudahnya berlabel "MULAI", jadi titik terdekatnya dikosongkan. */
   sebelumMulai: boolean;
   baru: boolean;
-  /** Dipanggil saat pos mulai ditunjuk atau ditekan, dan tanpa isi saat dilepas. */
-  saatSorot: (ikon?: IkonPos) => void;
   saatBuka: () => void;
 }) {
   const { selesai, jumlah, tuntas } = hitungTahap(pos, centang);
@@ -464,8 +445,6 @@ function PosDiPeta({
             type="button"
             aria-haspopup="dialog"
             aria-label={`${pos.nama}${pos.acara ? `, ${pos.acara}` : ""}. ${selesai} dari ${jumlah} tugas selesai.${berikutnya ? " Mulai di sini." : ""}`}
-            onPointerEnter={() => saatSorot(pos.ikon)}
-            onPointerLeave={() => saatSorot()}
             onClick={saatBuka}
             className={`timbul relative grid size-20 scroll-mt-28 scroll-mb-40 cursor-pointer place-items-center rounded-full [--tebal:6px] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-fokus lg:size-(--bulat) ${
               tuntas ? "pos-selesai" : berikutnya ? "pos-berikut" : "pos-lain"

@@ -115,12 +115,26 @@ body {
 
 /* Tinggi menu melayang beserta jaraknya ke tepi bawah layar. */
 :root {
-  --ruang-menu: calc(7rem + env(safe-area-inset-bottom));
+  --ruang-menu: calc(9rem + env(safe-area-inset-bottom));
 }
 
 @media (width < 64rem) {
   body:has(.menu-bawah) {
     padding-bottom: var(--ruang-menu);
+  }
+
+  .alas-menu {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    height: calc(8.25rem + env(safe-area-inset-bottom));
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      var(--color-latar) calc(4.75rem + env(safe-area-inset-bottom)),
+      transparent
+    );
   }
 
   /* Di /isi, isian yang kurang atau tombol PDF menyatu dengan alas menu bawah. */
@@ -456,10 +470,6 @@ body {
   fill: rgb(64 182 254 / 0.12);
 }
 
-.roda-nyala {
-  fill: var(--color-utama);
-}
-
 /* Hanya berputar karena perbuatan pengguna, bukan saat halaman dibuka atau progres disinkronkan. */
 [data-roda-maju] .roda {
   transition: transform 0.5s var(--ease-gigi);
@@ -502,12 +512,14 @@ body {
 }
 
 .roda-dashboard {
-  --u: 2.1px;
-  --x: 30px;
-  --y: 30px;
-  --arah: 120deg;
+  --u: 4.2px;
+  --x: 64px;
+  --y: 40px;
+  --arah: 160deg;
 
-  @media (width < 22.5rem) {
+  @media (width < 64rem) {
+    --u: 2.1px;
+
     & > [data-roda]:first-child {
       display: none;
     }
@@ -516,13 +528,6 @@ body {
       top: 38px;
       left: calc(100% - 38px);
     }
-  }
-
-  @media (width >= 64rem) {
-    --u: 4.2px;
-    --x: 64px;
-    --y: 40px;
-    --arah: 160deg;
   }
 }
 
@@ -559,16 +564,6 @@ body {
 @keyframes roda-masuk {
   from {
     rotate: var(--mulai);
-  }
-}
-
-.roda-penuh {
-  animation: roda-penuh 1.2s cubic-bezier(0.3, 0.1, 0.2, 1);
-}
-
-@keyframes roda-penuh {
-  from {
-    rotate: -1turn;
   }
 }
 

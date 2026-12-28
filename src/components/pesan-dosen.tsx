@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { JUDUL_MAKS } from "@/lib/data";
 import { PRODI, type KodeProdi } from "@/lib/pejabat";
 import { ubahData, useDataBerkas } from "@/lib/penyimpanan";
@@ -22,7 +23,7 @@ import { IkonWa } from "./ikon";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen } from "./isian-dosen";
 import { Kartu } from "./kartu";
-import { gayaTombol } from "./tombol";
+import { gayaTombol, Tombol } from "./tombol";
 
 const MENIT = 60_000;
 
@@ -67,6 +68,10 @@ export function PesanDosen() {
     window.addEventListener("hashchange", pilih);
     return () => window.removeEventListener("hashchange", pilih);
   }, []);
+
+  // Di HP, data yang sudah lengkap diringkas jadi satu baris supaya pesannya cepat terlihat.
+  const [ubahDatamu, setUbahDatamu] = useState(false);
+  const ringkas = !ubahDatamu && [data.nama, data.nim, data.prodi, data.judul].every((x) => x.trim());
 
   const { peran } = rincian;
 
@@ -188,56 +193,75 @@ export function PesanDosen() {
           <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
         </Bagian>
 
-        <Bagian judul="Datamu">
-          <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
-            <Baris id="nama" label="Nama lengkap">
-              <input
-                id="nama"
-                className={gayaIsian}
-                autoComplete="name"
-                maxLength={100}
-                value={data.nama}
-                onChange={(e) => aturData({ nama: e.target.value })}
-              />
-            </Baris>
-            <Baris id="nim" label="NIM">
-              <input
-                id="nim"
-                className={`${gayaIsian} tabular-nums`}
-                inputMode="numeric"
-                autoComplete="off"
-                maxLength={20}
-                value={data.nim}
-                onChange={(e) => aturData({ nim: e.target.value })}
-              />
-            </Baris>
-          </div>
-          <Baris id="prodi" label="Program studi">
-            <select
-              id="prodi"
-              className={`${gayaIsian} h-12`}
-              value={data.prodi}
-              onChange={(e) => aturData({ prodi: e.target.value as KodeProdi | "" })}
+        {ringkas && (
+          <div className="flex min-w-0 items-center gap-3 lg:hidden">
+            <p className="shrink-0 font-extrabold">Datamu</p>
+            <p className="min-w-0 flex-1 truncate text-sm text-redup">
+              {data.nama} · {data.nim}
+            </p>
+            <Tombol
+              onClick={() => {
+                flushSync(() => setUbahDatamu(true));
+                document.getElementById("nama")?.focus();
+              }}
             >
-              <option value="">Pilih program studi</option>
-              {Object.entries(PRODI).map(([k, p]) => (
-                <option key={k} value={k}>
-                  {p.nama}
-                </option>
-              ))}
-            </select>
-          </Baris>
-          <Baris id="judul" label="Judul">
-            <textarea
-              id="judul"
-              className={`${gayaIsian} min-h-24 resize-y`}
-              rows={3}
-              maxLength={JUDUL_MAKS}
-              value={data.judul}
-              onChange={(e) => aturData({ judul: e.target.value })}
-            />
-          </Baris>
-        </Bagian>
+              Ubah
+            </Tombol>
+          </div>
+        )}
+        {/* Selama diisi tidak ikut meringkas sendiri; di layar lebar selalu tampil penuh. */}
+        <div className={`min-w-0 ${ringkas ? "max-lg:hidden" : ""}`} onFocus={() => setUbahDatamu(true)}>
+          <Bagian judul="Datamu">
+            <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
+              <Baris id="nama" label="Nama lengkap">
+                <input
+                  id="nama"
+                  className={gayaIsian}
+                  autoComplete="name"
+                  maxLength={100}
+                  value={data.nama}
+                  onChange={(e) => aturData({ nama: e.target.value })}
+                />
+              </Baris>
+              <Baris id="nim" label="NIM">
+                <input
+                  id="nim"
+                  className={`${gayaIsian} tabular-nums`}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={20}
+                  value={data.nim}
+                  onChange={(e) => aturData({ nim: e.target.value })}
+                />
+              </Baris>
+            </div>
+            <Baris id="prodi" label="Program studi">
+              <select
+                id="prodi"
+                className={`${gayaIsian} h-12`}
+                value={data.prodi}
+                onChange={(e) => aturData({ prodi: e.target.value as KodeProdi | "" })}
+              >
+                <option value="">Pilih program studi</option>
+                {Object.entries(PRODI).map(([k, p]) => (
+                  <option key={k} value={k}>
+                    {p.nama}
+                  </option>
+                ))}
+              </select>
+            </Baris>
+            <Baris id="judul" label="Judul">
+              <textarea
+                id="judul"
+                className={`${gayaIsian} min-h-24 resize-y`}
+                rows={3}
+                maxLength={JUDUL_MAKS}
+                value={data.judul}
+                onChange={(e) => aturData({ judul: e.target.value })}
+              />
+            </Baris>
+          </Bagian>
+        </div>
       </form>
 
       <Kartu className="min-w-0 content-start p-4 sm:p-6 lg:sticky lg:top-22 lg:self-start">

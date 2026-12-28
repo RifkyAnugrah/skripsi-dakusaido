@@ -12,12 +12,12 @@ const titik = (r: number, derajat: number) => {
 };
 
 /** Satu gigi pendek berujung bulat yang menghadap `arah`. */
-function jalurGigi(gigi: number, arah: number, tinggi: number) {
+function jalurGigi(gigi: number, arah: number) {
   const langkah = 360 / gigi;
-  const puncak = gigi + PUNCAK * tinggi;
-  const dasar = gigi - DASAR * tinggi;
+  const puncak = gigi + PUNCAK;
+  const dasar = gigi - DASAR;
   const [bawah, bahu, atas] = [0.26, 0.15, 0.125].map((x) => x * langkah);
-  const r = puncak - 0.75 * tinggi;
+  const r = puncak - 0.75;
   return (
     `${titik(dasar, arah - bawah)} L${titik(r, arah - bahu)} ` +
     `Q${titik(puncak, arah - atas)} ${titik(puncak, arah - atas * 0.3)} ` +
@@ -33,37 +33,29 @@ function jalurGigi(gigi: number, arah: number, tinggi: number) {
 export function RodaProgres({
   gigi,
   sudut,
-  nyala = 0,
-  tinggi = 1,
   jariJari = 6,
   ikon,
   kunciIkon,
   className = "",
-  kelasRoda = "",
   style,
 }: {
   gigi: number;
   /** Putaran dalam derajat; ditambah `--arah` bila rodanya berpasangan. */
   sudut: number;
-  /** Banyaknya gigi yang berwarna biru, dihitung dari yang sampai di atas. */
-  nyala?: number;
-  /** Tinggi gigi; kurang dari 1 untuk roda bergigi sedikit supaya tetap pendek. */
-  tinggi?: number;
   jariJari?: number;
   ikon: ReactNode;
   /** Ikon yang berganti kuncinya muncul dengan gerakan kecil. */
   kunciIkon?: string;
   /** Mengatur letak, ukuran, dan ukuran ikonnya (`--ikon`). */
   className?: string;
-  kelasRoda?: string;
   style?: CSSProperties;
 }) {
   const langkah = 360 / gigi;
-  const dasar = gigi - DASAR * tinggi;
+  const dasar = gigi - DASAR;
   const pelek = dasar * 0.86;
   const poros = dasar * (gigi > 16 ? 0.44 : 0.64);
-  const luar = gigi + PUNCAK * tinggi + TEPI;
-  // Gigi pertama tepat di arah nol derajat; urutannya mundur supaya yang baru menyala datang ke atas.
+  const luar = gigi + PUNCAK + TEPI;
+  // Gigi pertama tepat di arah nol derajat.
   const semua = Array.from({ length: gigi }, (_, i) => i * langkah);
   return (
     <div
@@ -81,7 +73,7 @@ export function RodaProgres({
         strokeLinejoin="round"
       >
         <g
-          className={`roda ${kelasRoda}`}
+          className="roda"
           style={{ transform: `rotate(calc(var(--arah, 0deg) + ${Number(sudut.toFixed(3))}deg))` }}
         >
           <path
@@ -90,14 +82,11 @@ export function RodaProgres({
               semua
                 .map((a, i) => {
                   const ke = i === 0 ? "M" : `A${dasar} ${dasar} 0 0 1 `;
-                  return ke + jalurGigi(gigi, a, tinggi);
+                  return ke + jalurGigi(gigi, a);
                 })
                 .join(" ") + `A${dasar} ${dasar} 0 0 1 ${titik(dasar, -0.26 * langkah)}Z`
             }
           />
-          {semua.slice(0, nyala).map((_, i) => (
-            <path key={i} className="roda-nyala" d={`M${jalurGigi(gigi, -(i + 1) * langkah, tinggi)}Z`} />
-          ))}
           <circle r={pelek} />
           {Array.from({ length: jariJari }, (_, i) => (
             <path

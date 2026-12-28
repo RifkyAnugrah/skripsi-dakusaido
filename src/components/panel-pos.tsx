@@ -8,8 +8,6 @@ import { BarProgres } from "./bar-progres";
 import { TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
-import { RodaPos } from "./ringkasan-progres";
-import { RodaProgres } from "./roda-progres";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
@@ -64,26 +62,20 @@ export function IsiPos({
   return (
     <>
       {rayakan === "dunia" && (
-        <div className="grid justify-items-center gap-4 overflow-y-auto px-6 pt-6 pb-10 text-center">
+        <div className="grid justify-items-center gap-4 overflow-y-auto px-6 py-10 text-center">
           <Confetti />
-          <RodaProgres
-            gigi={20}
-            sudut={0}
-            kelasRoda="roda-penuh"
-            className="size-44 [--ikon:3.5rem]"
-            ikon={
-              <span className="bintang-muncul grid place-items-center text-tautan">
-                <IkonGoyang nama="piala" ukuran={56} gaya="duotone" />
-              </span>
-            }
-          />
+          <span className="bintang-muncul grid size-28 place-items-center rounded-full bg-utama text-atas-utama">
+            <span className="goyang inline-flex [animation-delay:0.35s]">
+              <IkonGoyang nama="piala" ukuran={64} gaya="duotone" />
+            </span>
+          </span>
           <h2 id="judul-panel" className="huruf-judul text-xl text-balance lg:text-2xl">
-            {berikutnya ? `${dunia.nama} selesai!` : "Semua tahap selesai!"}
+            {berikutnya ? `Tahap ${dunia.nama} selesai.` : "Semua tahap selesai."}
           </h2>
           <p role="status" className="max-w-sm text-sm text-pretty text-redup">
             {berikutnya
-              ? `Semua ${dunia.tugas.length} tugasnya beres. Istirahat sebentar, lalu lanjut lagi.`
-              : "Selamat, perjuanganmu terbayar!"}
+              ? `${dunia.tugas.length} tugas di tahap ini sudah selesai.`
+              : "Tidak ada tugas yang tersisa."}
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             {berikutnya && (
@@ -111,7 +103,6 @@ export function IsiPos({
         <>
           <div className="border-b border-garis px-4 pt-3 pb-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <RodaPos dunia={dunia} pos={pos} centang={centang} />
               <div className="min-w-0 flex-1">
                 <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
                   {pos.nama}
@@ -127,7 +118,7 @@ export function IsiPos({
               <TombolTutup saatTutup={saatTutup} />
             </div>
             <div className="mt-3">
-              <BarProgres persen={h.persen} label="Tugas selesai di pos ini" />
+              <BarProgres persen={h.persen} label="Tugas selesai di langkah ini" />
             </div>
           </div>
           <div key={pos.kode} className="flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:px-6">
@@ -169,9 +160,9 @@ export function IsiPos({
             {h.tuntas && (
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-garis px-4 pt-3 pb-4 sm:px-6">
                 {rayakan === "pos" && <Confetti />}
-                <div>
+                <div className="flex min-w-0 items-center gap-3">
                   <TigaBintang muncul={rayakan === "pos"} className="size-7" />
-                  <p className="mt-1 font-extrabold">Mantap, pos ini beres!</p>
+                  <p className="leading-tight font-extrabold">{pos.nama} selesai.</p>
                 </div>
                 {lebar ? null : lanjutan ? (
                   <Tombol
@@ -224,10 +215,10 @@ function PindahPos({
 }) {
   const i = SEMUA_POS.findIndex((x) => x.pos === pos);
   return (
-    <nav aria-label="Pindah pos" className="grid grid-cols-2 gap-3 border-t border-garis px-6 pt-3 pb-4">
+    <nav aria-label="Pindah langkah" className="grid grid-cols-2 gap-3 border-t border-garis px-6 pt-3 pb-4">
       {[
-        { nama: "Pos sebelumnya", tujuan: SEMUA_POS[i - 1], gaya: "col-start-1 text-left!", utama: false },
-        { nama: "Pos berikutnya", tujuan: SEMUA_POS[i + 1], gaya: "col-start-2 text-right!", utama: tuntas },
+        { nama: "Sebelumnya", tujuan: SEMUA_POS[i - 1], gaya: "col-start-1 text-left!", utama: false },
+        { nama: "Berikutnya", tujuan: SEMUA_POS[i + 1], gaya: "col-start-2 text-right!", utama: tuntas },
       ].map(
         ({ nama, tujuan, gaya, utama }) =>
           tujuan && (

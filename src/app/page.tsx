@@ -123,7 +123,7 @@ export default async function Beranda() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 lg:p-8">
         <h2 className="huruf-judul mb-6 text-balance text-[1.75rem] leading-tight">
-          Berkas dibuatkan saat kamu sampai di posnya
+          Berkas dibuatkan saat kamu membutuhkannya
         </h2>
         <PeragaanPengisian halaman={peragaan}>
           <h3 className="font-extrabold text-balance">

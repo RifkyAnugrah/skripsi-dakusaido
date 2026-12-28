@@ -89,6 +89,8 @@ export function IsiMenu({ jalur }: { jalur: string }) {
         </div>
       </header>
 
+      {/* Isi halaman memudar sebelum lewat di belakang menu. */}
+      <div aria-hidden className="alas-menu lg:hidden" />
       <nav
         aria-label="Menu utama"
         className="menu-bawah fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg lg:hidden"

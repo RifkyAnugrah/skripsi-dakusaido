@@ -1,47 +1,30 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { DUNIA, posMilik, SEMUA_POS, type Dunia, type IkonPos, type Pos } from "@/lib/alur";
+import { DUNIA, posMilik, SEMUA_POS } from "@/lib/alur";
 import { hitungSemua, hitungTahap, useCentang, type Centang } from "@/lib/progres";
 import { BarProgres } from "./bar-progres";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
 import { RodaProgres } from "./roda-progres";
 import { gayaTombol } from "./tombol";
 
-/** Gigi yang dilewati tiap berpindah satu tahap, supaya rodanya ikut berputar. */
-const GIGI_PER_TAHAP = 3;
-
-const gigiMaju = (dunia: Dunia, centang: Centang) => hitungSemua(centang).selesai + dunia.nomor * GIGI_PER_TAHAP;
-
-/** Roda di kepala pop-up pos; putarannya sama dengan roda kecil di Dashboard. */
-export const RodaPos = ({ dunia, pos, centang }: { dunia: Dunia; pos: Pos; centang: Centang }) => (
-  <RodaProgres
-    gigi={12}
-    sudut={195 + 30 * gigiMaju(dunia, centang)}
-    jariJari={4}
-    kunciIkon={pos.kode}
-    ikon={<IkonPosPeta nama={pos.ikon} aktif />}
-    // Ukurannya 48px, tetapi hanya memakan tempat 32px supaya judulnya tidak bergeser.
-    className="-m-2 size-12 shrink-0 [--ikon:1.125rem]"
-  />
-);
-
 /**
- * Dua roda yang mengait di pojok kartu: 24 gigi dengan ikon tahap, 12 gigi dengan ikon pos.
- * Tiap tugas selesai memajukan keduanya satu gigi, dengan arah berlawanan.
+ * Dua roda yang mengait di pojok kartu; ikonnya tahap dan langkah dari tugas di kartu itu.
+ * Tiap tugas selesai memajukan keduanya satu gigi, dengan arah berlawanan. Di HP hanya roda kecil.
  */
-export function RodaDashboard({ dunia, sorot, posSelesai }: { dunia: Dunia; sorot?: IkonPos; posSelesai: boolean }) {
+export function RodaDashboard({ posSelesai }: { posSelesai: boolean }) {
   const centang = useCentang();
-  const maju = gigiMaju(dunia, centang);
-  const pos = tugasBerikut(centang).pos;
-  const ikonKecil = sorot ?? (posSelesai || !pos ? "centang" : pos.ikon);
+  const maju = hitungSemua(centang).selesai;
+  const { dunia, pos } = tugasBerikut(centang);
+  const tahap = dunia?.kode ?? DUNIA[DUNIA.length - 1].kode;
+  const ikonKecil = posSelesai || !pos ? "centang" : pos.ikon;
   return (
     <div aria-hidden className="roda-kait roda-dashboard" style={{ "--jumlah-gigi": 36 } as CSSProperties}>
       <RodaProgres
         gigi={24}
         sudut={-15 * maju}
-        kunciIkon={dunia.kode}
-        ikon={<IkonPosPeta nama={IKON_TAHAP[dunia.kode]} aktif />}
+        kunciIkon={tahap}
+        ikon={<IkonPosPeta nama={IKON_TAHAP[tahap]} aktif />}
         className="[--ikon:1.375rem] lg:[--ikon:2.75rem]"
       />
       <RodaProgres
@@ -58,9 +41,10 @@ export function RodaDashboard({ dunia, sorot, posSelesai }: { dunia: Dunia; soro
 }
 
 function tugasBerikut(centang: Centang) {
-  const tugas = DUNIA.find((d) => !hitungTahap(d, centang).tuntas)?.tugas.find((t) => !centang[t.id]);
+  const dunia = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
+  const tugas = dunia?.tugas.find((t) => !centang[t.id]);
   const kode = tugas && posMilik(tugas.id);
-  return { tugas, kode, pos: SEMUA_POS.find((x) => x.pos.kode === kode)?.pos };
+  return { dunia, tugas, kode, pos: SEMUA_POS.find((x) => x.pos.kode === kode)?.pos };
 }
 
 /** Kartu paling atas di Dashboard: tugas berikutnya dan tombol untuk membukanya. */
@@ -71,17 +55,19 @@ export function KartuLanjutkan({ children }: { children: ReactNode }) {
   return (
     <section
       aria-labelledby="judul-lanjutkan"
-      className="relative isolate grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 overflow-hidden rounded-kartu border border-utama/45 bg-utama/8 p-4 lg:min-h-40 lg:pr-72 lg:pl-6"
+      className="relative isolate grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 overflow-hidden rounded-kartu border border-utama/45 bg-utama/8 px-4 py-3 lg:gap-y-3 lg:py-4 lg:min-h-40 lg:pr-72 lg:pl-6"
     >
       {children}
-      <div className="col-span-2 min-h-28 pr-23 max-[22.5rem]:min-h-16 max-[22.5rem]:pr-16 lg:col-span-1 lg:min-h-0 lg:pr-0">
-        <h2 id="judul-lanjutkan" className="text-sm font-bold text-tautan">
-          {!tugas ? "Selamat!" : selesai === 0 ? "Mulai dari sini" : "Lanjutkan"}
+      <div className="col-span-2 min-h-13 pr-15 lg:col-span-1 lg:min-h-0 lg:pr-0">
+        <h2 id="judul-lanjutkan" className="truncate text-sm font-bold text-tautan">
+          {!tugas ? "Selesai" : selesai === 0 ? "Mulai dari sini" : "Lanjutkan"}
+          {/* Di HP nama langkahnya sebaris, supaya kartunya pendek. */}
+          {pos && <span className="font-normal text-redup lg:hidden"> · {pos.nama}</span>}
         </h2>
         <p className="huruf-judul mt-0.5 text-xl leading-tight text-balance lg:text-2xl">
           {tugas?.judul ?? "Semua tahap selesai"}
         </p>
-        {pos && <p className="mt-1 truncate text-sm text-redup">{pos.nama}</p>}
+        {pos && <p className="mt-1 truncate text-sm text-redup max-lg:hidden">{pos.nama}</p>}
       </div>
       {kode && (
         // Tautan biasa, supaya peta di halaman yang sama ikut membuka posnya.
