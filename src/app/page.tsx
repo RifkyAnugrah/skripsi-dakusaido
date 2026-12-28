@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheLife } from "next/cache";
+import Link from "next/link";
 import { IkonCetak, IkonSimpan, IkonWa } from "@/components/ikon";
 import { HakCipta } from "@/components/hak-cipta";
 import { LogoGabungan } from "@/components/logo";
@@ -140,7 +141,11 @@ export default async function Beranda() {
               ))}
             </ul>
             <p className="mt-6 border-t border-white/25 pt-5 text-white/80">
-              Isianmu tidak dikirim ke server. Data hanya tersimpan di browser yang kamu pakai.
+              Isian lembar tidak dikirim ke server, hanya tersimpan di browser yang kamu pakai. Centang
+              progres ikut tersimpan di akun hanya bila kamu login.{" "}
+              <Link href="/privasi" className="underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-white">
+                Baca soal privasi
+              </Link>
             </p>
           </section>
         </div>

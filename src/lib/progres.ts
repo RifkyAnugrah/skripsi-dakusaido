@@ -1,43 +1,89 @@
 import { useSyncExternalStore } from "react";
 import { ALUR, SEMUA_POS, SEMUA_TUGAS, type Dunia, type Tahap, type Tugas } from "./alur";
 
-/** Centang disimpan di browser pengguna sendiri, sama seperti isian lembar. */
+/**
+ * Centang disimpan di browser. Bila pengguna login, `catatan` mencatat akun pemiliknya dan
+ * perubahan yang belum terkirim; pengirimannya diurus `sinkron.ts`.
+ */
 const KUNCI = "progres-skripsi-jtik";
+const KUNCI_CATATAN = "progres-skripsi-akun";
 export type Centang = Readonly<Record<string, true>>;
-const KOSONG: Centang = {};
-const pendengar = new Set<() => void>();
-let kini: Centang | undefined;
+export type Akun = { id: string; nama: string; foto: string };
+export type Perubahan = { selesai: boolean; waktu: number };
+export type Tertunda = Readonly<Record<string, Perubahan>>;
+/** `waktu` adalah waktu perubahan terakhir tiap tugas menurut server. */
+type Catatan = { akun: Akun; waktu: Readonly<Record<string, number>>; tertunda: Tertunda };
+type Simpanan = { centang: Centang; catatan?: Catatan };
 
-function baca(): Centang {
-  if (kini) return kini;
-  const isi: Record<string, true> = {};
+const KOSONG: Centang = {};
+const TANPA_TERTUNDA: Tertunda = {};
+const pendengar = new Set<() => void>();
+let kini: Simpanan | undefined;
+/** Salah bila browser menolak menyimpan; sejak itu yang di memori yang dipakai. */
+let bisaSimpan = true;
+
+function dariBrowser(): Simpanan {
+  const centang: Record<string, true> = {};
+  let catatan: Catatan | undefined;
   try {
     const simpanan = JSON.parse(localStorage.getItem(KUNCI) ?? "{}");
-    for (const { id } of SEMUA_TUGAS) if (simpanan?.[id] === true) isi[id] = true;
+    for (const { id } of SEMUA_TUGAS) if (simpanan?.[id] === true) centang[id] = true;
+    const c = JSON.parse(localStorage.getItem(KUNCI_CATATAN) ?? "null");
+    if (typeof c?.akun?.id === "string") {
+      catatan = { akun: c.akun, waktu: c.waktu ?? {}, tertunda: c.tertunda ?? {} };
+    }
   } catch {
     // Penyimpanan diblokir atau rusak: mulai dari belum ada yang dicentang.
   }
-  kini = isi;
-  return kini;
+  return { centang, catatan };
 }
 
-function simpan(baru: Centang) {
+const baca = (): Simpanan => (kini ??= dariBrowser());
+
+/** Dibaca ulang sebelum diubah, supaya perubahan dari tab lain tidak tertimpa. */
+const bacaSegar = (): Simpanan => (bisaSimpan ? dariBrowser() : baca());
+
+function simpan(baru: Simpanan) {
   kini = baru;
   try {
-    localStorage.setItem(KUNCI, JSON.stringify(baru));
+    localStorage.setItem(KUNCI, JSON.stringify(baru.centang));
+    if (baru.catatan) localStorage.setItem(KUNCI_CATATAN, JSON.stringify(baru.catatan));
+    else localStorage.removeItem(KUNCI_CATATAN);
   } catch {
     // Tetap bisa dipakai tanpa penyimpanan.
+    bisaSimpan = false;
   }
   pendengar.forEach((f) => f());
 }
 
+let saatPerluKirim: (() => void) | undefined;
+export function aturPengirim(f: () => void) {
+  saatPerluKirim = f;
+}
+
+function ubah(ganti: (centang: Record<string, true>) => void) {
+  const { centang: lama, catatan } = bacaSegar();
+  const centang: Record<string, true> = { ...lama };
+  ganti(centang);
+  if (!catatan) return simpan({ centang });
+  const tertunda = { ...catatan.tertunda };
+  for (const { id } of SEMUA_TUGAS) {
+    if (lama[id] === centang[id]) continue;
+    // Selalu lebih baru dari yang sudah diketahui, walau jam perangkat ini terlambat.
+    const waktu = Math.max(Date.now(), (catatan.waktu[id] ?? 0) + 1, (tertunda[id]?.waktu ?? 0) + 1);
+    tertunda[id] = { selesai: centang[id] === true, waktu };
+  }
+  simpan({ centang, catatan: { ...catatan, tertunda } });
+  saatPerluKirim?.();
+}
+
 export function ubahCentang(id: string, selesai: boolean) {
-  const baru: Record<string, true> = { ...baca() };
-  if (selesai) baru[id] = true;
-  else delete baru[id];
   // Yang sudah diubah sendiri tidak ikut dibatalkan.
   if (tandaan.includes(id)) tandaan = tandaan.filter((x) => x !== id);
-  simpan(baru);
+  ubah((centang) => {
+    if (selesai) centang[id] = true;
+    else delete centang[id];
+  });
 }
 
 /** Tugas yang baru ditandai sekaligus lewat "pilih tahapku", supaya bisa dibatalkan. */
@@ -45,17 +91,63 @@ const TANPA_TANDAAN: string[] = [];
 let tandaan = TANPA_TANDAAN;
 
 export function tandaiSemua(id: string[]) {
-  const lama = baca();
-  tandaan = id.filter((x) => !lama[x]);
-  simpan({ ...lama, ...Object.fromEntries(tandaan.map((x) => [x, true as const])) });
+  ubah((centang) => {
+    tandaan = id.filter((x) => !centang[x]);
+    for (const x of tandaan) centang[x] = true;
+  });
 }
 
 /** Hanya menghapus centang dari `tandaiSemua` terakhir; centang lain tidak disentuh. */
 export function batalkanTandaan() {
-  const baru: Record<string, true> = { ...baca() };
-  for (const id of tandaan) delete baru[id];
+  const batal = tandaan;
   tandaan = TANPA_TANDAAN;
-  simpan(baru);
+  ubah((centang) => {
+    for (const id of batal) delete centang[id];
+  });
+}
+
+/** Perubahan milik akun ini yang belum terkirim. */
+export function bacaTertunda(idAkun: string): Tertunda {
+  const { catatan } = bacaSegar();
+  return catatan?.akun.id === idAkun ? catatan.tertunda : TANPA_TERTUNDA;
+}
+
+export const bacaAkun = () => bacaSegar().catatan?.akun;
+
+/**
+ * Menyatukan isi akun dengan yang di browser. Saat pertama login, centang di browser ditambahkan
+ * ke akun. Setelah itu isi akun yang dipakai, kecuali untuk tugas yang perubahannya belum terkirim.
+ */
+export function terapkanDariAkun(akun: Akun, isiAkun: ReadonlyMap<string, Perubahan>, terkirim: Tertunda) {
+  const { centang: lama, catatan } = bacaSegar();
+  const tertunda: Record<string, Perubahan> = {};
+  if (!catatan) {
+    for (const id of Object.keys(lama)) {
+      const diAkun = isiAkun.get(id);
+      if (!diAkun?.selesai) {
+        tertunda[id] = { selesai: true, waktu: Math.max(Date.now(), (diAkun?.waktu ?? 0) + 1) };
+      }
+    }
+  } else if (catatan.akun.id === akun.id) {
+    for (const [id, t] of Object.entries(catatan.tertunda)) {
+      if (terkirim[id]?.waktu !== t.waktu) tertunda[id] = t;
+    }
+  }
+  // Selain itu salinannya milik akun lain (sesinya habis), jadi tidak boleh ikut masuk ke akun ini.
+  const centang: Record<string, true> = {};
+  const waktu: Record<string, number> = {};
+  for (const { id } of SEMUA_TUGAS) {
+    const diAkun = isiAkun.get(id);
+    if (diAkun) waktu[id] = diAkun.waktu;
+    if ((tertunda[id] ?? diAkun)?.selesai) centang[id] = true;
+  }
+  simpan({ centang, catatan: { akun, waktu, tertunda } });
+}
+
+/** Melepas akun dari browser ini, dengan atau tanpa meninggalkan centangnya. */
+export function lepaskanAkun(centangTetapAda: boolean) {
+  tandaan = TANPA_TANDAAN;
+  simpan({ centang: centangTetapAda ? bacaSegar().centang : KOSONG });
 }
 
 export function tutupTandaan() {
@@ -65,7 +157,7 @@ export function tutupTandaan() {
 
 /** Perubahan dari tab lain ikut tampil di tab ini. */
 function dariTabLain(e: StorageEvent) {
-  if (e.key !== KUNCI && e.key !== null) return;
+  if (e.key !== KUNCI && e.key !== KUNCI_CATATAN && e.key !== null) return;
   kini = undefined;
   pendengar.forEach((f) => f());
 }
@@ -81,7 +173,22 @@ function langganan(f: () => void) {
 
 export const useTandaan = () => useSyncExternalStore(langganan, () => tandaan, () => TANPA_TANDAAN);
 
-export const useCentang = (): Centang => useSyncExternalStore(langganan, baca, () => KOSONG);
+export const useCentang = (): Centang => useSyncExternalStore(langganan, () => baca().centang, () => KOSONG);
+
+/** `undefined` sebelum halaman aktif di browser, `null` bila tidak login. */
+export const useAkun = () =>
+  useSyncExternalStore<Akun | null | undefined>(
+    langganan,
+    () => baca().catatan?.akun ?? null,
+    () => undefined,
+  );
+
+export const useAdaTertunda = () =>
+  useSyncExternalStore(
+    langganan,
+    () => Object.keys(baca().catatan?.tertunda ?? TANPA_TERTUNDA).length > 0,
+    () => false,
+  );
 
 /** Berlaku untuk satu tahap maupun satu pos. */
 export function hitungTahap(tahap: Pick<Tahap, "tugas">, centang: Centang) {

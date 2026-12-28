@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AkunProgres } from "@/components/akun-progres";
 import { HakCipta } from "@/components/hak-cipta";
 import { RingkasanProgres } from "@/components/ringkasan-progres";
 
@@ -14,6 +15,9 @@ export default function Halaman() {
         <h1 className="huruf-judul mb-6 text-4xl sm:text-5xl">
           Progres skripsimu
         </h1>
+        <div className="mb-6">
+          <AkunProgres bisaHapus />
+        </div>
         <RingkasanProgres />
       </main>
       <HakCipta className="pb-8" />

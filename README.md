@@ -5,7 +5,7 @@ Formulir untuk mengisi lembar konsultasi, pengesahan, dan rekap saran skripsi JT
 Proyek ini dikembangkan dari [Sistem Administrasi Skripsi JTIK](https://github.com/SyeimamSayyid/Sistem-Adminsitarsi-Skripsi-Jtik) karya SyeimamSayyid. Fitur yang ditambahkan di sini:
 
 - **Alur**: daftar tugas skripsi dari pengajuan judul sampai pengambilan ijazah, bisa dicentang.
-- **Progres**: persentase kemajuan dan tugas berikutnya.
+- **Progres**: persentase kemajuan dan tugas berikutnya. Login Google opsional supaya centang tersimpan di akun.
 - **Pesan**: penyusun pesan WhatsApp untuk dosen.
 - **Berkas**: unduhan formulir, panduan, dan background seminar.
 - Menu utama di semua halaman.
@@ -21,7 +21,25 @@ Buka http://localhost:3107. Untuk pemakaian sehari-hari, jalankan `npm run build
 
 ## Hosting
 
-Proyek ini berjalan di hosting yang mendukung Next.js, misalnya Vercel, tanpa database dan tanpa variabel lingkungan. Perintah build `npm run build`, Node.js minimal 20.9. Pakai alamat HTTPS supaya PDF bisa langsung dilampirkan ke WhatsApp dari HP.
+Proyek ini berjalan di hosting yang mendukung Next.js, misalnya Vercel. Perintah build `npm run build`, Node.js minimal 22. Pakai alamat HTTPS supaya PDF bisa langsung dilampirkan ke WhatsApp dari HP.
+
+## Login dan simpan progres
+
+Tanpa pengaturan ini web tetap berjalan, hanya tombol loginnya tidak tampil.
+
+1. Buat proyek Supabase, lalu jalankan SQL di `supabase/migrations`.
+2. Isi `.env.local` (di hosting: variabel lingkungan, sebelum build):
+
+   ```bash
+   NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+
+   Jangan pakai secret key atau service role key.
+3. Aktifkan provider Google di Supabase beserta Client ID dan Client Secret-nya. Di Google Cloud, isi redirect URI `https://<ref>.supabase.co/auth/v1/callback`.
+4. Di Supabase, **Authentication > URL Configuration**, daftarkan alamat web di Redirect URLs, misalnya `http://localhost:3107/**`.
+
+Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas di `src/lib/alur.ts` jangan diganti karena centang yang tersimpan memakai id itu. Pengirimannya ada di `src/lib/sinkron.ts`.
 
 ## Halaman
 
@@ -29,6 +47,7 @@ Proyek ini berjalan di hosting yang mendukung Next.js, misalnya Vercel, tanpa da
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
 - `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.
+- `/privasi` data apa yang disimpan dan di mana.
 - `/pesan` penyusun pesan WhatsApp. Kalimatnya ada di `src/lib/pesan.ts`.
 - `/berkas` unduhan. Daftarnya ada di `src/lib/berkas.ts`, berkasnya di `public/berkas`.
 
@@ -85,7 +104,7 @@ Lembar konsultasi berisi satu halaman untuk tiap pembimbing, rekap saran satu ha
 
 ## Catatan teknis
 
-- PDF dibuat di browser. Data mahasiswa tidak dikirim ke server; isian disimpan di `localStorage`.
+- PDF dibuat di browser. Isian lembar (nama, NIM, judul, dosen) tidak dikirim ke server dan disimpan di `localStorage`. Hanya centang progres yang dikirim, itu pun bila pengguna login.
 - Pratinjau dan PDF memakai susunan yang sama dari `src/lib/tata-letak.ts`.
 - Logo di lembar cetak adalah `public/logo-unm.jpg` dari template Word, terpisah dari logo halaman.
 - Animasi otomatis dimatikan bagi pengguna yang memilih "kurangi gerakan" di perangkatnya.
