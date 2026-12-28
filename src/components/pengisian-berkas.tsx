@@ -14,7 +14,7 @@ import { PanduanWa, TombolAksi, useAksiBerkas } from "./aksi-berkas";
 import { HakCipta } from "./hak-cipta";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
-import { LogoGabungan, LogoUnmPutih, RodaLatar } from "./logo";
+import { LogoGabungan, LogoKecil, RodaLatar } from "./logo";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
 import { PilihTema } from "./pilih-tema";
@@ -180,7 +180,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         className={`fixed inset-x-0 top-0 z-20 bg-navy text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <LogoUnmPutih className="size-12 shrink-0" />
+          <LogoKecil className="h-7 sm:h-10" />
           <p className="min-w-0 flex-1 truncate font-bold">{lembar.namaBerkas}</p>
           <p className="shrink-0 text-sm font-semibold tabular-nums">
             {terisi} dari {wajib} terisi

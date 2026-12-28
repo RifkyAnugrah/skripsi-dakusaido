@@ -1,35 +1,28 @@
 import Image from "next/image";
-import logoJtik from "@/gambar/logo-jtik-navy.png";
-import logoUnm from "@/gambar/logo-unm-navy.png";
-import logoUnmPutih from "@/gambar/logo-unm-putih.png";
+import logoDakusaido from "@/gambar/logo-dakusaido.png";
 
-/** Logo UNM dan logo JTIK berdampingan, dipisah garis seperti di logo JTIK aslinya. */
+/** Tulisan logonya gelap, jadi kotaknya selalu putih, termasuk di mode gelap. */
 export function LogoGabungan({ className = "" }: { className?: string }) {
   return (
-    <div
-      className={`masuk-logo mx-auto flex w-fit items-center gap-4 rounded-2xl bg-white px-5 py-4 dark:bg-lapis sm:gap-7 sm:px-8 sm:py-5 ${className}`}
-    >
+    <div className={`masuk-logo mx-auto w-fit rounded-2xl bg-white px-5 py-4 sm:px-8 sm:py-5 ${className}`}>
       <Image
-        src={logoUnm}
-        alt="Logo Universitas Negeri Makassar"
+        src={logoDakusaido}
+        alt="Logo Dakusaido"
         loading="eager"
-        sizes="8rem"
-        className="h-auto w-[34%] min-w-0 dark:brightness-0 dark:invert"
-      />
-      <span aria-hidden className="w-0.75 shrink-0 self-stretch rounded-full bg-oranye" />
-      <Image
-        src={logoJtik}
-        alt="Logo JTIK, Jurusan Teknik Informatika dan Komputer"
-        loading="eager"
-        sizes="17rem"
-        className="h-auto min-w-0 flex-1 dark:brightness-0 dark:invert"
+        sizes="(min-width: 40rem) 28rem, 18rem"
+        className="h-auto w-full"
       />
     </div>
   );
 }
 
-export function LogoUnmPutih({ className = "" }: { className?: string }) {
-  return <Image src={logoUnmPutih} alt="" loading="eager" sizes="3rem" className={className} />;
+/** Versi kecil untuk kepala halaman yang ringkas; `className` mengatur tingginya. */
+export function LogoKecil({ className = "" }: { className?: string }) {
+  return (
+    <span className="shrink-0 rounded-lg bg-white px-1.5 py-1">
+      <Image src={logoDakusaido} alt="" loading="eager" sizes="7rem" className={`w-auto ${className}`} />
+    </span>
+  );
 }
 
 /** Satu gigi roda berbentuk trapesium melengkung, tepat di arah jam 12. */
