@@ -3,7 +3,7 @@ import { HakCipta } from "@/components/hak-cipta";
 import { PesanDosen } from "@/components/pesan-dosen";
 
 export const metadata: Metadata = {
-  title: "Pesan ke Dosen",
+  title: "Pesan ke Dosen | Skripsi Dakusaido",
   description: "Susun pesan WhatsApp yang sopan untuk dosen pembimbing dan penguji.",
 };
 

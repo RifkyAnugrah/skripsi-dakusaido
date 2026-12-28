@@ -170,7 +170,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         <PilihTema />
         <LogoGabungan className="mt-10 w-full max-w-64 sm:max-w-sm md:mt-0" />
         <h1 className="huruf-lebar masuk mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">
-          Berkas Skripsi JTIK
+          Skripsi Dakusaido
         </h1>
       </header>
 

@@ -5,7 +5,7 @@ import { HakCipta } from "@/components/hak-cipta";
 import { IkonPanah } from "@/components/ikon";
 
 export const metadata: Metadata = {
-  title: "Berkas Pelengkap Skripsi",
+  title: "Berkas | Skripsi Dakusaido",
   description: "Unduh formulir dan berkas pelengkap skripsi JTIK UNM.",
 };
 

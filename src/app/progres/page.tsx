@@ -3,7 +3,7 @@ import { HakCipta } from "@/components/hak-cipta";
 import { RingkasanProgres } from "@/components/ringkasan-progres";
 
 export const metadata: Metadata = {
-  title: "Progres Skripsi JTIK",
+  title: "Progres | Skripsi Dakusaido",
   description: "Ringkasan progres skripsi Anda dan tugas yang perlu dikerjakan berikutnya.",
 };
 

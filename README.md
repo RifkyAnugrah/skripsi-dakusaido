@@ -1,6 +1,14 @@
-# Berkas Skripsi JTIK
+# Skripsi Dakusaido
 
 Formulir untuk mengisi lembar konsultasi, pengesahan, dan rekap saran skripsi JTIK UNM. Hasilnya PDF A4 siap cetak.
+
+Proyek ini dikembangkan dari [Sistem Administrasi Skripsi JTIK](https://github.com/SyeimamSayyid/Sistem-Adminsitarsi-Skripsi-Jtik) karya SyeimamSayyid. Fitur yang ditambahkan di sini:
+
+- **Alur**: daftar tugas skripsi dari pengajuan judul sampai pengambilan ijazah, bisa dicentang.
+- **Progres**: persentase kemajuan dan tugas berikutnya.
+- **Pesan**: penyusun pesan WhatsApp untuk dosen.
+- **Berkas**: unduhan formulir, panduan, dan background seminar.
+- Menu utama di semua halaman.
 
 ## Menjalankan
 
@@ -19,6 +27,10 @@ Proyek ini berjalan di hosting yang mendukung Next.js, misalnya Vercel, tanpa da
 
 - `/` halaman selamat datang.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
+- `/alur` daftar tugas. Isinya ada di `src/lib/alur.ts`.
+- `/progres` ringkasan kemajuan dari centang di `/alur`.
+- `/pesan` penyusun pesan WhatsApp. Kalimatnya ada di `src/lib/pesan.ts`.
+- `/berkas` unduhan. Daftarnya ada di `src/lib/berkas.ts`, berkasnya di `public/berkas`.
 
 ## Mengisi dosen
 

@@ -84,7 +84,7 @@ export default async function Beranda() {
         <PilihTema />
         <LogoGabungan className="w-full max-w-80 sm:max-w-lg" />
         <h1 className="huruf-lebar masuk mx-auto mt-7 max-w-4xl text-balance text-[2rem] leading-[1.08] font-extrabold tracking-tight sm:text-6xl">
-          Selamat datang di Berkas Skripsi JTIK UNM
+          Selamat datang di Skripsi Dakusaido
         </h1>
         <p className="masuk mx-auto mt-5 max-w-xl text-balance text-lg font-medium">
           Isi data Anda sekali, lalu buat semua lembar konsultasi, pengesahan, dan rekap saran,

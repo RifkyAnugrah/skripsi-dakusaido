@@ -14,7 +14,7 @@ const archivo = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Berkas Skripsi JTIK",
+  title: "Skripsi Dakusaido",
   description:
     "Isi data sekali, lalu unduh lembar konsultasi, pengesahan, dan rekap saran skripsi JTIK UNM dalam PDF siap cetak.",
 };

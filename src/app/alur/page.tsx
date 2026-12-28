@@ -3,7 +3,7 @@ import { AlurSkripsi } from "@/components/alur-skripsi";
 import { HakCipta } from "@/components/hak-cipta";
 
 export const metadata: Metadata = {
-  title: "Alur Skripsi JTIK",
+  title: "Alur | Skripsi Dakusaido",
   description: "Daftar tugas skripsi JTIK UNM dari pengajuan judul sampai pengambilan ijazah.",
 };
 
