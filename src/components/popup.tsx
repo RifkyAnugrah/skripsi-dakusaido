@@ -8,7 +8,6 @@ export function Popup({
   terbuka,
   saatTutup,
   idJudul,
-  dunia,
   className = "sm:max-w-lg",
   children,
 }: {
@@ -16,8 +15,6 @@ export function Popup({
   /** Dipanggil setelah pop-up benar-benar tertutup. */
   saatTutup: () => void;
   idJudul: string;
-  /** Kode tahap yang warnanya dipakai di dalamnya. */
-  dunia?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -34,14 +31,13 @@ export function Popup({
   return (
     <dialog
       ref={dialog}
-      data-dunia={dunia}
       aria-labelledby={idJudul}
       onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       onClose={(e) => {
         // Peristiwa tertunda dari penutupan sebelumnya, padahal pop-up sudah dibuka lagi.
         if (!e.currentTarget.open) saatTutup();
       }}
-      className={`panel mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-kartu border-2 border-garis bg-latar p-0 text-left text-tinta backdrop:bg-black/60 open:flex max-sm:border-x-0 max-sm:border-b-0 sm:m-auto sm:max-h-[85dvh] sm:rounded-kartu ${className}`}
+      className={`panel mx-0 mt-auto mb-0 max-h-[88dvh] w-full max-w-none flex-col overflow-hidden rounded-t-kartu border border-garis bg-latar p-0 text-left text-tinta backdrop:bg-black/60 open:flex max-sm:border-x-0 max-sm:border-b-0 sm:m-auto sm:max-h-[85dvh] sm:rounded-kartu ${className}`}
     >
       {terbuka && children}
     </dialog>

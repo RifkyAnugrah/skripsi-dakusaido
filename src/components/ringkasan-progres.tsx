@@ -1,77 +1,42 @@
 "use client";
 
-import { DUNIA, posMilik } from "@/lib/alur";
-import { hitungSemua, hitungSemuaBintang, hitungTahap, useCentang } from "@/lib/progres";
+import { DUNIA, posMilik, SEMUA_POS } from "@/lib/alur";
+import { hitungSemua, hitungTahap, useCentang } from "@/lib/progres";
 import { BarProgres } from "./bar-progres";
-import { IkonPanah } from "./ikon";
-import { SatuBintang } from "./ikon-peta";
 import { Kartu } from "./kartu";
+import { gayaTombol } from "./tombol";
 
-/** Satu baris kecil di atas peta; hanya di HP dan tablet. */
-export function RingkasanHp() {
+/** Kartu paling atas di Dashboard: tugas berikutnya dan tombol untuk membukanya. */
+export function KartuLanjutkan() {
   const centang = useCentang();
-  const { persen } = hitungSemua(centang);
-  const { bintang, maks } = hitungSemuaBintang(centang);
-  const gaya =
-    "flex flex-1 items-center justify-center gap-1.5 rounded-2xl border-2 border-garis bg-kartu px-2.5 py-2 text-sm font-extrabold tabular-nums shadow-[0_2px_0_var(--color-bibir)]";
-  return (
-    <div className="mb-4 flex gap-2 lg:hidden">
-      <p className={gaya}>{persen}% selesai</p>
-      <p className={gaya}>
-        <SatuBintang className="size-4.5" />
-        {bintang}/{maks}
-        <span className="sr-only"> bintang</span>
-      </p>
-    </div>
-  );
-}
-
-/** Kartu di kanan peta; hanya di layar lebar. */
-export function RingkasanSamping() {
-  const centang = useCentang();
-  const { persen } = hitungSemua(centang);
-  const { bintang, maks } = hitungSemuaBintang(centang);
+  const { selesai, persen } = hitungSemua(centang);
   const kini = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
-  const berikutnya = kini?.tugas.filter((t) => !centang[t.id]).slice(0, 3) ?? [];
-
+  const tugas = kini?.tugas.find((t) => !centang[t.id]);
+  const kode = tugas && posMilik(tugas.id);
+  const pos = SEMUA_POS.find((x) => x.pos.kode === kode)?.pos;
   return (
-    <aside aria-label="Ringkasan progres" className="sticky top-8 grid w-70 shrink-0 gap-4 self-start max-lg:hidden xl:w-92">
-      <Kartu className="p-5">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <p className="text-[2.125rem] leading-none font-black tracking-tight tabular-nums">{persen}%</p>
-          <p className="flex items-center gap-1.5 text-base leading-none font-extrabold tabular-nums">
-            <SatuBintang className="size-6" />
-            {bintang}/{maks}
-            <span className="sr-only"> bintang</span>
-          </p>
+    <Kartu aria-labelledby="judul-lanjutkan" className="p-4 lg:px-6">
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <h2 id="judul-lanjutkan" className="text-sm font-bold text-tautan">
+            {!tugas ? "Selamat!" : selesai === 0 ? "Mulai dari sini" : "Lanjutkan"}
+          </h2>
+          <p className="mt-0.5 leading-snug font-extrabold text-balance">{tugas?.judul ?? "Semua tahap selesai"}</p>
+          {pos && <p className="mt-0.5 truncate text-sm text-redup">{pos.nama}</p>}
         </div>
-        <BarProgres persen={persen} label="Progres keseluruhan" />
-      </Kartu>
-
-      <Kartu className="p-5">
-        <h2 className="text-sm font-extrabold">{kini ? "Tugas berikutnya" : "Semua tahap selesai!"}</h2>
-        {kini ? (
-          <ul data-dunia={kini.kode} className="mt-1 divide-y divide-garis">
-            {berikutnya.map((t) => (
-              <li key={t.id}>
-                {/* Tautan biasa, supaya peta di halaman yang sama ikut membuka posnya. */}
-                <a
-                  href={`#${posMilik(t.id)}`}
-                  className="group flex min-h-12 items-center gap-3 rounded-xl py-2 text-sm leading-snug font-semibold hover:text-tautan focus-visible:outline-3 focus-visible:outline-fokus"
-                >
-                  <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-(--dunia)" />
-                  <span className="min-w-0 flex-1">{t.judul}</span>
-                  <span className="text-redup transition-[translate] group-hover:translate-x-0.5">
-                    <IkonPanah />
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-1 text-sm text-redup">Selamat atas kelulusanmu.</p>
+        {kode && (
+          // Tautan biasa, supaya peta di halaman yang sama ikut membuka posnya.
+          <a href={`#${kode}`} className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} shrink-0`}>
+            Buka
+          </a>
         )}
-      </Kartu>
-    </aside>
+      </div>
+      <div className="mt-4 flex items-center gap-3">
+        <div className="flex-1">
+          <BarProgres persen={persen} label="Progres keseluruhan" />
+        </div>
+        <p className="text-xs font-bold text-redup tabular-nums">{persen}%</p>
+      </div>
+    </Kartu>
   );
 }

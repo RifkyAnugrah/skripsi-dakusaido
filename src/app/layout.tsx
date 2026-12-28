@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Suspense, type ReactNode } from "react";
-import { Menu } from "@/components/menu";
+import { IsiMenu, Menu } from "@/components/menu";
 import { WarnaBilah } from "@/components/pilih-tema";
 import { Sinkronisasi } from "@/components/sinkronisasi";
 import { SkripTema } from "@/components/skrip-tema";
@@ -15,6 +15,15 @@ const geist = localFont({
 });
 
 export const metadata: Metadata = {
+  // Alamat lengkap untuk gambar pratinjau tautan; WhatsApp tidak menerima alamat relatif.
+  metadataBase: new URL("https://skripsi-dakusaido.vercel.app"),
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Skripsi Dakusaido",
+    title: "Skripsi Dakusaido",
+    description: "Dari cari judul sampai ambil ijazah",
+  },
   title: "Skripsi Dakusaido",
   description:
     "Isi data sekali, lalu unduh lembar konsultasi, pengesahan, dan rekap saran skripsi JTIK UNM dalam PDF siap cetak.",
@@ -34,7 +43,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SkripTema />
       </head>
       <body className="font-sans">
-        <Suspense fallback={<div className="menu-bawah menu-samping" />}>
+        {/* Cadangannya menu yang sama, supaya sudah tampil sejak halaman dikirim. */}
+        <Suspense fallback={<IsiMenu jalur="" />}>
           <Menu />
         </Suspense>
         <WarnaBilah />

@@ -24,36 +24,28 @@
   }
 }
 
+/* Hanya hitam, putih, dan biru dari logo; abu-abu netral untuk yang sekunder. Merah hanya untuk galat. */
 @theme {
   /* Kertas pratinjau dan teks di atasnya sama di kedua tema, seperti hasil cetaknya. */
-  --color-arang: hsl(20 40% 13%);
-  /* Lingkaran penunjuk di lembar contoh; harus beda dari tinta pena yang biru. */
-  --color-penanda: #f6871f;
-  --color-wa: #0a7d43;
-  --color-wa-tua: #086636;
+  --color-arang: #0a0a0a;
 
-  /* Warna yang berganti di tema gelap. */
-  --color-latar: hsl(37 43% 95%);
-  --color-kartu: hsl(33 35% 94%);
-  --color-tinta: hsl(20 40% 13%);
-  --color-redup: hsl(20 25% 36%);
-  --color-garis: hsl(20 20% 83%);
-  --color-lembut: hsl(33 25% 90%);
-  --color-utama: hsl(22 24% 44%);
-  --color-utama-bibir: hsl(22 28% 31%);
-  --color-atas-utama: hsl(0 0% 100%);
-  /* Teks berwarna utama; lebih tua dari tombolnya supaya tetap terbaca. */
-  --color-tautan: hsl(22 28% 31%);
-  --color-fokus: hsl(22 24% 44%);
-  --color-bibir: hsl(25 18% 76%);
-  --color-kunci: hsl(28 14% 83%);
-  --color-kunci-bibir: hsl(25 14% 70%);
-  --color-bintang: hsl(38 92% 50%);
-  --color-sukses: hsl(152 60% 45%);
-  --color-galat: hsl(0 76% 44%);
+  --color-latar: #ffffff;
+  --color-tinta: #0a0a0a;
+  --color-redup: #595959;
+  --color-garis: #dedede;
+  /* Batas isian dan pos yang belum dikerjakan. */
+  --color-garis-tegas: #8a8a8a;
+  --color-lembut: #f3f3f3;
+  --color-kunci: #ebebeb;
+  --color-utama: #40b6fe;
+  --color-utama-bibir: #1a86c7;
+  --color-atas-utama: #0a0a0a;
+  /* Biru untuk teks dan ikon; lebih tua di latar putih supaya terbaca. */
+  --color-tautan: #006ba6;
+  --color-fokus: #006ba6;
+  --color-galat: #c81e1e;
 
-  --radius-kartu: 1.5rem;
-  --shadow-tebal: 0 3px 0 var(--color-garis);
+  --radius-kartu: 1.25rem;
 
   --ease-gigi: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
@@ -64,55 +56,19 @@
 
 html {
   color-scheme: light;
-  /* Enam warna tahap, masing-masing dengan warna bibir bawahnya. */
-  --tahap-1: hsl(28 72% 46%);
-  --tahap-1-bibir: hsl(26 76% 33%);
-  --tahap-2: hsl(152 56% 41%);
-  --tahap-2-bibir: hsl(152 62% 29%);
-  --tahap-3: hsl(38 88% 46%);
-  --tahap-3-bibir: hsl(34 90% 33%);
-  --tahap-4: hsl(200 78% 42%);
-  --tahap-4-bibir: hsl(202 82% 30%);
-  --tahap-5: hsl(342 66% 52%);
-  --tahap-5-bibir: hsl(342 70% 38%);
-  --tahap-6: hsl(18 58% 44%);
-  --tahap-6-bibir: hsl(18 64% 31%);
-  /* Teks di atas warna tahap: yang lebih kontras antara gelap dan putih. */
-  --teks-gelap: #0b0b10;
-  --bintang-tepi: hsl(34 90% 33%);
-  --teks-tahap-tua: #fff;
 
   @variant dark {
     color-scheme: dark;
-    --color-latar: hsl(24 10% 10%);
-    --color-kartu: hsl(24 10% 13%);
-    --color-tinta: hsl(240 10% 95%);
-    --color-redup: hsl(240 10% 60%);
-    --color-garis: hsl(24 10% 22%);
-    --color-lembut: hsl(24 10% 18%);
-    --color-utama: hsl(35 92% 55%);
-    --color-utama-bibir: hsl(30 90% 38%);
-    --color-atas-utama: hsl(24 10% 10%);
-    --color-tautan: hsl(35 92% 55%);
-    --color-fokus: hsl(35 92% 55%);
-    --color-bibir: hsl(24 10% 10%);
-    --color-kunci: hsl(24 10% 22%);
-    --color-kunci-bibir: hsl(24 10% 14%);
-    --color-bintang: hsl(38 95% 55%);
-    --color-galat: #ff6467;
-    --tahap-1: hsl(35 92% 52%);
-    --tahap-1-bibir: hsl(30 92% 36%);
-    --tahap-2: hsl(152 58% 44%);
-    --tahap-2-bibir: hsl(152 64% 30%);
-    --tahap-3: hsl(26 92% 54%);
-    --tahap-3-bibir: hsl(22 90% 38%);
-    --tahap-4: hsl(200 84% 48%);
-    --tahap-4-bibir: hsl(202 86% 33%);
-    --tahap-5: hsl(342 72% 56%);
-    --tahap-5-bibir: hsl(342 74% 39%);
-    --tahap-6: hsl(43 92% 50%);
-    --tahap-6-bibir: hsl(38 92% 35%);
-    --teks-tahap-tua: #0b0b10;
+    --color-latar: #0a0a0a;
+    --color-tinta: #ffffff;
+    --color-redup: #ababab;
+    --color-garis: #333333;
+    --color-garis-tegas: #757575;
+    --color-lembut: #1f1f1f;
+    --color-kunci: #292929;
+    --color-tautan: #40b6fe;
+    --color-fokus: #40b6fe;
+    --color-galat: #ff6b6b;
   }
 }
 
@@ -126,88 +82,25 @@ body {
   letter-spacing: -0.025em;
 }
 
-/* ---------- Kartu, tombol, dan warna tahap ---------- */
+/* ---------- Tombol ---------- */
 
-@utility kartu-3d {
-  border: 2px solid var(--color-garis);
-  box-shadow: var(--shadow-tebal);
-}
-
-/* Bibir bawahnya hilang saat ditekan; warnanya dari `--bibir`. */
-@utility tombol-3d {
+/* Efek timbul: hanya untuk tombol utama, pos di peta, dan tombol bulat Dashboard. */
+@utility timbul {
   --tebal: 4px;
-  box-shadow: 0 var(--tebal) 0 var(--bibir, var(--color-bibir));
+  --bibir: var(--color-utama-bibir);
+  box-shadow: 0 var(--tebal) 0 var(--bibir);
   transition:
     translate 0.1s,
-    box-shadow 0.1s,
-    filter 0.1s;
-
-  &:hover {
-    filter: brightness(1.05);
-  }
+    box-shadow 0.1s;
 
   &:active {
     translate: 0 var(--tebal);
-    box-shadow: 0 0 0 var(--bibir, var(--color-bibir));
+    box-shadow: 0 0 0 var(--bibir);
   }
 
   &:disabled {
     translate: none;
-    border-color: transparent;
-    background-color: var(--color-kunci);
-    box-shadow: 0 var(--tebal) 0 var(--color-kunci-bibir);
-    color: var(--color-redup);
-    filter: none;
-  }
-}
-
-[data-dunia] {
-  --dunia: var(--tahap-1);
-  --dunia-bibir: var(--tahap-1-bibir);
-  --atas-dunia: var(--teks-gelap);
-}
-
-[data-dunia="proposal"] {
-  --dunia: var(--tahap-2);
-  --dunia-bibir: var(--tahap-2-bibir);
-}
-
-[data-dunia="hasil"] {
-  --dunia: var(--tahap-3);
-  --dunia-bibir: var(--tahap-3-bibir);
-}
-
-[data-dunia="tutup"] {
-  --dunia: var(--tahap-4);
-  --dunia-bibir: var(--tahap-4-bibir);
-}
-
-[data-dunia="wisuda"] {
-  --dunia: var(--tahap-5);
-  --dunia-bibir: var(--tahap-5-bibir);
-  --atas-dunia: var(--teks-tahap-tua);
-}
-
-[data-dunia="penyebaran"] {
-  --dunia: var(--tahap-6);
-  --dunia-bibir: var(--tahap-6-bibir);
-  --atas-dunia: var(--teks-tahap-tua);
-}
-
-.warna-dunia {
-  --bibir: var(--dunia-bibir);
-  background-color: var(--dunia);
-  color: var(--atas-dunia);
-}
-
-/* Pos yang belum disentuh lebih pucat, tetapi tidak tampak terkunci. */
-.warna-dunia-pucat {
-  --bibir: color-mix(in srgb, var(--dunia) 50%, var(--color-kartu));
-  background-color: color-mix(in srgb, var(--dunia) 28%, var(--color-kartu));
-  color: var(--dunia-bibir);
-
-  @variant dark {
-    color: var(--dunia);
+    box-shadow: none;
   }
 }
 
@@ -222,55 +115,81 @@ body {
   body:has(.menu-bawah) {
     padding-bottom: var(--ruang-menu);
   }
+
+  /* Di /isi, isian yang kurang atau tombol PDF menyatu dengan alas menu bawah. */
+  .bar-aksi {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 15;
+    max-height: 70dvh;
+    padding: 0.5rem 1rem calc(6.75rem + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-top: 1px solid var(--color-garis);
+    background: var(--color-latar);
+  }
 }
 
 @media (width >= 64rem) {
-  body:has(.menu-samping) {
-    padding-left: 16rem;
-  }
-}
-
-/* Tombol PDF di /isi: melayang di atas menu, dan diam di bawah pratinjau di layar lebar. */
-@media (width < 80rem) {
   .bar-aksi {
-    position: fixed;
-    inset-inline: 0.75rem;
-    bottom: var(--ruang-menu);
-    z-index: 15;
-    max-width: 32rem;
-    max-height: 50dvh;
-    margin-inline: auto;
-    padding: 0.75rem;
-    overflow-y: auto;
-    border: 2px solid var(--color-garis);
-    border-radius: var(--radius-kartu);
-    background: var(--color-kartu);
-    box-shadow: var(--shadow-tebal);
-  }
-}
-
-@media (64rem <= width < 80rem) {
-  .bar-aksi {
-    bottom: 0.75rem;
-    left: 16.75rem;
-  }
-}
-
-@media (width >= 80rem) {
-  .bar-aksi {
-    margin-top: 1.25rem;
+    margin-top: 1rem;
   }
 }
 
 /* ---------- Peta /alur ---------- */
 
-.peta {
-  --lebar: 42px;
+.pos-selesai {
+  background-color: var(--color-utama);
+  color: var(--color-atas-utama);
 }
 
-@media (width >= 30rem) {
+.pos-berikut {
+  --bibir: var(--color-garis-tegas);
+  background-color: var(--color-tinta);
+  color: var(--color-latar);
+}
+
+.pos-lain {
+  --bibir: var(--color-garis);
+  border: 2px solid var(--color-garis-tegas);
+  background-color: var(--color-latar);
+}
+
+.peta {
+  --lebar: clamp(3.5rem, 18vw, 4.5rem);
+}
+
+@media (width >= 40rem) {
   .peta {
-    --lebar: 66px;
+    --lebar: 7.5rem;
+  }
+}
+
+/* Di layar lebar pos berjajar ke samping, sampai lima per baris dan sama tinggi. */
+@media (width >= 64rem) {
+  .peta {
+    --lebar: 0rem;
+  }
+
+  .peta-kelok {
+    /* Garis tengah pos, cincin di sekelilingnya, dan jarak cincin ke titik jalur. */
+    --bulat: 4.5rem;
+    --cincin: calc(var(--bulat) * 1.3);
+    --jarak: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(var(--kolom), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    max-width: calc(var(--kolom) * 18rem);
+    margin-inline: auto;
+  }
+
+  .peta-kelok[data-baris="1"] {
+    --bulat: 5rem;
+  }
+
+  .peta-kelok > li {
+    grid-area: var(--b) / var(--k);
+    padding-bottom: 1rem;
   }
 }
 
@@ -296,16 +215,16 @@ body {
 @keyframes denyut {
   from,
   to {
-    opacity: 0.35;
+    opacity: 0.25;
   }
   50% {
-    opacity: 0.1;
+    opacity: 0.08;
     transform: scale(1.12);
   }
 }
 
 .bintang-muncul {
-  animation: bintang-muncul 0.5s var(--ease-gigi) backwards;
+  animation: bintang-muncul 0.35s var(--ease-gigi) backwards;
 }
 
 @keyframes bintang-muncul {
@@ -331,13 +250,15 @@ body {
 }
 
 .confetti {
+  /* Garis tipis supaya potongan hitam dan putih terlihat di kedua tema. */
+  outline: 1px solid var(--color-garis-tegas);
   position: absolute;
   top: 45%;
   left: 50%;
   width: 0.6rem;
   height: 0.9rem;
   border-radius: 2px;
-  animation: confetti 1.5s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+  animation: confetti 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) both;
 }
 
 @keyframes confetti {
@@ -416,7 +337,7 @@ body {
 }
 
 .area:hover {
-  fill: rgb(246 135 31 / 0.14);
+  fill: rgb(64 182 254 / 0.16);
 }
 
 .area[data-salah="true"] {
@@ -424,7 +345,7 @@ body {
 }
 
 .area[data-aktif="true"] {
-  fill: rgb(246 135 31 / 0.38);
+  fill: rgb(64 182 254 / 0.4);
 }
 
 .kertas {
@@ -498,24 +419,113 @@ body {
   }
 }
 
+/* ---------- Gerakan saat ada aksi ---------- */
+
+/* Garis centang tergambar dari kiri ke kanan. */
+.gambar-centang {
+  stroke-dasharray: 1;
+  animation: gambar-centang 0.35s ease-out backwards;
+}
+
+@keyframes gambar-centang {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+}
+
+.pantul {
+  animation: pantul 0.4s ease-out;
+}
+
+@keyframes pantul {
+  35% {
+    transform: scale(0.82);
+  }
+  70% {
+    transform: scale(1.14);
+  }
+}
+
+.lompat {
+  animation: lompat 0.7s ease-out;
+}
+
+@keyframes lompat {
+  30% {
+    transform: translateY(-14px) rotate(-8deg);
+  }
+  60% {
+    transform: translateY(0) scale(1.08, 0.92);
+  }
+  80% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+
+.goyang {
+  animation: goyang 0.7s ease-in-out;
+}
+
+@keyframes goyang {
+  20% {
+    transform: rotate(-14deg);
+  }
+  45% {
+    transform: rotate(11deg);
+  }
+  70% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* Goyangan 0,6 detik tiap empat detik, untuk ikon pos yang tidak punya gerakan sendiri. */
+.goyang-berkala {
+  animation: goyang-berkala 4s ease-in-out infinite;
+}
+
+@keyframes goyang-berkala {
+  0%,
+  85%,
+  to {
+    transform: none;
+  }
+  88% {
+    transform: rotate(-12deg);
+  }
+  92% {
+    transform: rotate(10deg);
+  }
+  96% {
+    transform: rotate(-5deg);
+  }
+}
+
+/* Ikon garis samar di kepala halaman dan ruang kosong. */
+.hias * {
+  stroke-width: 1.2;
+}
+
 /* ---------- Halaman /masuk ---------- */
 
 .latar-masuk {
-  --garis-latar: #8a6c56;
+  --garis-latar: var(--color-tinta);
   background-image:
     linear-gradient(var(--garis-latar) 1px, transparent 1px),
     linear-gradient(90deg, var(--garis-latar) 1px, transparent 1px);
   background-size: 48px 48px;
-  opacity: 0.07;
+  opacity: 0.05;
 
   @variant dark {
-    --garis-latar: #f59e0b;
-    opacity: 0.035;
+    opacity: 0.07;
   }
 }
 
 .cahaya-masuk {
-  background: radial-gradient(circle, var(--color-bintang) 0%, transparent 65%);
+  background: radial-gradient(circle, var(--color-utama) 0%, transparent 65%);
 }
 
 .putar {
@@ -621,10 +631,10 @@ body {
   }
 }
 
-/* Lingkaran penunjuk: warnanya bukan warna pena supaya tidak dikira bagian dari lembar. */
+/* Lingkaran penunjuk: hitam, bukan warna pena, supaya tidak dikira bagian dari lembar. */
 .penanda ellipse {
   fill: none;
-  stroke: var(--color-penanda);
+  stroke: var(--color-arang);
   stroke-width: 2.6;
   stroke-dasharray: 1 1;
 }
@@ -637,12 +647,12 @@ body {
 }
 
 .penanda rect {
-  fill: var(--color-penanda);
+  fill: var(--color-arang);
 }
 
 .penanda text {
   font-weight: 700;
-  fill: #12255a;
+  fill: #fff;
 }
 
 .tinta[data-keadaan="tulis"] .penanda ellipse {
@@ -690,7 +700,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tombol-3d:active {
+  .timbul:active {
     translate: none;
   }
 
@@ -699,6 +709,7 @@ body {
   ::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

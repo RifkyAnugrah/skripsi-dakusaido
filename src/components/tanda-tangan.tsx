@@ -64,8 +64,8 @@ export function PeragaanTandaTangan({
               <Pratinjau halaman={l.halaman} />
               <Tinta key={putaran} goresan={l.tinta} tunda={i * 500} keadaan={keadaan} />
             </div>
-            <h3 className="mt-4 text-lg font-bold leading-snug">{l.label}</h3>
-            <p className="mt-1 text-pretty text-sm text-redup sm:text-base">{l.keterangan}</p>
+            <h3 className="mt-4 font-extrabold leading-snug">{l.label}</h3>
+            <p className="mt-1 text-pretty text-sm text-redup">{l.keterangan}</p>
           </li>
         ))}
       </ul>

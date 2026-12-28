@@ -44,7 +44,7 @@ const garis = {
   className: "size-5 shrink-0",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2,
+  strokeWidth: 1.5,
   strokeLinecap: "round",
   strokeLinejoin: "round",
 } as const;
@@ -101,11 +101,11 @@ export function PilihTema() {
   return (
     <fieldset>
       <legend className="sr-only">Tema tampilan</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-lembut p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-garis p-1">
         {TEMA.map((t) => (
           <label
             key={t.kode}
-            className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-transparent text-xs font-extrabold text-redup transition-colors hover:text-tinta has-checked:border-garis has-checked:bg-kartu has-checked:text-tautan has-focus-visible:outline-3 has-focus-visible:outline-fokus"
+            className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-transparent text-xs font-extrabold text-redup transition-colors hover:text-tinta has-checked:border-utama/50 has-checked:bg-utama/15 has-checked:text-tautan has-focus-visible:outline-3 has-focus-visible:outline-fokus"
           >
             <input
               type="radio"

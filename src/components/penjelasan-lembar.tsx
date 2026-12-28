@@ -13,7 +13,7 @@ export function PenjelasanLembar({ lembar, ukur }: { lembar: Lembar; ukur?: Ukur
   ];
   return (
     <div aria-live="polite">
-      <section key={lembar.kode} className="masuk rounded-2xl bg-lembut p-4">
+      <section key={lembar.kode} className="masuk">
         <div className="flex items-start justify-between gap-4">
           <h2 className="font-extrabold leading-snug">{lembar.namaBerkas}</h2>
           {lembar.jenis === "pengesahan" && <PanduanTandaTangan lembar={lembar} ukur={ukur} />}

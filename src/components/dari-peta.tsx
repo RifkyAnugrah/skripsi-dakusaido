@@ -1,9 +1,12 @@
 import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { posMilik, SEMUA_TUGAS } from "@/lib/alur";
 import type { KodeLembar } from "@/lib/lembar";
 import { ubahCentang, useCentang } from "@/lib/progres";
+import { IkonPanahKiri } from "./ikon";
 import { IkonCentang } from "./ikon-peta";
 import { TautanTombol, Tombol } from "./tombol";
+import { Urungkan } from "./urungkan";
 
 /** Tugas yang mengantar pengguna ke /isi, dari alamat `?tugas=`; kosong bila tidak dari peta. */
 function useTugasAsal() {
@@ -11,28 +14,13 @@ function useTugasAsal() {
   return SEMUA_TUGAS.find((t) => t.id === id);
 }
 
-const PanahKiri = () => (
-  <svg
-    aria-hidden
-    viewBox="0 0 24 24"
-    className="size-5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M19 12H5m6-6-6 6 6 6" />
-  </svg>
-);
-
 export function KembaliKePeta() {
   const tugas = useTugasAsal();
   if (!tugas) return null;
   return (
     <div className="mb-4">
       <TautanTombol href={`/alur#${posMilik(tugas.id)}`}>
-        <PanahKiri /> Kembali ke peta
+        <IkonPanahKiri /> Kembali ke peta
       </TautanTombol>
     </div>
   );
@@ -42,30 +30,49 @@ export function KembaliKePeta() {
 export function TandaiSelesai({ kode }: { kode: KodeLembar }) {
   const asal = useTugasAsal();
   const centang = useCentang();
+  const [barusan, setBarusan] = useState(false);
+  const [bisaUrung, setBisaUrung] = useState(false);
+
+  useEffect(() => {
+    if (!bisaUrung) return;
+    const jeda = setTimeout(() => setBisaUrung(false), 5000);
+    return () => clearTimeout(jeda);
+  }, [bisaUrung]);
+
   if (!asal) return null;
   // Lembarnya bisa diganti di halaman ini, jadi tugasnya mengikuti lembar yang baru dibuat.
   const tugas = asal.lembar?.includes(kode) ? asal : SEMUA_TUGAS.find((t) => t.lembar?.includes(kode));
   if (!tugas) return null;
   const selesai = !!centang[tugas.id];
+
+  function tandai() {
+    ubahCentang(tugas!.id, true);
+    setBarusan(true);
+    setBisaUrung(true);
+  }
+  function urungkan() {
+    ubahCentang(tugas!.id, false);
+    setBisaUrung(false);
+  }
+
   return (
-    <div className="mx-auto mb-4 max-w-lg rounded-2xl bg-lembut p-3 text-sm">
+    <div className="mb-3 text-sm">
       <p className="font-extrabold">{tugas.judul}</p>
       {!selesai && (tugas.lembar?.length ?? 0) > 1 && (
         <p>Tugas ini butuh {tugas.lembar?.length} lembar. Tandai kalau semuanya sudah dibuat.</p>
       )}
-      <div className="mt-2 mb-1 flex flex-wrap items-center gap-3">
+      <div className="mt-2 flex items-center gap-2">
         {selesai ? (
-          <p className="flex items-center gap-1.5 font-bold">
-            <IkonCentang className="size-5" /> Selesai
+          <p role="status" className="flex min-h-11 flex-1 items-center gap-1.5 font-bold">
+            <IkonCentang gambar={barusan} className="size-5 text-tautan" />
+            {bisaUrung ? <Urungkan saatUrung={urungkan} /> : "Selesai"}
           </p>
         ) : (
-          <Tombol jenis="utama" onClick={() => ubahCentang(tugas.id, true)}>
+          <Tombol onClick={tandai} className="flex-1 px-2!">
             <IkonCentang className="size-5" /> Tandai tugas selesai
           </Tombol>
         )}
-        <TautanTombol href={`/alur#${posMilik(tugas.id)}`}>
-          Kembali ke peta
-        </TautanTombol>
+        <TautanTombol href={`/alur#${posMilik(tugas.id)}`}>Ke peta</TautanTombol>
       </div>
     </div>
   );

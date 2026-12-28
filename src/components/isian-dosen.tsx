@@ -240,7 +240,7 @@ export function IsianDosen({
 
 export function TautanDataDosen() {
   return (
-    <p className="rounded-2xl bg-lembut px-4 py-3 text-sm">
+    <p className="text-sm">
       Data dosen tidak ada? Silahkan kunjungi{" "}
       <a href={TAUTAN_DATA_DOSEN} target="_blank" rel="noreferrer" className={gayaTautan}>
         daftar dosen Fakultas Teknik UNM

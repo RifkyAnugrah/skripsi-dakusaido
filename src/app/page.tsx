@@ -5,6 +5,7 @@ import Link from "next/link";
 import { IkonCetak, IkonWa } from "@/components/ikon";
 import { IkonGoyang } from "@/components/ikon-goyang";
 import { HakCipta } from "@/components/hak-cipta";
+import { IkonLatar } from "@/components/ikon-latar";
 import { LogoGabungan } from "@/components/logo";
 import { CuplikanPeta, TombolMulai } from "@/components/pembuka";
 import { PilihTahap } from "@/components/pilih-tahap";
@@ -67,12 +68,16 @@ export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
+      <header className="relative overflow-x-clip px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
+        <IkonLatar nama="toga" className="top-8 left-[10%] size-32 -rotate-12 max-lg:hidden" />
+        <IkonLatar nama="buku" className="top-52 left-[20%] size-20 rotate-12 max-lg:hidden" />
+        <IkonLatar nama="ide" className="top-10 right-[11%] size-28 rotate-12 max-lg:hidden" />
+        <IkonLatar nama="pensil" className="top-56 right-[20%] size-20 -rotate-12 max-lg:hidden" />
         <LogoGabungan className="w-56 sm:w-80" />
-        <h1 className="huruf-judul masuk mx-auto mt-4 max-w-4xl text-3xl leading-tight text-balance sm:text-5xl">
+        <h1 className="huruf-judul masuk mx-auto mt-4 max-w-4xl text-[1.75rem] leading-tight text-balance">
           Skripsimu mulai dari sini
         </h1>
-        <p className="masuk mx-auto mt-4 max-w-xl text-balance text-redup sm:text-lg">
+        <p className="masuk mx-auto mt-4 max-w-xl text-balance text-redup">
           Ikuti petanya satu per satu, dari cari judul sampai ambil ijazah. Berkasnya muncul saat
           kamu butuh.
         </p>
@@ -85,15 +90,15 @@ export default async function Beranda() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-264 px-4 py-10 lg:p-8">
-        <h2 className="huruf-judul mb-6 text-balance text-2xl sm:text-4xl">
+      <main className="mx-auto max-w-6xl px-4 py-10 lg:p-8">
+        <h2 className="huruf-judul mb-6 text-balance text-[1.75rem] leading-tight">
           Berkas dibuatkan saat kamu sampai di posnya
         </h2>
         <PeragaanPengisian halaman={peragaan}>
-          <h3 className="huruf-judul text-balance text-lg sm:text-2xl">
+          <h3 className="font-extrabold text-balance">
             Isi formulir, lembarnya langsung terisi
           </h3>
-          <p className="mt-2 text-pretty text-redup">
+          <p className="mt-1 text-sm text-pretty text-redup">
             Ketik datamu, lalu pilih dosen dari daftar. NIP-nya ikut terisi, dan yang tampil di
             layar sama dengan yang tercetak.
           </p>
@@ -101,22 +106,22 @@ export default async function Beranda() {
 
         <div className="mt-16 sm:mt-24">
           <PeragaanTandaTangan lembar={ditandatangani}>
-            <h3 className="huruf-judul text-balance text-lg sm:text-2xl">
+            <h3 className="font-extrabold text-balance">
               Setelah dicetak, minta tanda tangan, paraf, dan stempel
             </h3>
-            <p className="mt-2 text-pretty text-redup">
+            <p className="mt-1 text-sm text-pretty text-redup">
               Semuanya dibubuhkan langsung di kertas, bukan dibuat oleh sistem ini.
             </p>
           </PeragaanTandaTangan>
-          <p className="mt-8 rounded-2xl bg-lembut p-4 text-pretty">
+          <p className="mt-8 text-sm text-pretty">
             <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silahkan bawa hard file
             proposal atau skripsimu (naskah asli sesuai pedoman penulisan skripsi).
           </p>
         </div>
 
-        <div className="kartu-3d mt-16 grid gap-10 rounded-kartu bg-kartu p-5 sm:mt-20 sm:p-8 md:grid-cols-2">
+        <div className="mt-16 grid gap-10 border-t border-garis pt-10 sm:mt-20 md:grid-cols-2">
           <section>
-            <h2 className="huruf-judul text-xl">Siapkan dulu</h2>
+            <h2 className="font-extrabold">Siapkan dulu</h2>
             <ul className="mt-5 grid gap-4">
               {PERSIAPAN.map(([judul, isi]) => (
                 <li key={judul}>
@@ -127,11 +132,11 @@ export default async function Beranda() {
             </ul>
           </section>
           <section>
-            <h2 className="huruf-judul text-xl">Setelah diisi</h2>
+            <h2 className="font-extrabold">Setelah diisi</h2>
             <ul className="mt-5 grid gap-5">
               {HASIL.map((h) => (
                 <li key={h.judul} className="flex items-start gap-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-utama text-atas-utama">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-garis-tegas">
                     {h.ikon}
                   </span>
                   <div>

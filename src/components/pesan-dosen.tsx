@@ -17,10 +17,11 @@ import {
   type JenisPesan,
   type RincianPesan,
 } from "@/lib/pesan";
+import { rincianDariAlamat } from "@/lib/pesan-tugas";
 import { IkonWa } from "./ikon";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen } from "./isian-dosen";
-import { gayaKartu, Kartu } from "./kartu";
+import { Kartu } from "./kartu";
 import { gayaTombol } from "./tombol";
 
 const MENIT = 60_000;
@@ -55,11 +56,12 @@ export function PesanDosen() {
   const [suntingan, setSuntingan] = useState<string>();
 
   useEffect(() => {
-    // Tautan dari Alur seperti /pesan#seminar langsung memilih jenis pesannya.
+    // Tautan dari peta seperti /pesan?peran=pembimbing2#bimbingan langsung memilih dosen dan jenis pesannya.
     const pilih = () => {
       const kode = window.location.hash.slice(1);
       const ada = JENIS_PESAN.find((j) => j.kode === kode);
       if (ada) setJenis(ada.kode);
+      setRincian((r) => ({ ...r, ...rincianDariAlamat(window.location.search) }));
     };
     pilih();
     window.addEventListener("hashchange", pilih);
@@ -85,9 +87,9 @@ export function PesanDosen() {
   };
 
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid gap-8 lg:grid-cols-2">
       <form
-        className={`${gayaKartu} grid min-w-0 content-start gap-8 p-4 sm:p-6`}
+        className="grid min-w-0 content-start gap-8"
         onSubmit={(e) => e.preventDefault()}
       >
         <Bagian judul="Jenis pesan">
@@ -238,11 +240,9 @@ export function PesanDosen() {
         </Bagian>
       </form>
 
-      <Kartu className="min-w-0 content-start p-4 sm:p-6 xl:sticky xl:top-8 xl:self-start">
-        <h2 className="huruf-judul text-lg">Pesanmu</h2>
-        <p className="mt-1 text-sm text-redup">
-          Baca lagi sebelum dikirim. Teksnya bisa kamu ubah di sini.
-        </p>
+      <Kartu className="min-w-0 content-start p-4 sm:p-6 lg:sticky lg:top-22 lg:self-start">
+        <h2 className="font-extrabold">Pesanmu</h2>
+        <p className="mt-0.5 text-sm text-redup">Teksnya bisa kamu ubah.</p>
         <textarea
           aria-label="Isi pesan"
           className={`${gayaIsian} mt-4 min-h-96 resize-y leading-relaxed`}
@@ -260,9 +260,8 @@ export function PesanDosen() {
         )}
 
         {menit > 0 && !jamKerja(kini) && (
-          <p className="mt-4 rounded-2xl bg-lembut p-4 text-sm text-pretty">
-            Sekarang di luar jam kerja (Senin–Jumat, 08.00–17.00 WITA). Bila tidak mendesak, kirim
-            pada jam kerja berikutnya.
+          <p className="mt-4 text-sm text-pretty">
+            Sekarang di luar jam kerja (Senin–Jumat, 08.00–17.00 WITA).
           </p>
         )}
 
@@ -271,12 +270,12 @@ export function PesanDosen() {
             href={tautanWa(pesan)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${gayaTombol({ jenis: "wa", ukuran: "lg" })} mt-4 w-full`}
+            className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} mt-4 w-full`}
           >
             <IkonWa /> Buka di WhatsApp
           </a>
         ) : (
-          <p role="status" className="mt-4 rounded-2xl border-2 border-garis p-4 text-sm">
+          <p role="status" className="mt-4 text-sm font-bold">
             {kosong.length > 0
               ? `Lengkapi dulu: ${kosong.join(", ")}.`
               : "Isi pesan masih kosong."}

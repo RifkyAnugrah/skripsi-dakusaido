@@ -9,8 +9,8 @@ import { TautanMasuk } from "./tautan-masuk";
 import { Tombol } from "./tombol";
 
 const WARNA_STATUS: Record<Status, string> = {
-  Tersimpan: "bg-sukses",
-  Menyimpan: "bg-bintang",
+  Tersimpan: "bg-utama",
+  Menyimpan: "bg-garis-tegas",
   "Belum tersambung": "bg-galat",
 };
 
@@ -125,10 +125,10 @@ function Pemilik({ akun }: { akun: Akun }) {
           height={48}
           referrerPolicy="no-referrer"
           onError={() => setFotoGagal(akun.foto)}
-          className="size-12 shrink-0 rounded-2xl border-2 border-garis object-cover"
+          className="size-12 shrink-0 rounded-2xl border border-garis object-cover"
         />
       ) : (
-        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-utama text-lg font-extrabold text-atas-utama">
+        <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-utama text-xl font-extrabold text-atas-utama">
           {akun.nama.charAt(0).toUpperCase()}
         </span>
       )}

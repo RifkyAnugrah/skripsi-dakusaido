@@ -16,7 +16,7 @@ export function TombolKembali() {
       onClick={() => router.push(tujuanDariAlamat() ?? "/")}
       className="absolute top-2 left-2 z-1 flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm font-semibold text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus sm:top-6 sm:left-6"
     >
-      <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M19 12H5m7-7-7 7 7 7" />
       </svg>
       Kembali

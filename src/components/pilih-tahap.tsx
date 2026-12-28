@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DUNIA, type Dunia } from "@/lib/alur";
 import { tandaiSemua, useCentang } from "@/lib/progres";
+import { IKON_TAHAP, IkonPosPeta } from "./ikon-peta";
 import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
 
@@ -65,10 +66,9 @@ export function PilihTahap() {
               </p>
               <div className="mt-5 grid gap-3">
                 <Tombol
-                  jenis="tahap"
+                  jenis="utama"
                   ukuran="md"
                   autoFocus
-                  data-dunia={tujuan.kode}
                   onClick={() => {
                     tandaiSemua(sebelumnya.flatMap(belum));
                     buka(tujuan);
@@ -91,10 +91,10 @@ export function PilihTahap() {
           ) : (
             <ul className="mt-4 grid gap-3">
               {DUNIA.map((d) => (
-                <li key={d.kode} data-dunia={d.kode}>
+                <li key={d.kode}>
                   <Tombol ukuran="md" onClick={() => pilih(d)} className="w-full justify-start! gap-3! px-3!">
-                    <span className="warna-dunia grid size-8 shrink-0 place-items-center rounded-xl">{d.nomor}</span>
-                    {d.nama}
+                    <IkonPosPeta nama={IKON_TAHAP[d.kode]} className="size-6 shrink-0" />
+                    {d.nomor}. {d.nama}
                   </Tombol>
                 </li>
               ))}

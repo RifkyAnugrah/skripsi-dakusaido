@@ -138,7 +138,7 @@ export function PilihDosen({
             className={`size-5 transition-transform duration-200 ${buka ? "rotate-180" : ""}`}
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -149,7 +149,7 @@ export function PilihDosen({
         <div
           ref={panel}
           hidden={!buka}
-          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border-2 border-garis bg-kartu shadow-tebal lg:scroll-mb-6"
+          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border border-garis-tegas bg-latar shadow-lg lg:scroll-mb-6"
         >
           <ul
             id={`${id}-daftar`}

@@ -4,26 +4,26 @@ import { useLayarLebar } from "@/lib/layar";
 import { hitungTahap, posBerikut, type Centang } from "@/lib/progres";
 import { Confetti } from "./confetti";
 import { IkonGoyang } from "./ikon-goyang";
-import { Bintang, IkonPosPeta, SatuBintang } from "./ikon-peta";
+import { BarProgres } from "./bar-progres";
+import { IkonPosPeta, TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
+import { Urungkan } from "./urungkan";
 
 /** Yang baru saja diselesaikan dan sedang dirayakan. */
 export type Rayakan = "pos" | "dunia" | undefined;
 
 export const DialogPos = ({
   terbuka,
-  dunia,
   saatTutup,
   children,
 }: {
   terbuka: boolean;
-  dunia: Dunia;
   saatTutup: () => void;
   children: ReactNode;
 }) => (
-  <Popup terbuka={terbuka} saatTutup={saatTutup} idJudul="judul-panel" dunia={dunia.kode} className="sm:max-w-160">
+  <Popup terbuka={terbuka} saatTutup={saatTutup} idJudul="judul-panel" className="sm:max-w-160">
     {children}
   </Popup>
 );
@@ -35,6 +35,7 @@ export function IsiPos({
   centang,
   berikutnya,
   rayakan,
+  saatUrung,
   saatUbah,
   saatTutup,
   saatLanjut,
@@ -46,6 +47,8 @@ export function IsiPos({
   /** Tahap yang ditawarkan setelah tahap ini selesai; kosong bila semuanya selesai. */
   berikutnya?: Dunia;
   rayakan: Rayakan;
+  /** Ada selama centang terakhir masih bisa diurungkan. */
+  saatUrung?: () => void;
   saatUbah: (id: string, selesai: boolean) => void;
   saatTutup: () => void;
   saatLanjut: (tujuan: Dunia) => void;
@@ -61,13 +64,15 @@ export function IsiPos({
       {rayakan === "dunia" && (
         <div className="grid justify-items-center gap-4 overflow-y-auto px-6 py-10 text-center">
           <Confetti />
-          <span className="warna-dunia bintang-muncul grid size-28 place-items-center rounded-full shadow-[0_7px_0_var(--dunia-bibir)]">
-            <SatuBintang className="size-16" />
+          <span className="bintang-muncul grid size-28 place-items-center rounded-full bg-utama text-atas-utama">
+            <span className="goyang inline-flex [animation-delay:0.35s]">
+              <IkonGoyang nama="piala" ukuran={64} gaya="duotone" />
+            </span>
           </span>
-          <h2 id="judul-panel" className="huruf-judul text-3xl text-balance">
+          <h2 id="judul-panel" className="huruf-judul text-xl text-balance">
             {berikutnya ? `${dunia.nama} selesai!` : "Semua tahap selesai!"}
           </h2>
-          <p role="status" className="max-w-sm text-pretty text-redup">
+          <p role="status" className="max-w-sm text-sm text-pretty text-redup">
             {berikutnya
               ? `Semua ${dunia.tugas.length} tugasnya beres. Istirahat sebentar, lalu lanjut lagi.`
               : "Selamat, perjuanganmu terbayar!"}
@@ -75,15 +80,13 @@ export function IsiPos({
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             {berikutnya && (
               <Tombol
-                jenis="tahap"
+                jenis="utama"
                 ukuran="md"
                 autoFocus
-                data-dunia={berikutnya.kode}
                 onClick={() => {
                   saatLanjut(berikutnya);
                   saatTutup();
                 }}
-                
               >
                 Lanjut ke {berikutnya.nama}
               </Tombol>
@@ -92,26 +95,41 @@ export function IsiPos({
               Lihat peta
             </Tombol>
           </div>
+          <p className="min-h-5 text-sm">{saatUrung && <Urungkan saatUrung={saatUrung} />}</p>
         </div>
       )}
 
       {rayakan !== "dunia" && (
         <>
-          <div className="warna-dunia z-1 flex items-center gap-3 px-4 py-3 shadow-[0_4px_0_var(--dunia-bibir)] sm:px-6">
-            <IkonPosPeta nama={pos.ikon} className="size-8 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-lg leading-tight outline-none sm:text-xl">
-                {pos.nama}
-              </h2>
-              <p className="text-sm font-semibold">
-                {h.selesai} dari {h.jumlah} tugas selesai
-              </p>
+          <div className="border-b border-garis px-4 pt-3 pb-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <IkonPosPeta
+                key={rayakan}
+                nama={pos.ikon}
+                aktif
+                className={`size-8 shrink-0 text-tautan ${rayakan === "pos" ? "lompat" : ""}`}
+              />
+              <div className="min-w-0 flex-1">
+                <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none">
+                  {pos.nama}
+                </h2>
+                <p role="status" className="text-sm text-redup">
+                  {saatUrung ? (
+                    <Urungkan saatUrung={saatUrung} />
+                  ) : (
+                    `${h.selesai} dari ${h.jumlah} tugas selesai`
+                  )}
+                </p>
+              </div>
+              <TombolTutup saatTutup={saatTutup} />
             </div>
-            <TombolTutup saatTutup={saatTutup} className="bg-white/25" />
+            <div className="mt-3">
+              <BarProgres persen={h.persen} label="Tugas selesai di pos ini" />
+            </div>
           </div>
           <div key={pos.kode} className="flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:px-6">
             {pos.panduan && !lebar && (
-              <section className="mt-4 rounded-2xl bg-lembut p-4">
+              <section className="border-b border-garis py-4">
                 <h3 className="flex items-center gap-2 font-extrabold">
                   <IkonGoyang nama="ide" /> Belum punya judul? Mulai dari sini
                 </h3>
@@ -129,7 +147,7 @@ export function IsiPos({
               ))}
             </ul>
             {pos.panduan && lebar && (
-              <details className="mt-2 rounded-2xl bg-lembut px-4">
+              <details className="border-t border-garis pt-1">
                 <summary
                   onPointerEnter={goyangkanIkon}
                   onFocus={goyangkanIkon}
@@ -146,17 +164,16 @@ export function IsiPos({
           </div>
           <div role="status">
             {h.tuntas && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-garis bg-kartu px-4 pt-3 pb-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-garis px-4 pt-3 pb-4 sm:px-6">
                 {rayakan === "pos" && <Confetti />}
                 <div>
-                  <Bintang jumlah={3} muncul={rayakan === "pos"} ukuran="size-8" />
-                  <p className="huruf-judul mt-1 text-lg">Mantap, pos ini beres!</p>
+                  <TigaBintang muncul={rayakan === "pos"} className="size-7" />
+                  <p className="mt-1 font-extrabold">Mantap, pos ini beres!</p>
                 </div>
                 {lebar ? null : lanjutan ? (
                   <Tombol
-                    jenis="tahap"
+                    jenis="utama"
                     ukuran="md"
-                    data-dunia={lanjutan.dunia.kode}
                     onClick={() => {
                       saatPindahPos(lanjutan);
                       document.getElementById("judul-panel")?.focus();
@@ -165,7 +182,7 @@ export function IsiPos({
                     Lanjut: {lanjutan.pos.nama}
                   </Tombol>
                 ) : (
-                  <Tombol jenis="tahap" ukuran="md" onClick={saatTutup}>
+                  <Tombol jenis="utama" ukuran="md" onClick={saatTutup}>
                     Kembali ke peta
                   </Tombol>
                 )}
@@ -204,7 +221,7 @@ function PindahPos({
 }) {
   const i = SEMUA_POS.findIndex((x) => x.pos === pos);
   return (
-    <nav aria-label="Pindah pos" className="grid grid-cols-2 gap-3 border-t-2 border-garis bg-kartu px-6 pt-3 pb-4">
+    <nav aria-label="Pindah pos" className="grid grid-cols-2 gap-3 border-t border-garis px-6 pt-3 pb-4">
       {[
         { nama: "Pos sebelumnya", tujuan: SEMUA_POS[i - 1], gaya: "col-start-1 text-left!", utama: false },
         { nama: "Pos berikutnya", tujuan: SEMUA_POS[i + 1], gaya: "col-start-2 text-right!", utama: tuntas },
@@ -213,9 +230,8 @@ function PindahPos({
           tujuan && (
             <Tombol
               key={nama}
-              jenis={utama ? "tahap" : "kedua"}
+              jenis={utama ? "utama" : "kedua"}
               ukuran="md"
-              data-dunia={tujuan.dunia.kode}
               onClick={() => {
                 saatPindah(tujuan);
                 // Judulnya difokuskan supaya pembaca layar membacakan pos yang baru.

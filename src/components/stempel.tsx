@@ -38,9 +38,9 @@ export function Stempel({
       </g>
       {/* Gagang stempel yang turun, menekan kertas, lalu terangkat lagi. */}
       <g className="gagang" style={waktu}>
-        <path d="M-6 -52C-4 -40 -10 -32 -19 -24H19C10 -32 4 -40 6 -52Z" fill="#b8651f" />
-        <circle cy="-60" r="13" fill="#d27a2c" />
-        <rect x="-33" y="-25" width="66" height="15" rx="3" fill="#12255a" />
+        <path d="M-6 -52C-4 -40 -10 -32 -19 -24H19C10 -32 4 -40 6 -52Z" fill="#262626" />
+        <circle cy="-60" r="13" fill="#404040" />
+        <rect x="-33" y="-25" width="66" height="15" rx="3" fill="#0a0a0a" />
         <rect x="-30" y="-10" width="60" height="6" rx="1" fill="#6a2fa0" />
       </g>
     </g>

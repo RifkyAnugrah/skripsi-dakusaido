@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 
 export const gayaIsian =
-  "w-full scroll-mt-24 scroll-mb-64 min-h-12 rounded-2xl border-2 border-garis bg-latar px-3.5 py-2.5 text-base text-tinta outline-none " +
-  "transition-[border-color,box-shadow] duration-200 hover:border-redup " +
-  "focus-visible:border-utama focus-visible:ring-4 focus-visible:ring-utama/25 " +
+  "w-full scroll-mt-24 scroll-mb-64 min-h-12 rounded-2xl border border-garis-tegas bg-latar px-3.5 py-2.5 text-base text-tinta outline-none " +
+  "transition-[border-color,box-shadow] duration-200 hover:border-tinta " +
+  "focus-visible:border-tautan focus-visible:ring-3 focus-visible:ring-utama/40 " +
   "aria-invalid:border-galat";
 
 export function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
     <fieldset className="masuk min-w-0">
-      <legend className="huruf-judul float-left mb-4 w-full text-lg">{judul}</legend>
+      <legend className="float-left mb-3 w-full font-extrabold">{judul}</legend>
       <div className="clear-both grid gap-4">{children}</div>
     </fieldset>
   );

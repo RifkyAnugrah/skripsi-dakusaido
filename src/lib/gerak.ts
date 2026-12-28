@@ -14,3 +14,8 @@ export function useKurangiGerak(): boolean {
     () => true,
   );
 }
+
+/** Memicu gerakan ikon di dalam tombol sekali saat ditekan. */
+export function goyangkanSekali(e: { currentTarget: Element }) {
+  e.currentTarget.dispatchEvent(new PointerEvent("pointerenter"));
+}

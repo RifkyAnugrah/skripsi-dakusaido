@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { goyangkanSekali } from "@/lib/gerak";
 import { IkonCetak, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { Popup } from "./popup";
@@ -131,6 +132,7 @@ export function TombolAksi({
     <div className="mx-auto flex max-w-lg gap-2">
       <button
         type="submit"
+        onClick={goyangkanSekali}
         form="formulir"
         {...kunci}
         className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} text-sm! ${berjajar}`}
@@ -142,7 +144,7 @@ export function TombolAksi({
         type="button"
         onClick={aksi.kirimWa}
         {...kunci}
-        className={`${gayaTombol({ jenis: "wa", ukuran: "md" })} text-sm! ${berjajar}`}
+        className={`${gayaTombol({ ukuran: "md" })} text-sm! ${berjajar}`}
       >
         <IkonWa />
         Kirim ke WA
@@ -192,7 +194,7 @@ export function PanduanWa({
             href={`https://wa.me/?text=${encodeURIComponent(`${namaLembar} (PDF terlampir)`)}`}
             target="_blank"
             rel="noreferrer"
-            className={`${gayaTombol({ jenis: "wa", ukuran: "md" })} flex-1 whitespace-nowrap`}
+            className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} flex-1 whitespace-nowrap`}
           >
             <IkonWa />
             Buka WhatsApp

@@ -29,7 +29,7 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
         onClick={() => setBuka(true)}
         aria-label="Lihat contoh tanda tangan, paraf, dan stempel di lembar ini"
         title="Lihat contoh tanda tangan, paraf, dan stempel"
-        className="tombol-3d grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl bg-utama text-lg font-extrabold text-atas-utama [--bibir:var(--color-utama-bibir)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
+        className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-2xl border border-garis-tegas text-base font-extrabold text-tinta hover:bg-lembut focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
       >
         ?
       </button>
@@ -44,7 +44,7 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
             ) : (
               <p className="py-10 text-center text-redup">Memuat contoh lembar…</p>
             )}
-            <p className="mt-5 rounded-2xl bg-lembut p-4 text-pretty">
+            <p className="mt-5 text-sm text-pretty">
               {sapaKamu(syaratParafSekjur(lembar) ?? "")}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">

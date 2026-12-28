@@ -9,4 +9,4 @@ export const KUNCI_TEMA = "tema-berkas-skripsi-jtik";
 export const SKRIP_TEMA = `try{var t=localStorage.getItem("${KUNCI_TEMA}");if(t==="terang"||t==="gelap")document.documentElement.dataset.tema=t}catch(e){}`;
 
 /** Warna bilah alamat browser di HP; sama dengan --color-latar di globals.css. */
-export const WARNA_KEPALA = { terang: "#f8f4ed", gelap: "#1c1917" };
+export const WARNA_KEPALA = { terang: "#ffffff", gelap: "#0a0a0a" };

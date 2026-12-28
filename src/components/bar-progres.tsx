@@ -1,4 +1,3 @@
-/** Warnanya mengikuti `data-dunia` terdekat; tanpa itu memakai warna utama. */
 export function BarProgres({ persen, label }: { persen: number; label: string }) {
   return (
     <div
@@ -7,11 +6,12 @@ export function BarProgres({ persen, label }: { persen: number; label: string })
       aria-valuenow={persen}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-3 overflow-hidden rounded-full bg-garis"
+      className="h-2 overflow-hidden rounded-full bg-kunci"
     >
+      {/* Digeser, bukan dilebarkan, supaya ujungnya tetap bulat dan gerakannya ringan. */}
       <div
-        className="h-full rounded-full bg-[var(--dunia,var(--color-utama))] transition-[width] duration-500"
-        style={{ width: `${persen}%` }}
+        className="h-full rounded-full bg-utama transition-transform duration-500"
+        style={{ transform: `translateX(${persen - 100}%)` }}
       />
     </div>
   );

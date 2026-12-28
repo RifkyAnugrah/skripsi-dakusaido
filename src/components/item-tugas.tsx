@@ -1,7 +1,9 @@
 import { useState } from "react";
 import type { Tugas } from "@/lib/alur";
 import { cariBerkas } from "@/lib/berkas";
+import { goyangkanSekali } from "@/lib/gerak";
 import { cariLembar } from "@/lib/lembar";
+import { tautanPesan } from "@/lib/pesan-tugas";
 import { IkonPanah, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { IkonCentang } from "./ikon-peta";
@@ -32,21 +34,19 @@ export function ItemTugas({
               setBarusan(e.target.checked);
               saatUbah(e.target.checked);
             }}
-            className="size-7 cursor-pointer appearance-none rounded-lg border-2 border-redup bg-kartu checked:border-(--dunia-bibir) checked:bg-(--dunia) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
+            className={`size-7 ${selesai && barusan ? "pantul" : ""} cursor-pointer appearance-none rounded-lg border-2 border-garis-tegas bg-latar checked:border-utama checked:bg-utama focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus`}
           />
           {selesai && (
-            <IkonCentang
-              className={`pointer-events-none absolute size-5 text-(--atas-dunia) ${barusan ? "bintang-muncul" : ""}`}
-            />
+            <IkonCentang gambar={barusan} className="pointer-events-none absolute size-5 text-atas-utama" />
           )}
           {selesai && barusan && (
             <span
               aria-hidden
-              className="percik pointer-events-none absolute inset-0 rounded-full border-4 border-(--dunia)"
+              className="percik pointer-events-none absolute inset-0 rounded-full border-4 border-utama"
             />
           )}
         </span>
-        <span className={`font-semibold ${selesai ? "text-redup line-through" : ""}`}>{tugas.judul}</span>
+        <span className={`font-bold ${selesai ? "text-redup line-through" : ""}`}>{tugas.judul}</span>
       </label>
       <div className="ml-10 grid gap-2">
         {tugas.catatan && <p className="text-sm text-pretty text-redup">{tugas.catatan}</p>}
@@ -77,18 +77,18 @@ export function ItemTugas({
         {(unduhan || tugas.lembar || tugas.pesan || tugas.tautan) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {unduhan && (
-              <a href={unduhan.lokasi} download className={gayaTombol({ jenis: "utama" })}>
+              <a href={unduhan.lokasi} download onClick={goyangkanSekali} className={gayaTombol({ jenis: selesai ? "kedua" : "utama" })}>
                 <IkonGoyang nama="unduh" ukuran={20} /> Unduh formulir
               </a>
             )}
             {tugas.lembar?.map((kode) => (
-              <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis="utama" ukuran="md" className="w-full">
+              <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
                 Buat lembarnya
                 {tugas.lembar!.length > 1 && `: ${cariLembar(kode)?.label.toLowerCase()}`} <IkonPanah />
               </TautanTombol>
             ))}
             {tugas.pesan && (
-              <TautanTombol href={`/pesan#${tugas.pesan}`} jenis="wa">
+              <TautanTombol href={tautanPesan(tugas)}>
                 <IkonWa /> Buat pesan
               </TautanTombol>
             )}

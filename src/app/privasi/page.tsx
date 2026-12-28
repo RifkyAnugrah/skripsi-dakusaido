@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { HakCipta } from "@/components/hak-cipta";
-import { Kartu } from "@/components/kartu";
+import { KepalaHalaman } from "@/components/kepala-halaman";
 
 export const metadata: Metadata = {
   title: "Privasi | Skripsi Dakusaido",
@@ -47,15 +47,15 @@ export default function Halaman() {
   return (
     <>
       <main className="mx-auto max-w-3xl px-4 pt-4 pb-10 lg:p-8">
-        <h1 className="huruf-judul mb-5 text-[1.375rem] leading-tight sm:text-[1.625rem]">Privasi</h1>
-        <Kartu className="grid gap-6 p-4 sm:p-6">
+        <KepalaHalaman judul="Privasi" ikon="lembar" />
+        <div className="grid gap-6">
           {BAGIAN.map(([judul, isi]) => (
             <section key={judul}>
               <h2 className="font-extrabold">{judul}</h2>
               <p className="mt-1 text-sm leading-relaxed text-pretty">{isi}</p>
             </section>
           ))}
-        </Kartu>
+        </div>
       </main>
       <HakCipta className="pb-8" />
     </>

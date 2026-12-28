@@ -28,7 +28,7 @@ export function PilihLembar({
     <div className="grid gap-5">
       <fieldset>
         <legend className="sr-only">Tahap skripsi</legend>
-        <div className="relative grid grid-cols-3 rounded-2xl bg-lembut p-1.5">
+        <div className="relative grid grid-cols-3 rounded-2xl border border-garis p-1">
           <span
             aria-hidden
             className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)] rounded-xl bg-utama transition-transform duration-500 ease-gigi"
@@ -37,7 +37,7 @@ export function PilihLembar({
           {TAHAP.map((t, i) => (
             <label
               key={t.nama}
-              className="relative z-1 grid cursor-pointer place-items-center rounded-xl px-1 py-3 text-center text-sm font-extrabold max-[22.5rem]:text-xs leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus sm:text-base"
+              className="relative z-1 grid min-h-11 cursor-pointer place-items-center rounded-xl px-1 py-3 text-center text-sm font-extrabold max-[22.5rem]:text-xs leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus"
             >
               <input
                 type="radio"
@@ -85,7 +85,7 @@ function KartuLembar({
 }) {
   const halaman = useMemo(() => (ukur ? susunLembar(lembar, DATA_KOSONG, ukur) : []), [lembar, ukur]);
   return (
-    <label className="group relative min-w-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-garis bg-lembut shadow-[0_4px_0_var(--color-bibir)] transition-colors duration-300 hover:border-redup has-checked:border-utama has-checked:shadow-[0_4px_0_var(--color-utama-bibir)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus">
+    <label className="group relative flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-garis bg-lembut transition-colors duration-300 hover:border-tinta has-checked:border-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus">
       <input
         type="radio"
         name="lembar"
@@ -94,7 +94,7 @@ function KartuLembar({
         checked={dipilih}
         onChange={onPilih}
       />
-      <span aria-hidden className="block h-24 overflow-hidden px-3 pt-4 sm:h-28">
+      <span aria-hidden className="block h-24 shrink-0 overflow-hidden px-3 pt-4 sm:h-28">
         <span className="relative mx-auto block aspect-[595/842] w-full max-w-28 translate-y-3 transition-transform duration-500 ease-gigi group-hover:translate-y-1 group-has-checked:translate-y-0">
           {halaman.length > 1 && (
             <span className="absolute inset-0 translate-x-1.5 rotate-3 bg-white shadow-sm" />
@@ -104,7 +104,7 @@ function KartuLembar({
           </span>
         </span>
       </span>
-      <span className="relative flex min-h-13 items-center justify-center border-t-2 border-garis bg-kartu px-2 py-2 text-center text-sm font-extrabold leading-tight transition-colors duration-300 group-has-checked:border-utama group-has-checked:bg-utama group-has-checked:text-atas-utama xl:text-base">
+      <span className="relative flex min-h-13 flex-1 items-center justify-center border-t border-garis bg-latar px-2 py-2 text-center text-sm font-extrabold leading-tight transition-colors duration-300 group-has-checked:border-utama group-has-checked:bg-utama group-has-checked:text-atas-utama">
         {lembar.label}
       </span>
     </label>

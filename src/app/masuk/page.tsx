@@ -12,7 +12,7 @@ export default function Halaman() {
   return (
     <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 pt-16 pb-6 sm:p-6">
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="cahaya-masuk absolute top-1/4 left-1/2 size-[500px] -translate-x-1/2 rounded-full opacity-20 max-sm:hidden" />
+        <div className="cahaya-masuk absolute top-1/4 left-1/2 size-[500px] -translate-x-1/2 rounded-full opacity-20" />
         <div className="cahaya-masuk absolute bottom-0 left-1/4 size-[350px] rounded-full opacity-10 max-sm:hidden" />
         <div className="latar-masuk absolute inset-0" />
       </div>
@@ -22,12 +22,12 @@ export default function Halaman() {
       <div className="relative w-full max-w-md">
         <LogoGabungan className="mb-2 w-36 sm:mb-4 sm:w-44" />
         <div className="masuk mb-4 text-center [animation-delay:0.15s] sm:mb-6">
-          <h1 className="huruf-judul mb-1.5 text-2xl leading-tight sm:text-4xl">Masuk ke Akunmu</h1>
-          <p className="text-sm leading-relaxed text-balance text-redup">
+          <h1 className="huruf-judul mb-1.5 text-xl leading-tight">Masuk ke Akunmu</h1>
+          <p className="text-sm text-balance text-redup">
             Simpan progres skripsimu supaya bisa dibuka di HP dan laptop.
           </p>
         </div>
-        <div className="masuk rounded-3xl border border-garis bg-kartu/95 p-5 shadow-2xl [animation-delay:0.3s] sm:p-8 sm:backdrop-blur-sm">
+        <div className="masuk rounded-3xl border border-garis bg-latar p-5 [animation-delay:0.3s] sm:p-8">
           <HalamanMasuk />
         </div>
         <Link
