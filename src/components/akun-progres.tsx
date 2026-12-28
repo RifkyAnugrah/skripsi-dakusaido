@@ -63,7 +63,7 @@ export function AkunProgres({ ringkas = false, bisaHapus = false }: { ringkas?: 
   return (
     <section
       aria-label="Simpan progres"
-      className={ringkas ? "max-lg:stiker max-lg:rounded-2xl max-lg:bg-kartu max-lg:p-4 lg:max-w-md" : "stiker rounded-2xl bg-kartu p-4 sm:px-6"}
+      className={ringkas ? "max-lg:stiker max-lg:rounded-2xl max-lg:bg-kartu max-lg:p-4 lg:min-w-0" : "stiker rounded-2xl bg-kartu p-4 sm:px-6"}
     >
       <div className={`flex min-h-12 flex-wrap items-center gap-3 ${ringkas ? "lg:justify-end" : "justify-between"}`}>
         {akun ? (
@@ -84,10 +84,19 @@ export function AkunProgres({ ringkas = false, bisaHapus = false }: { ringkas?: 
         ) : (
           akun === null && (
             <>
-              <p className="min-w-0 flex-1 basis-52 text-sm text-pretty text-redup">
-                {sedangMasuk
-                  ? "Menyatukan progresmu…"
-                  : "Centang tersimpan di browser ini. Login Google bila ingin membukanya di perangkat lain."}
+              <p className={`min-w-0 flex-1 basis-52 text-sm text-pretty text-redup ${ringkas ? "lg:flex-none lg:basis-auto" : ""}`}>
+                {sedangMasuk ? (
+                  "Menyatukan progresmu…"
+                ) : (
+                  <>
+                    <span className={ringkas ? "lg:hidden" : ""}>
+                      Centang tersimpan di browser ini. Login Google bila ingin membukanya di perangkat lain.
+                    </span>
+                    {ringkas && (
+                      <span className="max-lg:hidden">Login supaya bisa dibuka di HP dan laptop.</span>
+                    )}
+                  </>
+                )}
               </p>
               {tombolMasuk("Simpan progresku")}
             </>

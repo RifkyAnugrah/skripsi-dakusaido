@@ -142,8 +142,8 @@ export default async function Beranda() {
             </ul>
             <p className="mt-6 border-t border-white/25 pt-5 text-white/80">
               Isian lembar tidak dikirim ke server, hanya tersimpan di browser yang kamu pakai. Centang
-              progres ikut tersimpan di akun hanya bila kamu login.{" "}
-              <Link href="/privasi" className="underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-white">
+              progres ikut tersimpan di akun hanya bila kamu login.
+              <Link href="/privasi" className="flex min-h-11 w-fit items-center underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-white">
                 Baca soal privasi
               </Link>
             </p>

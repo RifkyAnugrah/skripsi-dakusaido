@@ -144,7 +144,6 @@ export function PetaAlur() {
 
   return (
     <>
-      <RingkasPeta centang={centang} />
       <div role="status">
         {tandaan.length > 0 && (
           <div className="stiker mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-biru-muda p-4">
@@ -206,7 +205,7 @@ export function PetaAlur() {
       <section
         aria-labelledby="judul-dunia"
         data-dunia={dunia.kode}
-        className="peta stiker mt-6 overflow-hidden rounded-3xl lg:mt-5"
+        className="peta stiker mt-6 overflow-hidden rounded-3xl lg:mt-4"
       >
         <header className="warna-dunia border-b-[2.5px] border-tepi px-4 py-4 sm:px-6 lg:py-2.5">
           <div className="flex items-start justify-between gap-3 lg:items-center">
@@ -245,7 +244,7 @@ export function PetaAlur() {
           <ol
             data-baris={Math.ceil(dunia.pos.length / PER_BARIS)}
             data-sedikit={dunia.pos.length <= 3 || undefined}
-            className="peta-kelok px-2 pt-10 pb-8 lg:px-0 lg:pt-7.5 lg:pb-7 lg:data-[baris='1']:pt-12 lg:data-[baris='1']:pb-14"
+            className="peta-kelok px-2 pt-10 pb-8 lg:px-0 lg:pt-7.5 lg:pb-7 lg:data-[baris='1']:pt-10 lg:data-[baris='1']:pb-14"
             style={{ "--kolom": Math.min(dunia.pos.length, PER_BARIS) } as CSSProperties}
           >
             {dunia.pos.map((p, i) => (
@@ -329,12 +328,13 @@ export function PetaAlur() {
   );
 }
 
-/** Judul halaman di layar lebar, dengan ringkasan di sisi kanannya. */
-function RingkasPeta({ centang }: { centang: Centang }) {
+/** Jumlah bintang dan persentase di kepala halaman; hanya di layar lebar. */
+export function RingkasPeta() {
+  const centang = useCentang();
   const { bintang, maks } = hitungSemuaBintang(centang);
   const { persen } = hitungSemua(centang);
   return (
-    <div className="absolute top-0 right-0 flex items-center gap-3 max-lg:hidden">
+    <div className="flex shrink-0 items-center gap-3 max-lg:hidden">
       <p className="stiker flex items-center gap-2 rounded-2xl bg-kartu px-4 py-2 text-xl font-extrabold tabular-nums">
         <SatuBintang className="size-7" />
         <span className="sr-only">Total bintang: </span>
@@ -408,7 +408,7 @@ function PosDiPeta({
       {adaLanjutan && (
         <div
           aria-hidden
-          className="pointer-events-none absolute top-[calc(1.75rem+var(--cincin)/2)] size-full max-lg:hidden"
+          className="pointer-events-none absolute top-[calc(1.5rem+var(--cincin)/2)] size-full max-lg:hidden"
         >
           {petak(urutan + 1).baris === baris ? (
             <div
@@ -453,7 +453,7 @@ function PosDiPeta({
             />
           </p>
         )}
-        <div className="relative grid size-28 place-items-center lg:mt-7 lg:size-(--cincin)">
+        <div className="relative grid size-28 place-items-center lg:mt-6 lg:size-(--cincin)">
           {berikutnya && <span aria-hidden className="denyut absolute inset-0 rounded-full bg-(--dunia)" />}
           {(berikutnya || (selesai > 0 && !tuntas)) && (
             <svg aria-hidden viewBox="0 0 112 112" className="absolute inset-0 -rotate-90" fill="none">
