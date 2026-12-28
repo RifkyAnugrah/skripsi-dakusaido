@@ -78,6 +78,7 @@ export function PetaAlur() {
 
   const dunia = DUNIA.find((d) => d.kode === pilihan) ?? kini ?? DUNIA[DUNIA.length - 1];
   const posSelesai = dunia.pos.filter((p) => hitungTahap(p, centang).tuntas).length;
+  const posMulai = dunia === kini ? dunia.pos.find((p) => !hitungTahap(p, centang).tuntas) : undefined;
   const sesudah = DUNIA[dunia.nomor];
   const pos = dunia.pos.find((p) => p.kode === posDipilih) ?? dunia.pos[0];
 
@@ -272,7 +273,8 @@ export function PetaAlur() {
               urutan={i}
               jumlahPos={dunia.pos.length}
               centang={centang}
-              berikutnya={dunia === kini && p === dunia.pos.find((x) => !hitungTahap(x, centang).tuntas)}
+              berikutnya={p === posMulai}
+              sebelumMulai={!!posMulai && dunia.pos[i + 1] === posMulai}
               baru={baru === p.kode}
               saatSorot={sorotPos}
               saatBuka={() => {
@@ -297,7 +299,7 @@ export function PetaAlur() {
 
       <div role="status">
         {urung && !dialogBuka && (
-          <p className="fixed bottom-[calc(var(--ruang-menu)+0.25rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-popup px-4 py-3 text-sm whitespace-nowrap shadow-lg lg:bottom-6">
+          <p className="fixed bottom-[calc(var(--ruang-menu)+0.25rem)] left-1/2 z-20 -translate-x-1/2 rounded-2xl border border-garis-tegas bg-popup px-4 py-3 text-sm whitespace-nowrap shadow-lg lg:bottom-6 lg:left-6 lg:translate-x-0">
             <Urungkan saatUrung={urungkan} />
           </p>
         )}
@@ -360,6 +362,7 @@ function PosDiPeta({
   jumlahPos,
   centang,
   berikutnya,
+  sebelumMulai,
   baru,
   saatSorot,
   saatBuka,
@@ -369,6 +372,8 @@ function PosDiPeta({
   jumlahPos: number;
   centang: Centang;
   berikutnya: boolean;
+  /** Pos sesudahnya berlabel "MULAI", jadi titik terdekatnya dikosongkan. */
+  sebelumMulai: boolean;
   baru: boolean;
   /** Dipanggil saat pos mulai ditunjuk atau ditekan, dan tanpa isi saat dilepas. */
   saatSorot: (ikon?: IkonPos) => void;
@@ -488,8 +493,8 @@ function PosDiPeta({
       </div>
       {adaLanjutan && (
         <div aria-hidden className="mt-1.5 mb-1 grid justify-items-center gap-1.5 lg:hidden">
-          {[1 / 3, 2 / 3].map((bagian) => (
-            <span key={bagian} style={geser(Number((x + (nanti - x) * bagian).toFixed(3)))} className={`geser ${titik}`} />
+          {[1 / 3, 2 / 3].map((bagian, i) => (
+            <span key={bagian} style={geser(Number((x + (nanti - x) * bagian).toFixed(3)))} className={`geser ${titik} ${i === 1 && sebelumMulai ? "invisible" : ""}`} />
           ))}
         </div>
       )}

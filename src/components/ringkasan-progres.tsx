@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { DUNIA, posMilik, SEMUA_POS, type Dunia, type IkonPos } from "@/lib/alur";
+import { DUNIA, posMilik, SEMUA_POS, type Dunia, type IkonPos, type Pos } from "@/lib/alur";
 import { hitungSemua, hitungTahap, useCentang, type Centang } from "@/lib/progres";
 import { BarProgres } from "./bar-progres";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
@@ -11,13 +11,28 @@ import { gayaTombol } from "./tombol";
 /** Gigi yang dilewati tiap berpindah satu tahap, supaya rodanya ikut berputar. */
 const GIGI_PER_TAHAP = 3;
 
+const gigiMaju = (dunia: Dunia, centang: Centang) => hitungSemua(centang).selesai + dunia.nomor * GIGI_PER_TAHAP;
+
+/** Roda di kepala pop-up pos; putarannya sama dengan roda kecil di Dashboard. */
+export const RodaPos = ({ dunia, pos, centang }: { dunia: Dunia; pos: Pos; centang: Centang }) => (
+  <RodaProgres
+    gigi={12}
+    sudut={195 + 30 * gigiMaju(dunia, centang)}
+    jariJari={4}
+    kunciIkon={pos.kode}
+    ikon={<IkonPosPeta nama={pos.ikon} aktif />}
+    // Ukurannya 48px, tetapi hanya memakan tempat 32px supaya judulnya tidak bergeser.
+    className="-m-2 size-12 shrink-0 [--ikon:1.125rem]"
+  />
+);
+
 /**
  * Dua roda yang mengait di pojok kartu: 24 gigi dengan ikon tahap, 12 gigi dengan ikon pos.
  * Tiap tugas selesai memajukan keduanya satu gigi, dengan arah berlawanan.
  */
 export function RodaDashboard({ dunia, sorot, posSelesai }: { dunia: Dunia; sorot?: IkonPos; posSelesai: boolean }) {
   const centang = useCentang();
-  const maju = hitungSemua(centang).selesai + dunia.nomor * GIGI_PER_TAHAP;
+  const maju = gigiMaju(dunia, centang);
   const pos = tugasBerikut(centang).pos;
   const ikonKecil = sorot ?? (posSelesai || !pos ? "centang" : pos.ikon);
   return (

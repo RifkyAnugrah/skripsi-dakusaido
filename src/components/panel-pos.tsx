@@ -5,9 +5,10 @@ import { hitungTahap, posBerikut, type Centang } from "@/lib/progres";
 import { Confetti } from "./confetti";
 import { IkonGoyang } from "./ikon-goyang";
 import { BarProgres } from "./bar-progres";
-import { IkonPosPeta, TigaBintang } from "./ikon-peta";
+import { TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
+import { RodaPos } from "./ringkasan-progres";
 import { RodaProgres } from "./roda-progres";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
@@ -110,12 +111,7 @@ export function IsiPos({
         <>
           <div className="border-b border-garis px-4 pt-3 pb-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <IkonPosPeta
-                key={rayakan}
-                nama={pos.ikon}
-                aktif
-                className={`size-8 shrink-0 text-tautan ${rayakan === "pos" ? "lompat" : ""}`}
-              />
+              <RodaPos dunia={dunia} pos={pos} centang={centang} />
               <div className="min-w-0 flex-1">
                 <h2 id="judul-panel" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
                   {pos.nama}
