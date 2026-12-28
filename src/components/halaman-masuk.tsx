@@ -28,13 +28,15 @@ export function TombolKembali() {
 export function HalamanMasuk() {
   const router = useRouter();
   const akun = useAkun();
-  const { sesiHabis, gagalMasuk } = useKeadaan();
+  const { siap, terputus, sesiHabis, gagalMasuk } = useKeadaan();
+  // Ditunggu sampai sesinya selesai diperiksa, supaya yang sesinya berakhir tidak terpental dari sini.
+  const sudahMasuk = Boolean(akun) && !sesiHabis && (siap || terputus);
   const [memuat, setMemuat] = useState(false);
   const [gagalBuka, setGagalBuka] = useState(false);
 
   useEffect(() => {
-    if (akun && !sesiHabis) router.replace("/alur");
-  }, [akun, sesiHabis, router]);
+    if (sudahMasuk) router.replace("/alur");
+  }, [sudahMasuk, router]);
 
   // Kembali dari Google lewat tombol browser: halamannya bisa muncul lagi apa adanya.
   useEffect(() => {
