@@ -1,3 +1,4 @@
+import type { KodeBerkas } from "./berkas";
 import type { KodeLembar } from "./lembar";
 import type { JenisPesan } from "./pesan";
 
@@ -12,6 +13,8 @@ export type Tugas = {
   lembar?: KodeLembar[];
   /** Jenis pesan WhatsApp ke dosen yang cocok untuk tugas ini. */
   pesan?: JenisPesan;
+  /** Berkas dari halaman /berkas yang dipakai di tugas ini. */
+  unduh?: KodeBerkas;
   tautan?: { label: string; url: string };
 };
 
@@ -28,7 +31,7 @@ export const ALUR: Tahap[] = [
     nama: "Pengajuan Judul",
     keterangan: "Dari mencari judul sampai SK pembimbing terbit.",
     tugas: [
-      { id: "judul-formulir", judul: "Isi formulir pengajuan judul" },
+      { id: "judul-formulir", judul: "Isi formulir pengajuan judul", unduh: "formulir-pengajuan-judul" },
       { id: "judul-konsultasi", judul: "Konsultasikan judul ke Pembimbing Akademik" },
       { id: "judul-acc", judul: "Judul disetujui Pembimbing Akademik" },
       {

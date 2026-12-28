@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ALUR, type Tugas } from "@/lib/alur";
+import { cariBerkas } from "@/lib/berkas";
 import { cariLembar } from "@/lib/lembar";
 import { hitungSemua, hitungTahap, ubahCentang, useCentang } from "@/lib/progres";
 import { BatangProgres } from "./batang-progres";
-import { IkonPanah, IkonWa } from "./ikon";
+import { IkonPanah, IkonSimpan, IkonWa } from "./ikon";
 
 export function AlurSkripsi() {
   const centang = useCentang();
@@ -100,6 +101,7 @@ function ItemTugas({
   saatUbah: (selesai: boolean) => void;
 }) {
   const adaRincian = tugas.langkah || tugas.berkas;
+  const unduhan = tugas.unduh && cariBerkas(tugas.unduh);
   return (
     <li className="py-3">
       <label className="flex min-h-11 cursor-pointer items-center gap-3">
@@ -137,8 +139,17 @@ function ItemTugas({
             )}
           </details>
         )}
-        {(tugas.lembar || tugas.pesan || tugas.tautan) && (
+        {(unduhan || tugas.lembar || tugas.pesan || tugas.tautan) && (
           <div className="flex flex-wrap gap-2 pt-1">
+            {unduhan && (
+              <a
+                href={unduhan.lokasi}
+                download
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-oranye px-4 text-sm font-bold text-navy hover:bg-oranye-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye-tua"
+              >
+                <IkonSimpan /> Unduh formulir
+              </a>
+            )}
             {tugas.lembar?.map((kode) => (
               <Link
                 key={kode}

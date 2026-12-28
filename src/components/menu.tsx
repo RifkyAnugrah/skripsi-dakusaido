@@ -9,6 +9,7 @@ const MENU = [
   { ke: "/alur", nama: "Alur", cocok: (p: string) => p.startsWith("/alur") },
   { ke: "/isi", nama: "Lembar", cocok: (p: string) => p.startsWith("/isi") },
   { ke: "/pesan", nama: "Pesan", cocok: (p: string) => p.startsWith("/pesan") },
+  { ke: "/berkas", nama: "Berkas", cocok: (p: string) => p.startsWith("/berkas") },
 ];
 
 export function Menu() {
@@ -23,7 +24,7 @@ export function Menu() {
               <Link
                 href={m.ke}
                 aria-current={aktif ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-lg px-2 text-sm min-[22rem]:px-2.5 font-semibold whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-oranye-tua sm:px-4 sm:text-base ${
+                className={`flex min-h-11 items-center rounded-lg px-1 text-xs font-semibold min-[22.5rem]:text-sm min-[25rem]:px-2 whitespace-nowrap transition-colors focus-visible:outline-3 focus-visible:outline-oranye-tua sm:px-4 sm:text-base ${
                   aktif ? "bg-utama text-atas-utama" : "text-redup hover:bg-latar hover:text-tinta"
                 }`}
               >
