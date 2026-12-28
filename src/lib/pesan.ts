@@ -1,12 +1,12 @@
 import { rapikan, type DataBerkas } from "./data";
 import { PRODI } from "./pejabat";
-import { NAMA_PERAN, type Peran } from "./periksa";
+import { NAMA_PERAN_UTAMA, type PeranUtama } from "./periksa";
 
-export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berkas" | "validator";
+export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berkas" | "validator" | "plagiarisme";
 export type Acara = "Seminar Proposal" | "Seminar Hasil" | "Ujian Skripsi";
-/** Validator hanya ada di pesan, tidak di isian lembar. */
-export type PeranPesan = Peran | "validator";
-export const NAMA_PERAN_PESAN: Record<PeranPesan, string> = { ...NAMA_PERAN, validator: "Validator" };
+/** Di pesan, validator cukup satu pilihan; isian lembar membedakan Validator I dan II. */
+export type PeranPesan = PeranUtama | "validator";
+export const NAMA_PERAN_PESAN: Record<PeranPesan, string> = { ...NAMA_PERAN_UTAMA, validator: "Validator" };
 export type RincianPesan = {
   peran: PeranPesan;
   sapaan: "Bapak" | "Ibu";
@@ -17,14 +17,31 @@ export type RincianPesan = {
   tempat: string;
 };
 
-/** `acara` menandai pesan yang butuh nama acara, jadwal, dan tempat. */
-export const JENIS_PESAN: { kode: JenisPesan; nama: string; acara: boolean }[] = [
+type Tujuan = {
+  nama: string;
+  /** Angka saja, diawali kode negara, untuk tautan WhatsApp. */
+  nomor: string;
+  tampil: string;
+};
+/** Yang mengecek plagiarisme naskah. Ganti di sini bila orang atau nomornya berubah. */
+export const PEMERIKSA_NASKAH: Tujuan = {
+  nama: "Pak Miftach",
+  nomor: "6285656227888",
+  tampil: "+62 856-5622-7888",
+};
+
+/**
+ * `acara` menandai pesan yang butuh nama acara, jadwal, dan tempat. `tujuan` diisi bila
+ * penerimanya selalu sama, jadi dosennya tidak perlu dipilih.
+ */
+export const JENIS_PESAN: { kode: JenisPesan; nama: string; acara: boolean; tujuan?: Tujuan }[] = [
   { kode: "bimbingan", nama: "Minta jadwal bimbingan", acara: false },
   { kode: "seminar", nama: "Undangan seminar atau ujian", acara: true },
   { kode: "pengingat", nama: "Pengingat hari seminar", acara: true },
   { kode: "tanda-tangan", nama: "Minta tanda tangan", acara: false },
   { kode: "berkas", nama: "Mengirim naskah", acara: false },
   { kode: "validator", nama: "Minta kesediaan jadi validator", acara: false },
+  { kode: "plagiarisme", nama: "Cek plagiarisme naskah", acara: false, tujuan: PEMERIKSA_NASKAH },
 ];
 
 export const DAFTAR_ACARA: Acara[] = ["Seminar Proposal", "Seminar Hasil", "Ujian Skripsi"];
@@ -77,6 +94,14 @@ export const yangKosong = (pesan: string) => PENANDA.filter((p) => pesan.include
 /** Isian yang masih kosong tampil dalam kurung siku supaya terlihat harus dilengkapi. */
 export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan, jam: number): string {
   const isi = (teks: string, ganti: string) => rapikan(teks) || `[${ganti}]`;
+  // Format pesannya sudah ditentukan, jadi tidak memakai salam dan penutup yang lain.
+  if (jenis === "plagiarisme") {
+    return [
+      `Assalamu’alaikum warahmatullahi wabarakatuh ${PEMERIKSA_NASKAH.nama}.`,
+      `Perkenalkan saya ${isi(data.nama, "nama")} dengan NIM ${isi(data.nim, "NIM")}.`,
+      "Sebelumnya saya ingin cek plagiarisme skripsi saya, Bapak🙏🏻",
+    ].join("\n\n");
+  }
   const prodi = data.prodi ? PRODI[data.prodi].nama : "[program studi]";
   const { sapaan } = r;
   const peran = NAMA_PERAN_PESAN[r.peran];
@@ -86,7 +111,7 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
     `Tempat: ${isi(r.tempat, "tempat atau tautan")}`,
   ].join("\n");
 
-  const pokok: Record<JenisPesan, string> = {
+  const pokok: Record<typeof jenis, string> = {
     bimbingan: `Saya ingin memohon waktu ${sapaan} selaku ${peran} untuk bimbingan skripsi. Kapan dan di mana ${sapaan} berkenan saya temui?`,
     seminar: `Saya bermaksud mengundang ${sapaan} selaku ${peran} untuk hadir pada ${r.acara} saya:\n\n${jadwal}\n\nUndangan resmi dan naskahnya akan saya lampirkan setelah pesan ini.`,
     pengingat: `Izin mengingatkan jadwal ${r.acara} saya dengan ${sapaan} selaku ${peran}:\n\n${jadwal}`,
@@ -103,5 +128,9 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
   ].join("\n\n");
 }
 
-/** WhatsApp meminta pengguna memilih kontak dosennya sendiri. */
-export const tautanWa = (pesan: string) => `https://wa.me/?text=${encodeURIComponent(pesan)}`;
+/**
+ * Tanpa nomor, WhatsApp meminta pengguna memilih kontak dosennya sendiri.
+ * Tidak memakai wa.me karena pengalihannya merusak emoji di dalam pesan.
+ */
+export const tautanWa = (pesan: string, nomor?: string) =>
+  `https://api.whatsapp.com/send?${nomor ? `phone=${nomor}&` : ""}text=${encodeURIComponent(pesan)}`;

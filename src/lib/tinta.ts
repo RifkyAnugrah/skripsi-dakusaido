@@ -128,6 +128,8 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     return goresan;
   }
 
+  if (lembar.jenis !== "pengesahan") return goresan;
+
   tandaTangan("Pembimbing I", CONTOH.pembimbing1Nama, 0);
   tandaTangan("Pembimbing II", CONTOH.pembimbing2Nama, 1);
   if (lembar.penanggap) {

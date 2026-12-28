@@ -56,7 +56,8 @@ const PERSIAPAN = [
   ["Judul penelitian", "Persis seperti yang disetujui pembimbing."],
   ["Nama dan NIP Pembimbing I dan II", "Dosen JTIK cukup dicari di daftar, NIP-nya terisi sendiri."],
   ["Nama dan NIP Penguji I dan II", "Untuk lembar rekap saran dan pengesahan revisi."],
-  ["Tanggal pengesahan", "Hanya untuk lembar pengesahan."],
+  ["Nama dan NIP validator", "Untuk lembar validasi, dua dosen tiap validasi."],
+  ["Tanggal", "Hanya untuk lembar pengesahan dan validasi."],
   ["Hard file proposal atau skripsi", "Naskah asli sesuai pedoman penulisan skripsi, dibawa saat meminta paraf Sekjur."],
 ];
 

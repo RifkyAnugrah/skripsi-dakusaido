@@ -16,6 +16,7 @@ import { IkonLatar } from "./ikon-latar";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta, TigaBintang } from "./ikon-peta";
 import { DialogPos, IsiPos, type Rayakan } from "./panel-pos";
 import { KartuLanjutkan, RodaDashboard } from "./ringkasan-progres";
+import { TandaWajib } from "./tanda-wajib";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
@@ -322,6 +323,7 @@ export function PetaAlur() {
 /** Ikon samar di petak yang tidak terisi pos, atau di sudut peta bila hanya satu baris; hanya di layar lebar. */
 function HiasanPeta({ jumlahPos }: { jumlahPos: number }) {
   if (jumlahPos > PER_BARIS) {
+    if (jumlahPos % PER_BARIS === 0) return null;
     return (
       <div className="max-lg:hidden">
         <IkonLatar nama="buku" className="bottom-28 left-4 size-24 -rotate-12" />
@@ -365,6 +367,7 @@ function PosDiPeta({
   const nanti = letak(urutan + 1);
   const { baris, kolom, mundur } = petak(urutan);
   const adaLanjutan = urutan < jumlahPos - 1;
+  const diBelokan = adaLanjutan && petak(urutan + 1).baris !== baris;
   const titik = `size-2.5 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`;
 
   return (
@@ -374,7 +377,7 @@ function PosDiPeta({
           aria-hidden
           className="pointer-events-none absolute top-[calc(1.5rem+var(--cincin)/2)] size-full max-lg:hidden"
         >
-          {petak(urutan + 1).baris === baris ? (
+          {!diBelokan ? (
             <div
               className={`absolute flex w-[calc(100%-var(--cincin)-2*var(--jarak))] -translate-y-1/2 justify-between ${
                 mundur
@@ -456,8 +459,13 @@ function PosDiPeta({
               <IkonPosPeta nama={pos.ikon} aktif={berikutnya} berkala={berikutnya} className="size-8" />
             )}
           </button>
+          {pos.wajib && <TandaWajib kode={pos.kode} nama={pos.nama} isi={pos.wajib} />}
         </div>
-        <p aria-hidden className="mt-0.5 text-center text-sm leading-snug lg:mt-1.5 font-extrabold">
+        {/* Di belokan, nama yang panjang dijadikan dua baris supaya tidak menyentuh titik jalurnya. */}
+        <p
+          aria-hidden
+          className={`mt-0.5 text-center text-sm leading-snug font-extrabold text-balance lg:mt-1.5 ${diBelokan ? "lg:max-w-38" : ""}`}
+        >
           {pos.nama}
         </p>
         {tuntas ? (

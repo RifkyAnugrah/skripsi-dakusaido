@@ -30,6 +30,7 @@ const bergoyang = (nama: IkonPos): nama is keyof typeof POS_GOYANG => nama in PO
 const JALUR_POS: Record<Exclude<IkonPos, keyof typeof POS_GOYANG>, [string, string]> = {
   pensil: ["M4 20l1-4L16 5l3 3L8 19zM14 7l3 3", "M4 20l1-4L16 5l3 3L8 19z"],
   telusur: ["M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20", "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13"],
+  periksa: ["M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4", "M14 3H6v18h12V7z"],
   stempel: ["M9 11c1-2-.5-3-.5-5a3.5 3.5 0 0 1 7 0c0 2-1.5 3-.5 5l4 1v4H5v-4zM5 20h14", "M9 11l6 0 4 1v4H5v-4z"],
   toga: ["M12 5 2 10l10 5 10-5zM6 12v5c3 2.5 9 2.5 12 0v-5M22 10v6", "M12 5 2 10l10 5 10-5z"],
   ijazah: ["M4 4h16v11h-5M9 15H4V4M8 8h8M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6M10.5 17v4l1.5-1 1.5 1v-4", "M4 4h16v11H4z"],

@@ -1,6 +1,6 @@
 import type { KodeBerkas } from "./berkas";
-import type { KodeLembar } from "./lembar";
-import type { JenisPesan } from "./pesan";
+import { PENJELASAN_VALIDASI, type KodeLembar } from "./lembar";
+import { PEMERIKSA_NASKAH, type JenisPesan } from "./pesan";
 
 export type Tugas = {
   /** Kunci penyimpanan centang. Jangan diubah setelah web dipakai, supaya centang lama tidak hilang. */
@@ -22,7 +22,7 @@ export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tug
 
 const MY_SAMS = { label: "Buka MY SAMS", url: "https://my-sams.ftunm.com/login" };
 const PUSTAKA = { label: "Buka lib.unm.ac.id", url: "https://lib.unm.ac.id/" };
-const SIMAWA = { label: "Buka SIMAWA", url: "https://simawa.unm.ac.id/" };
+const SIAKAD = { label: "Buka SIAKAD", url: "https://siakad.unm.ac.id/" };
 
 /** Urutan di sini adalah urutan yang tampil di web. */
 export const ALUR: Tahap[] = [
@@ -155,7 +155,7 @@ export const ALUR: Tahap[] = [
   {
     kode: "hasil",
     nama: "Seminar Hasil",
-    keterangan: "Revisi proposal, penelitian, berkas finalisasi, lalu seminar.",
+    keterangan: "Revisi proposal, penelitian, cek plagiarisme, berkas finalisasi, lalu seminar.",
     tugas: [
       {
         id: "hasil-lembar-revisi",
@@ -192,6 +192,12 @@ export const ALUR: Tahap[] = [
         tautan: MY_SAMS,
       },
       {
+        id: "hasil-validasi",
+        judul: "Validasi instrumen ke 2 dosen validator",
+        catatan: PENJELASAN_VALIDASI,
+        lembar: ["validasi-sistem", "penilaian-sistem"],
+      },
+      {
         id: "hasil-izin",
         judul: "Urus surat izin penelitian",
         langkah: [
@@ -217,6 +223,8 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-selesai-meneliti",
         judul: "Urus surat keterangan selesai meneliti",
+        catatan:
+          "MY SAMS hanya untuk penelitian di dalam kampus. Kalau kamu meneliti di luar kampus, minta tempat penelitianmu menerbitkan surat keterangannya.",
         langkah: [
           "Di MY SAMS, pilih Surat Keterangan Selesai Meneliti.",
           "Tulis judul penelitian dan keterangan bahwa penelitian selesai.",
@@ -248,23 +256,56 @@ export const ALUR: Tahap[] = [
       },
       { id: "hasil-acc-pembimbing", judul: "Hasil penelitian disetujui kedua pembimbing" },
       {
+        id: "hasil-cek-hubungi",
+        judul: "Chat Pak Miftach untuk cek plagiarisme",
+        catatan: `Nomor WhatsApp-nya ${PEMERIKSA_NASKAH.tampil}. Pesannya sudah disiapkan, tinggal kamu kirim.`,
+        pesan: "plagiarisme",
+      },
+      {
+        id: "hasil-cek-bayar",
+        judul: "Bayar cek plagiarisme Rp20.000",
+        catatan: "Pak Miftach akan mengirimkan nomor rekeningnya. Simpan bukti pembayarannya.",
+      },
+      {
+        id: "hasil-cek-formulir",
+        judul: "Lengkapi Google Form dari Pak Miftach",
+        catatan: "Tautannya dikirim Pak Miftach. Simpan bukti pengisiannya.",
+      },
+      {
+        id: "hasil-cek-kirim",
+        judul: "Kirim naskah dan buktinya ke Pak Miftach",
+        berkas: ["Bukti pembayaran", "Naskah skripsi (PDF)", "Bukti pengisian Google Form"],
+      },
+      {
+        id: "hasil-cek-tunggu",
+        judul: "Tunggu hasil pengecekan",
+        catatan:
+          "Biasanya 1–2 hari. Kalau setelah itu belum ada kabar, ingatkan Pak Miftach dengan sopan, cukup sekali sehari.",
+      },
+      {
+        id: "hasil-cek-batas",
+        judul: "Pastikan plagiarisme maksimal 25%",
+        catatan: "Kalau lebih dari itu, naskahmu belum lulus pengecekan.",
+      },
+      {
+        id: "hasil-plagiarisme",
+        judul: "Minta SKL ke Pak Miftach",
+        catatan: "Setelah naskahmu lulus. SKL (Surat Keterangan Lulus) dipakai untuk mendaftar seminar hasil.",
+      },
+      {
         id: "hasil-ikut-seminar",
         judul: "Ikuti 5 seminar hasil mahasiswa JTIK",
         catatan: "Simpan tangkapan layar saat angkat tangan sebagai bukti.",
       },
       {
-        id: "hasil-plagiarisme",
-        judul: "Urus surat keterangan cek plagiarisme",
-        catatan: "Tanyakan petugas, biaya, dan batas persentasenya ke admin jurusan.",
-      },
-      {
         id: "hasil-finalisasi-awal",
         judul: "Ajukan finalisasi nilai awal",
-        catatan: "Pastikan jumlah SKS yang lulus sudah memenuhi syarat jurusan.",
+        catatan:
+          "Pastikan jumlah SKS yang lulus sudah memenuhi syarat jurusan. File pendukung yang diperlukan adalah Lembar Pengesahan Seminar Hasil yang di-TTD 1 dosen pembimbing.",
         langkah: [
           "Di MY SAMS, pilih Finalisasi Nilai Awal.",
           "Tulis permohonan beserta nama, NIM, dan prodi.",
-          "Unggah lembar pengesahan hasil penelitian.",
+          "Unggah file pendukungnya.",
         ],
         tautan: MY_SAMS,
       },
@@ -275,7 +316,12 @@ export const ALUR: Tahap[] = [
         catatan:
           "1 lembar latar merah dan 4 lembar hitam putih. Dipakai juga untuk berkas wisuda dan ijazah.",
       },
-      { id: "hasil-bebas-lab", judul: "Urus bebas laboratorium JTIK" },
+      {
+        id: "hasil-bebas-lab",
+        judul: "Urus bebas laboratorium JTIK",
+        catatan: "Kalau situsnya error, datang langsung ke lab dan minta stempel ke Kak Syuqron.",
+        tautan: { label: "Buka SIM Lab JTIK", url: "https://sim.lab-jtik.id/" },
+      },
       {
         id: "hasil-buku",
         judul: "Siapkan 2 buku untuk perpustakaan",
@@ -283,7 +329,17 @@ export const ALUR: Tahap[] = [
           "Satu buku TIK yang sesuai topik skripsi untuk perpustakaan JTIK, satu untuk perpustakaan fakultas. Tanyakan syarat terbitan dan judul yang tidak diterima.",
       },
       { id: "hasil-map", judul: "Beli 2 map merah di Menara Phinisi" },
-      { id: "hasil-pustaka-jtik", judul: "Urus bebas pustaka JTIK", catatan: "Bawa buku TIK yang sudah disiapkan." },
+      {
+        id: "hasil-pustaka-jtik",
+        judul: "Urus bebas pustaka JTIK",
+        catatan: "Ajukan dulu di situs Pustaka JTIK. Setelah suratnya terbit, baru datang ke perpustakaan JTIK.",
+        berkas: [
+          "Surat dari situs Pustaka JTIK",
+          "Lembar pengesahan hasil penelitian yang sudah ditandatangani minimal 1 pembimbing",
+          "Buku TIK yang sudah disiapkan",
+        ],
+        tautan: { label: "Buka Pustaka JTIK", url: "https://pustaka-jtik.lab-jtik.id/" },
+      },
       {
         id: "hasil-pustaka-ft",
         judul: "Urus bebas pustaka Fakultas Teknik",
@@ -299,11 +355,25 @@ export const ALUR: Tahap[] = [
       { id: "hasil-cetak-pustaka", judul: "Cetak bebas pustaka UNM (3 rangkap)" },
       {
         id: "hasil-simawa",
-        judul: "Isi permohonan tugas akhir di SIMAWA",
-        langkah: ["Masuk ke SIMAWA.", "Buka menu Permohonan Tugas Akhir.", "Isi formulir, lalu simpan."],
-        tautan: SIMAWA,
+        judul: "Ajukan permohonan tugas akhir di SIAKAD",
+        catatan: "Siapkan semua berkasnya dalam bentuk JPG, PNG, GIF, atau PDF, maksimal 4 MB.",
+        langkah: [
+          "Masuk ke SIAKAD, lalu buka Permohonan Surat Tugas Akhir.",
+          "Isi formulir dan unggah semua berkas wajib.",
+          "Tanda tangan di kotak yang tersedia, lalu ajukan.",
+        ],
+        berkas: [
+          "KTP",
+          "Ijazah SMA",
+          "Transkrip nilai",
+          "Bukti UKT atau surat keterangan penerima beasiswa",
+          "Bebas perpustakaan fakultas",
+          "Bebas perpustakaan universitas",
+          "Akta kelahiran",
+        ],
+        tautan: SIAKAD,
       },
-      { id: "hasil-cetak-simawa", judul: "Cetak permohonan ujian dari SIMAWA (3 rangkap)" },
+      { id: "hasil-cetak-simawa", judul: "Cetak permohonan ujian dari SIAKAD (3 rangkap)" },
       { id: "hasil-ijazah", judul: "Fotokopi ijazah terakhir, bolak-balik (3 rangkap)" },
       { id: "hasil-ktp", judul: "Fotokopi KTP ukuran A4 atau A5 (3 rangkap)" },
       {
@@ -316,22 +386,13 @@ export const ALUR: Tahap[] = [
         judul: "Susun isi kedua map merah",
         catatan: "Tiap map berisi satu rangkap. Simpan foto di plastik kecil.",
         berkas: [
-          "Permohonan ujian dari SIMAWA",
+          "Permohonan ujian dari SIAKAD",
           "Transkrip nilai",
           "Fotokopi ijazah terakhir",
           "Fotokopi KTP",
           "Keterangan bebas pustaka UNM",
           "Bukti pembayaran UKT",
           "2 pas foto hitam putih 3x4",
-        ],
-      },
-      {
-        id: "hasil-antar-map",
-        judul: "Antar map merah ke Menara Phinisi",
-        langkah: [
-          "Minta stempel NIM di lantai 1.",
-          "Lanjut ke bagian akademik (ruangan 115) untuk finalisasi awal.",
-          "Selesaikan di ruangan 114, tepat di depannya.",
         ],
       },
       { id: "hasil-ppt", judul: "Buat PPT seminar hasil" },
@@ -351,7 +412,7 @@ export const ALUR: Tahap[] = [
           "Lembar konsultasi Pembimbing I dan II",
           "Bukti mengikuti 5 seminar hasil",
           "Berkas finalisasi awal",
-          "Surat keterangan cek plagiarisme",
+          "SKL cek plagiarisme dari Pak Miftach",
         ],
         tautan: MY_SAMS,
       },
@@ -465,7 +526,12 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-antar-map",
         judul: "Antar map merah untuk finalisasi akhir",
-        catatan: "Tambahkan berita acara yudisium dan transkrip akhir. Rutenya sama dengan finalisasi awal.",
+        catatan: "Tambahkan berita acara yudisium dan transkrip akhir.",
+        langkah: [
+          "Di Menara Phinisi, minta stempel NIM di lantai 1.",
+          "Lanjut ke bagian akademik (ruangan 115) untuk finalisasi akhir.",
+          "Selesaikan di ruangan 114, tepat di depannya.",
+        ],
       },
     ],
   },
@@ -488,7 +554,7 @@ export const ALUR: Tahap[] = [
           "Transkrip nilai sebelum dan setelah ujian",
           "Fotokopi KTP",
           "Bukti registrasi wisuda",
-          "Permohonan ujian dari SIMAWA",
+          "Permohonan ujian dari SIAKAD",
           "Fotokopi ijazah terakhir",
           "Keterangan bebas pustaka UNM",
           "Bukti pembayaran UKT terakhir",
@@ -599,6 +665,7 @@ export type IkonPos =
   | "daftar"
   | "panggung"
   | "telusur"
+  | "periksa"
   | "nilai"
   | "buku"
   | "stempel"
@@ -612,11 +679,16 @@ type KelompokPos = {
   ikon: IkonPos;
   /** Diisi untuk pos seminar atau ujian, tampil sebagai label khusus di peta. */
   acara?: string;
+  /** Berkas yang wajib dimiliki lebih dulu. Posnya diberi tanda di peta, dan isinya muncul saat tandanya ditekan. */
+  wajib?: string;
   /** Langkah singkat sebelum mulai, tampil di atas daftar tugas. Bukan tugas, jadi tidak dihitung. */
   panduan?: string[];
   /** Id tugas di `ALUR`. Tiap tugas harus masuk tepat satu pos. */
   tugas: string[];
 };
+
+const PENGESAHAN_WAJIB =
+  "Ketika mengurus berkas ini, Anda diwajibkan memiliki Lembar Pengesahan Seminar Hasil yang di-TTD 1 dosen pembimbing.";
 
 /** Pengelompokan tugas tiap tahap menjadi pos di peta /alur. */
 const KELOMPOK: Record<string, KelompokPos[]> = {
@@ -724,6 +796,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "hasil-izin-validator",
         "hasil-lembar-validator",
         "hasil-minta-validator",
+        "hasil-validasi",
         "hasil-izin",
       ],
     },
@@ -749,9 +822,25 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       ],
     },
     {
+      kode: "hasil-cek-naskah",
+      nama: "Pengecekan Naskah Skripsi",
+      ikon: "periksa",
+      wajib: PENGESAHAN_WAJIB,
+      tugas: [
+        "hasil-cek-hubungi",
+        "hasil-cek-bayar",
+        "hasil-cek-formulir",
+        "hasil-cek-kirim",
+        "hasil-cek-tunggu",
+        "hasil-cek-batas",
+        "hasil-plagiarisme",
+      ],
+    },
+    {
       kode: "hasil-finalisasi",
       nama: "Finalisasi Nilai",
       ikon: "nilai",
+      wajib: PENGESAHAN_WAJIB,
       tugas: [
         "hasil-finalisasi-awal",
         "hasil-transkrip",
@@ -762,6 +851,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       kode: "hasil-pustaka",
       nama: "Bebas Lab & Pustaka",
       ikon: "buku",
+      wajib: PENGESAHAN_WAJIB,
       tugas: [
         "hasil-bebas-lab",
         "hasil-buku",
@@ -776,6 +866,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       kode: "hasil-map-merah",
       nama: "Berkas Map Merah",
       ikon: "folder",
+      wajib: PENGESAHAN_WAJIB,
       tugas: [
         "hasil-simawa",
         "hasil-cetak-simawa",
@@ -783,7 +874,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "hasil-ktp",
         "hasil-ukt",
         "hasil-susun-map",
-        "hasil-antar-map",
       ],
     },
     {
@@ -792,7 +882,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       ikon: "daftar",
       tugas: [
         "hasil-ikut-seminar",
-        "hasil-plagiarisme",
         "hasil-ppt",
         "hasil-daftar",
         "hasil-undangan",

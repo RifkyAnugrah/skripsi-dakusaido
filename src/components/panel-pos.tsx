@@ -8,6 +8,7 @@ import { BarProgres } from "./bar-progres";
 import { TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
+import { IkonWajib } from "./tanda-wajib";
 import { Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
@@ -122,6 +123,14 @@ export function IsiPos({
             </div>
           </div>
           <div key={pos.kode} className="flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:px-6">
+            {pos.wajib && (
+              <p className="mt-4 mb-1 flex gap-3 rounded-2xl border border-utama p-3 text-sm text-pretty">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-utama text-atas-utama">
+                  <IkonWajib className="size-4" />
+                </span>
+                {pos.wajib}
+              </p>
+            )}
             {pos.panduan && !lebar && (
               <section className="border-b border-garis py-4">
                 <h3 className="flex items-center gap-2 font-extrabold">

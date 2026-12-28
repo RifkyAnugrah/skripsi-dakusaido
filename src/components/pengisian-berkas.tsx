@@ -3,12 +3,22 @@
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BULAN, JUDUL_MAKS, type Kolom } from "@/lib/data";
-import { cariLembar, type KodeLembar, type Lembar } from "@/lib/lembar";
+import { cariLembar, PENJELASAN_VALIDASI, type KodeLembar, type Lembar } from "@/lib/lembar";
 import { buatPdf, muatAset, type Aset } from "@/lib/pdf";
 import { JURUSAN, KETUA_JURUSAN, PRODI, type KodeProdi } from "@/lib/pejabat";
 import { kosongkanData, ubahData, useDataBerkas } from "@/lib/penyimpanan";
-import { jumlahWajib, NAMA_PERAN, nipTercetak, peranTercetak, periksa, periksaDosen } from "@/lib/periksa";
-import { susunLembar } from "@/lib/tata-letak";
+import {
+  bertanggal,
+  jumlahWajib,
+  NAMA_PERAN,
+  nipTercetak,
+  peranTercetak,
+  periksa,
+  periksaDosen,
+  prodiTercetak,
+} from "@/lib/periksa";
+import { susunLembar, susunPerDosen } from "@/lib/tata-letak";
+import { buatWord } from "@/lib/word";
 import { PanduanWa, TombolAksi, useAksiBerkas } from "./aksi-berkas";
 import { BarProgres } from "./bar-progres";
 import { KembaliKePeta, TandaiSelesai } from "./dari-peta";
@@ -17,6 +27,7 @@ import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
+import { Tombol } from "./tombol";
 import { TumpukanKertas } from "./tumpukan-kertas";
 
 /** Bulan dan tahun tercetak di baris yang sama dengan tanggal. */
@@ -39,6 +50,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const [sudahDicek, setSudahDicek] = useState(false);
   const [aktif, setAktif] = useState<Kolom>();
   const [depan, setDepan] = useState(0);
+  /** Validator yang lembarnya sedang ditampilkan. */
+  const [dosen, setDosen] = useState(0);
   const [sudahDitukar, setSudahDitukar] = useState(false);
   const [kepalaLewat, setKepalaLewat] = useState(false);
   const [versiDosen, setVersiDosen] = useState(0);
@@ -52,6 +65,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     document.title = lembar.namaBerkas;
   }, [lembar]);
   const pengesahan = lembar.jenis === "pengesahan";
+  const validasi = lembar.jenis === "validasi";
+  const nama = lembar.namaBerkas;
   const semuaGalat = useMemo(() => periksa(data, lembar), [data, lembar]);
   const galat = sudahDicek ? semuaGalat : periksaDosen(data, lembar);
   const peran = peranTercetak(lembar);
@@ -59,10 +74,15 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const sisa = Object.keys(semuaGalat).length;
   const terisi = wajib - sisa;
   const lengkap = sisa === 0;
-  const halaman = useMemo(
-    () => (aset ? susunLembar(lembar, data, aset.ukur) : []),
+  const perDosen = useMemo(
+    () => (aset ? susunPerDosen(lembar, data, aset.ukur) : []),
     [aset, lembar, data],
   );
+  /** Halaman yang sedang ditumpuk: semua halaman, atau milik satu validator saja karena miliknya lebih dari satu. */
+  const halaman = validasi ? (perDosen[dosen] ?? []) : perDosen.flat();
+  const dosenTampil = validasi ? dosen : depan;
+  // Isian yang memendek bisa mengurangi jumlah halaman.
+  const halamanDepan = Math.min(depan, Math.max(halaman.length - 1, 0));
 
   useEffect(() => {
     if (!kepala.current) return;
@@ -77,6 +97,13 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     setSudahDicek(false);
     aksi.setGagal("");
     setDepan(0);
+    setDosen(0);
+    setSudahDitukar(false);
+  }
+
+  function pilihDosen(i: number) {
+    if (!validasi) return tukar(i);
+    setDosen(i);
     setSudahDitukar(false);
   }
 
@@ -89,8 +116,16 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   function saatFokus(id: string) {
     if (!(id in data)) return;
     setAktif(keKolom(id));
-    // Lembar dua halaman: satu halaman untuk tiap dosen.
     const milik = peran.findIndex((p) => id.startsWith(p));
+    if (validasi) {
+      const i = milik >= 0 ? milik : dosen;
+      const tujuan = perDosen[i] ?? [];
+      const memuat = (n: number) => tujuan[n]?.some((e) => e.k === "area" && e.kolom === keKolom(id));
+      if (i !== dosen) pilihDosen(i);
+      if (!memuat(depan)) tukar(Math.max(tujuan.findIndex((_, n) => memuat(n)), 0));
+      return;
+    }
+    // Lembar dua halaman: satu halaman untuk tiap dosen.
     if (halaman.length > 1 && milik >= 0) tukar(milik);
   }
 
@@ -112,11 +147,17 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       return undefined;
     }
     const siap = aset ?? (await muatAset());
-    const byte = await buatPdf(susunLembar(lembar, data, siap.ukur), siap, lembar.namaBerkas);
+    const byte = await buatPdf(susunLembar(lembar, data, siap.ukur), siap, nama);
     return new Blob([new Uint8Array(byte)], { type: "application/pdf" });
   }
 
-  const namaPdf = `${lembar.namaBerkas} - ${data.nim.trim()}.pdf`;
+  async function siapkanWord(): Promise<Blob | undefined> {
+    if (lengkap && validasi) return buatWord(lembar, data);
+    tunjukkanYangKurang();
+    return undefined;
+  }
+
+  const namaPdf = `${nama} - ${data.nim.trim()}.pdf`;
   const aksi = useAksiBerkas(siapkanPdf, namaPdf, lengkap);
   const { setGagal } = aksi;
 
@@ -148,6 +189,11 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         : "Tercetak sebagai Tim dosen, satu halaman untuk tiap penguji.",
       isi: peran.filter((p) => p.startsWith("penguji")),
     },
+    {
+      judul: "Dosen validator",
+      keterangan: "Satu rangkap untuk tiap validator. Cari dari daftar, atau tulis manual nama dan NIP-nya.",
+      isi: validasi ? peran : [],
+    },
   ].filter((k) => k.isi.length > 0);
 
   return (
@@ -158,7 +204,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         className={`fixed inset-x-0 top-0 z-20 border-b border-garis bg-kartu transition-transform duration-300 lg:hidden ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
         <div className="mx-auto flex h-13 items-center gap-3 px-4 text-sm">
-          <p className="min-w-0 flex-1 truncate font-extrabold">{lembar.namaBerkas}</p>
+          <p className="min-w-0 flex-1 truncate font-extrabold">{nama}</p>
           <p className="shrink-0 font-bold text-redup tabular-nums">
             {terisi} dari {wajib} terisi
           </p>
@@ -199,6 +245,23 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           <div className="grid gap-5">
             <PilihLembar kode={kode} ukur={aset?.ukur} onPilih={pilihLembar} />
             <PenjelasanLembar lembar={lembar} ukur={aset?.ukur} />
+            {(validasi || lembar.kode.endsWith("-hasil")) && (
+              <aside className="rounded-2xl border border-garis bg-kartu p-4 text-sm">
+                <h3 className="font-extrabold">Tentang validasi</h3>
+                <p className="mt-1 text-pretty">{PENJELASAN_VALIDASI}</p>
+                {validasi ? (
+                  <p className="mt-2 text-pretty">
+                    {lembar.format === "lembar"
+                      ? "Bagian Tujuan dan Penilaian di lembar ini sengaja dikosongkan. Pakai Simpan Word, lalu isi sendiri sesuai instrumenmu."
+                      : "Isi penilaian di lembar ini sudah tetap. Kalau ada yang perlu diubah, pakai Simpan Word."}
+                  </p>
+                ) : (
+                  <Tombol className="mt-3" onClick={() => pilihLembar("validasi-sistem")}>
+                    Buat lembar validasi
+                  </Tombol>
+                )}
+              </aside>
+            )}
           </div>
 
           <Bagian judul="Data mahasiswa">
@@ -229,34 +292,36 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 />
               </Baris>
             </div>
-            <Baris
-              id="prodi"
-              label="Program studi"
-              galat={galat.prodi}
-              catatan={
-                pengesahan && data.prodi
-                  ? `Koordinator prodi: ${PRODI[data.prodi].koordinator.nama}`
-                  : undefined
-              }
-            >
-              <select
+            {prodiTercetak(lembar) && (
+              <Baris
                 id="prodi"
-                className={`${gayaIsian} h-12`}
-                value={data.prodi}
-                aria-invalid={!!galat.prodi}
-                aria-describedby={
-                  galat.prodi || (pengesahan && data.prodi) ? "prodi-pesan" : undefined
+                label="Program studi"
+                galat={galat.prodi}
+                catatan={
+                  pengesahan && data.prodi
+                    ? `Koordinator prodi: ${PRODI[data.prodi].koordinator.nama}`
+                    : undefined
                 }
-                onChange={(e) => ubahData({ prodi: e.target.value as KodeProdi | "" })}
               >
-                <option value="">Pilih program studi</option>
-                {Object.entries(PRODI).map(([k, p]) => (
-                  <option key={k} value={k}>
-                    {p.nama}
-                  </option>
-                ))}
-              </select>
-            </Baris>
+                <select
+                  id="prodi"
+                  className={`${gayaIsian} h-12`}
+                  value={data.prodi}
+                  aria-invalid={!!galat.prodi}
+                  aria-describedby={
+                    galat.prodi || (pengesahan && data.prodi) ? "prodi-pesan" : undefined
+                  }
+                  onChange={(e) => ubahData({ prodi: e.target.value as KodeProdi | "" })}
+                >
+                  <option value="">Pilih program studi</option>
+                  {Object.entries(PRODI).map(([k, p]) => (
+                    <option key={k} value={k}>
+                      {p.nama}
+                    </option>
+                  ))}
+                </select>
+              </Baris>
+            )}
             <Baris id="judul" label="Judul" galat={galat.judul}>
               <textarea
                 id="judul"
@@ -293,8 +358,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             </Bagian>
           ))}
 
-          {pengesahan && (
-            <Bagian judul="Tanggal pengesahan">
+          {bertanggal(lembar) && (
+            <Bagian judul={validasi ? "Tanggal validasi" : "Tanggal pengesahan"}>
               {/* Tanggal dan bulan tidak boleh lebih sempit dari isinya, supaya "September" utuh. */}
               <div className="grid grid-cols-[minmax(max-content,1fr)_minmax(max-content,1.7fr)_minmax(0,1.1fr)] gap-3 max-[22rem]:grid-cols-[1fr_1.7fr] max-[22rem]:*:last:col-span-2 sm:max-w-md">
                 <Baris id="tanggal" label="Tanggal">
@@ -368,18 +433,35 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-lg lg:sticky lg:top-20 lg:self-start"
         >
           <div className="mb-3 grid gap-2">
-            <h2 className="line-clamp-2 leading-tight font-extrabold">{lembar.namaBerkas}</h2>
-            {halaman.length > 1 && (
+            <h2 className="line-clamp-2 leading-tight font-extrabold">{nama}</h2>
+            {perDosen.length > 1 && (
               <div className="grid grid-cols-2 gap-1 rounded-2xl border border-garis p-1 text-sm font-extrabold">
                 {peran.map((p) => NAMA_PERAN[p]).map((t, i) => (
                   <button
                     key={t}
                     type="button"
-                    aria-pressed={depan === i}
-                    onClick={() => tukar(i)}
+                    aria-pressed={dosenTampil === i}
+                    onClick={() => pilihDosen(i)}
                     className="min-h-11 cursor-pointer rounded-xl px-3 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-utama aria-pressed:text-atas-utama"
                   >
                     {t}
+                  </button>
+                ))}
+              </div>
+            )}
+            {validasi && halaman.length > 1 && (
+              <div role="group" aria-label="Halaman" className="flex items-center gap-1 text-sm text-redup">
+                <span className="mr-1">Halaman</span>
+                {halaman.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-label={`Halaman ${i + 1}`}
+                    aria-pressed={halamanDepan === i}
+                    onClick={() => tukar(i)}
+                    className="size-11 cursor-pointer rounded-xl font-extrabold tabular-nums transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-lembut aria-pressed:text-tinta"
+                  >
+                    {i + 1}
                   </button>
                 ))}
               </div>
@@ -388,14 +470,14 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
 
           {/* Lebar kertas mengikuti tinggi layar supaya seluruh halaman dan tombolnya terlihat. */}
           <div
-            style={{ "--sisa": halaman.length > 1 ? "19rem" : "15.5rem" } as CSSProperties}
+            style={{ "--sisa": validasi ? "26.5rem" : halaman.length > 1 ? "19rem" : "15.5rem" } as CSSProperties}
             className="mx-auto w-full pr-2.5 lg:max-w-[max(16rem,calc((100dvh-var(--sisa))*0.707))]">
             {aset ? (
               <TumpukanKertas
-                key={kode}
+                key={`${kode}-${validasi ? dosen : 0}`}
                 halaman={halaman}
-                nama={lembar.namaBerkas}
-                depan={depan}
+                nama={nama}
+                depan={halamanDepan}
                 sudahDitukar={sudahDitukar}
                 aktif={aktif}
                 galat={galat}
@@ -414,7 +496,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
               {aksi.gagal}
             </div>
             <div role="status" className="mb-2 text-sm font-medium empty:hidden">
-              {aksi.tersimpan && "PDF tersimpan. Cek folder Unduhan (Download)."}
+              {aksi.tersimpan && `${aksi.tersimpan} tersimpan. Cek folder Unduhan (Download).`}
             </div>
             {aksi.sudahDibuat && (
               <Suspense>
@@ -424,6 +506,16 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             {/* Di HP tombolnya baru muncul setelah lengkap; sebelumnya cukup satu baris. */}
             <div className={lengkap ? "" : "max-lg:hidden"}>
               <TombolAksi aksi={aksi} terkunci={!lengkap} idAlasan="kelengkapan" />
+              {validasi && (
+                <Tombol
+                  onClick={() => aksi.simpanWord(siapkanWord)}
+                  disabled={!lengkap}
+                  aria-describedby={lengkap ? undefined : "kelengkapan"}
+                  className="mx-auto mt-2 flex w-full max-w-lg"
+                >
+                  Simpan Word (bisa diedit)
+                </Tombol>
+              )}
             </div>
             <p id="kelengkapan" className="text-center text-sm leading-tight text-redup lg:mt-3">
               {lengkap ? (
@@ -452,7 +544,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       <PanduanWa
         buka={aksi.panduanWa}
         namaBerkas={namaPdf}
-        namaLembar={lembar.namaBerkas}
+        namaLembar={nama}
         onTutup={aksi.tutupPanduanWa}
       />
     </>

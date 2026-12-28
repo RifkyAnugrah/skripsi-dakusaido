@@ -23,8 +23,8 @@ function simpanKePerangkat(pdf: Blob, namaBerkas: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-const PDF_GAGAL =
-  "PDF gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isianmu tetap tersimpan.";
+const gagalDibuat = (jenis: string) =>
+  `${jenis} gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isianmu tetap tersimpan.`;
 
 /**
  * Tiga cara memakai PDF: disimpan, dikirim ke WhatsApp, atau dicetak.
@@ -36,24 +36,25 @@ export function useAksiBerkas(
   lengkap: boolean,
 ) {
   const [gagal, setGagal] = useState("");
-  const [tersimpan, setTersimpan] = useState(false);
+  /** Jenis berkas yang baru disimpan. */
+  const [tersimpan, setTersimpan] = useState<"PDF" | "Word">();
   /** Bertahan sampai lembarnya diganti, tidak seperti pesan singkat `tersimpan`. */
   const [sudahDibuat, setSudahDibuat] = useState(false);
   const [panduanWa, setPanduanWa] = useState(false);
 
   useEffect(() => {
     if (!tersimpan) return;
-    const jeda = setTimeout(() => setTersimpan(false), 6000);
+    const jeda = setTimeout(() => setTersimpan(undefined), 6000);
     return () => clearTimeout(jeda);
   }, [tersimpan]);
 
-  async function buat() {
+  async function buat(siapkan = siapkanPdf, jenis = "PDF") {
     setGagal("");
-    setTersimpan(false);
+    setTersimpan(undefined);
     try {
-      return await siapkanPdf();
+      return await siapkan();
     } catch {
-      setGagal(PDF_GAGAL);
+      setGagal(gagalDibuat(jenis));
       return undefined;
     }
   }
@@ -62,7 +63,15 @@ export function useAksiBerkas(
     const pdf = await buat();
     if (!pdf) return;
     simpanKePerangkat(pdf, namaBerkas);
-    setTersimpan(true);
+    setTersimpan("PDF");
+    setSudahDibuat(true);
+  }
+
+  async function simpanWord(siapkanWord: () => Promise<Blob | undefined>) {
+    const word = await buat(siapkanWord, "Berkas Word");
+    if (!word) return;
+    simpanKePerangkat(word, namaBerkas.replace(/\.pdf$/, ".docx"));
+    setTersimpan("Word");
     setSudahDibuat(true);
   }
 
@@ -101,6 +110,7 @@ export function useAksiBerkas(
 
   return {
     simpan,
+    simpanWord,
     kirimWa,
     cetak,
     gagal,

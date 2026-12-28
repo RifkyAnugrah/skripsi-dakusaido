@@ -81,7 +81,7 @@ export function PesanDosen() {
   const pesan = suntingan ?? otomatis;
   const kosong = yangKosong(pesan);
   const siap = kosong.length === 0 && pesan.trim() !== "";
-  const butuhJadwal = JENIS_PESAN.find((j) => j.kode === jenis)?.acara;
+  const { acara: butuhJadwal, tujuan } = JENIS_PESAN.find((j) => j.kode === jenis)!;
 
   const atur = (sebagian: Partial<RincianPesan>) => {
     setRincian((r) => ({ ...r, ...sebagian }));
@@ -166,39 +166,41 @@ export function PesanDosen() {
           )}
         </Bagian>
 
-        <Bagian judul="Dosen tujuan">
-          <div className="grid grid-cols-2 gap-4">
-            <Baris id="peran" label="Peran">
-              <select
-                id="peran"
-                className={`${gayaIsian} h-12`}
-                value={peran}
-                onChange={(e) => atur({ peran: e.target.value as PeranPesan })}
-              >
-                {Object.entries(NAMA_PERAN_PESAN).map(([k, n]) => (
-                  <option key={k} value={k}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </Baris>
-            <Baris id="sapaan" label="Sapaan">
-              <select
-                id="sapaan"
-                className={`${gayaIsian} h-12`}
-                value={rincian.sapaan}
-                onChange={(e) => atur({ sapaan: e.target.value as RincianPesan["sapaan"] })}
-              >
-                <option>Bapak</option>
-                <option>Ibu</option>
-              </select>
-            </Baris>
-          </div>
-          {/* Nama validator tidak disimpan, karena data dosen di sini juga dipakai lembar PDF. */}
-          {peran !== "validator" && (
-            <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
-          )}
-        </Bagian>
+        {!tujuan && (
+          <Bagian judul="Dosen tujuan">
+            <div className="grid grid-cols-2 gap-4">
+              <Baris id="peran" label="Peran">
+                <select
+                  id="peran"
+                  className={`${gayaIsian} h-12`}
+                  value={peran}
+                  onChange={(e) => atur({ peran: e.target.value as PeranPesan })}
+                >
+                  {Object.entries(NAMA_PERAN_PESAN).map(([k, n]) => (
+                    <option key={k} value={k}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </Baris>
+              <Baris id="sapaan" label="Sapaan">
+                <select
+                  id="sapaan"
+                  className={`${gayaIsian} h-12`}
+                  value={rincian.sapaan}
+                  onChange={(e) => atur({ sapaan: e.target.value as RincianPesan["sapaan"] })}
+                >
+                  <option>Bapak</option>
+                  <option>Ibu</option>
+                </select>
+              </Baris>
+            </div>
+            {/* Nama validator tidak disimpan, karena data dosen di sini juga dipakai lembar PDF. */}
+            {peran !== "validator" && (
+              <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
+            )}
+          </Bagian>
+        )}
 
         {ringkas && (
           <div className="flex min-w-0 items-center gap-3 lg:hidden">
@@ -298,7 +300,7 @@ export function PesanDosen() {
 
         {siap ? (
           <a
-            href={tautanWa(pesan)}
+            href={tautanWa(pesan, tujuan?.nomor)}
             target="_blank"
             rel="noopener noreferrer"
             className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} mt-4 w-full`}
@@ -313,7 +315,9 @@ export function PesanDosen() {
           </p>
         )}
         <p className="mt-3 text-sm text-redup">
-          Pilih kontak dosen di WhatsApp, lalu tekan kirim.
+          {tujuan
+            ? `Langsung terbuka ke ${tujuan.nama} (${tujuan.tampil}). Tinggal tekan kirim.`
+            : "Pilih kontak dosen di WhatsApp, lalu tekan kirim."}
         </p>
       </Kartu>
     </div>
