@@ -480,7 +480,7 @@ function PosDiPeta({
               selesai > 0 || berikutnya ? "warna-dunia" : "warna-dunia-pucat"
             }`}
           >
-            <IkonPosPeta nama={pos.ikon} className="size-9 lg:size-[calc(var(--bulat)*0.5)]" />
+            <IkonPosPeta nama={pos.ikon} berkala={berikutnya} className="size-9 lg:size-[calc(var(--bulat)*0.5)]" />
             {tuntas && (
               <span className="absolute -right-1.5 -bottom-1 grid size-7 place-items-center rounded-full border-2 border-tepi bg-white text-arang">
                 <IkonCentang className="size-4" />

@@ -7,14 +7,9 @@ const garis = {
   strokeLinejoin: "round",
 } as const;
 
-export const IkonSimpan = () => (
-  <svg {...dasar} {...garis}>
-    <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" />
-  </svg>
-);
-
+// Setebal garis ikon unduh yang bergoyang di sebelahnya.
 export const IkonCetak = () => (
-  <svg {...dasar} {...garis}>
+  <svg {...dasar} {...garis} strokeWidth={1.75}>
     <path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 13h10v8H7z" />
   </svg>
 );

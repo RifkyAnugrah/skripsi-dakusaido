@@ -1,52 +1,69 @@
 import type { IkonPos } from "@/lib/alur";
+import { IkonGoyang, type NamaIkon } from "./ikon-goyang";
 
 const garis = {
   "aria-hidden": true,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2.2,
+  // Setebal garis ikon bergoyang, karena keduanya tampil berdampingan.
+  strokeWidth: 1.75,
   strokeLinecap: "round",
   strokeLinejoin: "round",
 } as const;
 
-const JALUR_POS: Record<IkonPos, string> = {
+/** Pos yang ikonnya bergoyang; sisanya digambar sendiri karena tidak ada padanan yang artinya pas. */
+const POS_GOYANG = {
+  unggah: "unggah",
+  folder: "map",
+  obrolan: "pesan",
+  daftar: "kalender",
+  panggung: "pengumuman",
+  nilai: "piala",
+  buku: "buku",
+  kirim: "kirim",
+} satisfies Partial<Record<IkonPos, NamaIkon>>;
+
+const bergoyang = (nama: IkonPos): nama is keyof typeof POS_GOYANG => nama in POS_GOYANG;
+
+const JALUR_POS: Record<Exclude<IkonPos, keyof typeof POS_GOYANG>, string> = {
   pensil: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
-  unggah: "M12 15V4m-4 4 4-4 4 4M5 14v5h14v-5",
-  folder: "M3 7h6l2 2h10v10H3z",
-  obrolan: "M4 5h16v11h-8l-4 4v-4H4zM8 9h8M8 12h5",
-  daftar: "M7 5H5v16h14V5h-2M9 3h6v4H9zM8 12l1.5 1.5L12 11M14 12h2M8 17h8",
-  panggung: "M3 4h18v11H3zM12 15v3m-4 3 4-3 4 3M7 11l3-3 2 2 4-3",
   telusur: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 20 20",
-  nilai: "M6 3h9l4 4v14H6zM9 15l2 2 4-5M9 8h4",
-  buku: "M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14",
   stempel: "M9 11c1-2-.5-3-.5-5a3.5 3.5 0 0 1 7 0c0 2-1.5 3-.5 5l4 1v4H5v-4zM5 20h14",
   toga: "M12 5 2 10l10 5 10-5zM6 12v5c3 2.5 9 2.5 12 0v-5M22 10v6",
-  kirim: "M21 3 3 10l7 3 3 7zM10 13l5-5",
   ijazah: "M4 4h16v11h-5M9 15H4V4M8 8h8M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6M10.5 17v4l1.5-1 1.5 1v-4",
 };
 
-export const IkonPosPeta = ({ nama, className = "" }: { nama: IkonPos; className?: string }) => (
-  <svg {...garis} className={className}>
-    <path d={JALUR_POS[nama]} />
-  </svg>
-);
+export function IkonPosPeta({
+  nama,
+  berkala = false,
+  className = "",
+}: {
+  nama: IkonPos;
+  /** Bergoyang sendiri tiap beberapa detik, bila ikonnya bisa bergoyang. */
+  berkala?: boolean;
+  className?: string;
+}) {
+  if (bergoyang(nama)) {
+    return <IkonGoyang nama={POS_GOYANG[nama]} berkala={berkala} className={`*:size-full ${className}`} />;
+  }
+  return (
+    <svg {...garis} className={className}>
+      <path d={JALUR_POS[nama]} />
+    </svg>
+  );
+}
 
-const JALUR_MENU = {
-  peta: "M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20",
-  progres: "M5 20v-6M12 20V9M19 20V4",
-  lembar: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
-  pesan: "M4 5h16v11h-8l-4 4v-4H4zM8 9h8M8 12h5",
-  berkas: "M12 4v10m-4-4 4 4 4-4M4 16v4h16v-4",
-};
+export type IkonMenu = "progres" | Extract<NamaIkon, "peta" | "lembar" | "pesan" | "map">;
 
-export type IkonMenu = keyof typeof JALUR_MENU;
-
-export const IkonMenuUtama = ({ nama }: { nama: IkonMenu }) => (
-  <svg {...garis} className="size-5 shrink-0">
-    <path d={JALUR_MENU[nama]} />
-  </svg>
-);
+export const IkonMenuUtama = ({ nama, aktif }: { nama: IkonMenu; aktif: boolean }) =>
+  nama === "progres" ? (
+    <svg {...garis} className="size-5 shrink-0">
+      <path d="M5 20v-6M12 20V9M19 20V4" />
+    </svg>
+  ) : (
+    <IkonGoyang nama={nama} ukuran={20} gaya={aktif ? "duotone" : "outline"} />
+  );
 
 export const IkonCentang = ({ className = "" }: { className?: string }) => (
   <svg {...garis} strokeWidth={3.6} className={className}>

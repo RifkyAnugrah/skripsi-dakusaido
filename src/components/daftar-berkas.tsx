@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { saringBerkas } from "@/lib/berkas";
-import { IkonSimpan } from "./ikon";
+import { IkonGoyang } from "./ikon-goyang";
 import { Baris, gayaIsian } from "./isian";
 
 export function DaftarBerkas() {
@@ -40,7 +40,7 @@ export function DaftarBerkas() {
               aria-label={`Unduh ${b.nama}`}
               className="tombol-3d mt-auto inline-flex min-h-11 items-center gap-2 rounded-xl bg-biru px-4 text-sm font-bold text-arang focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
             >
-              <IkonSimpan /> Unduh
+              <IkonGoyang nama="unduh" ukuran={20} /> Unduh
             </a>
           </li>
         ))}

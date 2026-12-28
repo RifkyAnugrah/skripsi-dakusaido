@@ -3,7 +3,8 @@ import { useState } from "react";
 import type { Tugas } from "@/lib/alur";
 import { cariBerkas } from "@/lib/berkas";
 import { cariLembar } from "@/lib/lembar";
-import { IkonPanah, IkonSimpan, IkonWa } from "./ikon";
+import { IkonPanah, IkonWa } from "./ikon";
+import { IkonGoyang } from "./ikon-goyang";
 import { IkonCentang } from "./ikon-peta";
 
 const gayaTombol =
@@ -81,7 +82,7 @@ export function ItemTugas({
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {unduhan && (
               <a href={unduhan.lokasi} download className={`${gayaTombol} bg-biru text-arang`}>
-                <IkonSimpan /> Unduh formulir
+                <IkonGoyang nama="unduh" ukuran={20} /> Unduh formulir
               </a>
             )}
             {tugas.lembar?.map((kode) => (

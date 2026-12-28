@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { IkonCetak, IkonSimpan, IkonWa } from "@/components/ikon";
+import { IkonCetak, IkonWa } from "@/components/ikon";
+import { IkonGoyang } from "@/components/ikon-goyang";
 import { HakCipta } from "@/components/hak-cipta";
 import { LogoGabungan } from "@/components/logo";
 import { CuplikanPeta, TombolMulai } from "@/components/pembuka";
@@ -57,7 +58,7 @@ const PERSIAPAN = [
 ];
 
 const HASIL = [
-  { ikon: <IkonSimpan />, judul: "Simpan PDF", isi: "Tersimpan di HP atau laptopmu." },
+  { ikon: <IkonGoyang nama="unduh" ukuran={20} />, judul: "Simpan PDF", isi: "Tersimpan di HP atau laptopmu." },
   { ikon: <IkonWa />, judul: "Kirim ke WA", isi: "Teruskan ke pembimbing atau teman lewat WhatsApp." },
   { ikon: <IkonCetak />, judul: "Cetak", isi: "Langsung ke printer, ukuran A4, skala 100%." },
 ];

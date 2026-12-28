@@ -11,7 +11,7 @@ const MENU: { ke: string; nama: string; ikon: IkonMenu }[] = [
   { ke: "/progres", nama: "Progres", ikon: "progres" },
   { ke: "/isi", nama: "Lembar", ikon: "lembar" },
   { ke: "/pesan", nama: "Pesan", ikon: "pesan" },
-  { ke: "/berkas", nama: "Berkas", ikon: "berkas" },
+  { ke: "/berkas", nama: "Berkas", ikon: "map" },
 ];
 
 const fokus = "focus-visible:outline-3 focus-visible:outline-fokus";
@@ -32,8 +32,8 @@ export function Menu() {
               aria-current={aktif(m.ke)}
               className={`flex min-h-11 items-center gap-2 rounded-xl border-[2.5px] border-transparent px-1 text-[0.8125rem] min-[22.5rem]:px-2 min-[22.5rem]:text-sm font-bold whitespace-nowrap hover:bg-latar aria-[current]:border-tepi aria-[current]:bg-biru aria-[current]:text-arang lg:px-3 lg:text-base ${fokus}`}
             >
-              <span className="max-lg:hidden">
-                <IkonMenuUtama nama={m.ikon} />
+              <span className="hidden lg:flex">
+                <IkonMenuUtama nama={m.ikon} aktif={!!aktif(m.ke)} />
               </span>
               {m.nama}
             </Link>
@@ -68,7 +68,7 @@ export function Menu() {
                   className={`group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-bold ${fokus}`}
                 >
                   <span className="grid h-8 w-12 place-items-center rounded-full border-[2.5px] border-transparent group-aria-[current]:border-tepi group-aria-[current]:bg-biru group-aria-[current]:text-arang">
-                    <IkonMenuUtama nama={m.ikon} />
+                    <IkonMenuUtama nama={m.ikon} aktif={!!aktif(m.ke)} />
                   </span>
                   {m.nama}
                 </Link>

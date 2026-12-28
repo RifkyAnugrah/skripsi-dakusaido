@@ -14,7 +14,7 @@ import { formatNip } from "@/lib/data";
 import { useKurangiGerak } from "@/lib/gerak";
 import { PRODI } from "@/lib/pejabat";
 import type { Halaman } from "@/lib/tata-letak";
-import { IkonSimpan } from "./ikon";
+import { IkonGoyang } from "./ikon-goyang";
 import { Pratinjau } from "./pratinjau";
 
 const DETAK = 50;
@@ -132,7 +132,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
       <div
         className={`flex min-h-12 items-center justify-center gap-2 rounded-lg font-bold transition-colors duration-500 ${selesai ? "bg-utama text-atas-utama" : "bg-latar text-redup"}`}
       >
-        <IkonSimpan /> Simpan PDF
+        <IkonGoyang nama="unduh" ukuran={20} /> Simpan PDF
       </div>
     </div>
   );

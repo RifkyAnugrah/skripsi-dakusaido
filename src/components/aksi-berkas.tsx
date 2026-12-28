@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IkonCetak, IkonSimpan, IkonWa } from "./ikon";
+import { IkonCetak, IkonWa } from "./ikon";
+import { IkonGoyang } from "./ikon-goyang";
 
 /** Di HP, PDF bisa langsung diteruskan ke WhatsApp lewat menu berbagi bawaan. */
 function bisaBagikanBerkas() {
@@ -139,7 +140,7 @@ export function TombolAksi({
         {...kunci}
         className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-biru text-arang`}
       >
-        <IkonSimpan />
+        <IkonGoyang nama="unduh" ukuran={20} />
         Simpan PDF
       </button>
       <button

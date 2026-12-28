@@ -1,8 +1,9 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
 import { useLayarLebar } from "@/lib/layar";
 import { hitungTahap, posBerikut, type Centang } from "@/lib/progres";
 import { Confetti } from "./confetti";
+import { IkonGoyang } from "./ikon-goyang";
 import { Bintang, IkonPosPeta, IkonTutup, SatuBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 
@@ -148,7 +149,9 @@ export function IsiPos({
           <div key={pos.kode} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
             {pos.panduan && !lebar && (
               <section className="mt-4 rounded-2xl bg-biru-muda p-4">
-                <h3 className="font-extrabold">Belum punya judul? Mulai dari sini</h3>
+                <h3 className="flex items-center gap-2 font-extrabold">
+                  <IkonGoyang nama="ide" /> Belum punya judul? Mulai dari sini
+                </h3>
                 <Panduan isi={pos.panduan} />
               </section>
             )}
@@ -164,7 +167,12 @@ export function IsiPos({
             </ul>
             {pos.panduan && lebar && (
               <details className="mt-2 rounded-2xl bg-biru-muda px-4">
-                <summary className="min-h-11 cursor-pointer py-2.5 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus">
+                <summary
+                  onPointerEnter={goyangkanIkon}
+                  onFocus={goyangkanIkon}
+                  className="min-h-11 cursor-pointer py-2.5 font-extrabold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
+                >
+                  <IkonGoyang nama="ide" className="mr-1.5 align-[-0.3rem]" />
                   Belum punya judul? Mulai dari sini
                 </summary>
                 <div className="pb-4">
@@ -206,6 +214,11 @@ export function IsiPos({
       )}
     </>
   );
+}
+
+/** IkonGoyang hanya mengenali tautan, tombol, dan label; `summary` meneruskannya sendiri. */
+function goyangkanIkon(e: SyntheticEvent<HTMLElement>) {
+  e.currentTarget.querySelector("span")?.dispatchEvent(new PointerEvent("pointerenter"));
 }
 
 const Panduan = ({ isi }: { isi: readonly string[] }) => (
