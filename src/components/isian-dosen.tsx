@@ -4,7 +4,7 @@ import { useState } from "react";
 import { catatanNip, formatNip, rapikan, type DataBerkas, type Galat, type Kolom } from "@/lib/data";
 import { dosenAsal, masihSama, pemilikNip, TAUTAN_DATA_DOSEN } from "@/lib/dosen";
 import { NAMA_PERAN, peranLain, type Peran } from "@/lib/periksa";
-import { Baris, gayaIsian } from "./isian";
+import { Baris, gayaIsian, gayaSegmen, gayaWadahSegmen } from "./isian";
 import { PilihDosen } from "./pilih-dosen";
 import { Tombol } from "./tombol";
 
@@ -101,12 +101,12 @@ export function IsianDosen({
         <div
           role="radiogroup"
           aria-label={`Cara mengisi ${label}`}
-          className="flex gap-1 rounded-2xl bg-lembut p-1 text-sm font-extrabold"
+          className={`flex ${gayaWadahSegmen}`}
         >
           {CARA.map(([kode, teks]) => (
             <label
               key={kode}
-              className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 text-redup transition-colors hover:text-tinta has-checked:bg-utama has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-fokus"
+              className={`flex items-center ${gayaSegmen}`}
             >
               <input
                 type="radio"

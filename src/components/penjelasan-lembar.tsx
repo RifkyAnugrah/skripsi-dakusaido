@@ -16,10 +16,9 @@ export function PenjelasanLembar({ lembar, ukur, children }: { lembar: Lembar; u
     <div aria-live="polite">
       <section key={lembar.kode} className="masuk">
         <div className="flex items-start justify-between gap-4">
-          <h2 className="font-extrabold leading-snug">{lembar.namaBerkas}</h2>
+          <p className="text-sm text-pretty">{sapaKamu(lembar.guna)}</p>
           {lembar.jenis === "pengesahan" && <PanduanTandaTangan lembar={lembar} ukur={ukur} />}
         </div>
-        <p className="mt-1 text-pretty">{sapaKamu(lembar.guna)}</p>
         <details className="text-sm">
           <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold text-tautan underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-fokus">
             Cara pakai lembar ini

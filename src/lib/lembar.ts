@@ -108,7 +108,7 @@ function lembarValidasi(instrumen: Instrumen): LembarValidasi[] {
 
 export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
   {
-    nama: "Proposal penelitian",
+    nama: "Proposal",
     lembar: [
       {
         kode: "konsultasi-proposal",
@@ -167,7 +167,8 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
   },
   {
     nama: "Validasi",
-    lembar: (Object.keys(INSTRUMEN) as Instrumen[]).flatMap(lembarValidasi),
+    // Lembar validasi semua instrumen dulu, baru penilaiannya.
+    lembar: (Object.keys(INSTRUMEN) as Instrumen[]).flatMap(lembarValidasi).sort((a, b) => a.format.localeCompare(b.format)),
   },
   {
     nama: "Hasil penelitian",

@@ -21,10 +21,9 @@ import {
 import { susunLembar, susunPerDosen } from "@/lib/tata-letak";
 import { buatWord } from "@/lib/word";
 import { PanduanWa, TombolAksi, useAksiBerkas } from "./aksi-berkas";
-import { BarProgres } from "./bar-progres";
 import { KembaliKePeta, TandaiSelesai } from "./dari-peta";
 import { HakCipta } from "./hak-cipta";
-import { Bagian, Baris, gayaIsian } from "./isian";
+import { Bagian, Baris, gayaIsian, gayaSegmen, gayaWadahSegmen } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
@@ -220,15 +219,14 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           <KembaliKePeta />
         </Suspense>
         <header ref={kepala}>
-          <div className="mb-3 flex items-baseline justify-between gap-3">
+          <div className="flex items-baseline justify-between gap-3">
             <h1 className="huruf-judul text-xl leading-tight">Buat lembar</h1>
             <p className="shrink-0 text-sm text-redup tabular-nums">
               {terisi} dari {wajib} terisi
             </p>
           </div>
-          <BarProgres persen={Math.floor((terisi / wajib) * 100)} label="Kelengkapan isian" />
         </header>
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-12">
+        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-12">
         <form
           id="formulir"
           noValidate
@@ -240,7 +238,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             aksi.simpan();
           }}
         >
-          <div className="grid gap-5">
+          <div className="grid gap-3">
             <PilihLembar kode={kode} onPilih={pilihLembar} />
             <PenjelasanLembar lembar={lembar} ukur={aset?.ukur}>
               {(validasi || lembar.kode.endsWith("-hasil")) && (
@@ -414,16 +412,16 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           className="min-w-0 max-lg:mx-auto max-lg:w-full max-lg:max-w-lg lg:sticky lg:top-20 lg:self-start"
         >
           <div className="mb-3 grid gap-2">
-            <h2 className="line-clamp-2 leading-tight font-extrabold">{nama}</h2>
+            <h2 className="leading-tight font-extrabold">Pratinjau</h2>
             {perDosen.length > 1 && (
-              <div className="grid grid-cols-2 gap-1 rounded-2xl border border-garis p-1 text-sm font-extrabold">
+              <div className={`grid grid-cols-2 ${gayaWadahSegmen}`}>
                 {peran.map((p) => NAMA_PERAN[p]).map((t, i) => (
                   <button
                     key={t}
                     type="button"
                     aria-pressed={dosenTampil === i}
                     onClick={() => pilihDosen(i)}
-                    className="min-h-11 cursor-pointer rounded-xl px-3 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-utama aria-pressed:text-atas-utama"
+                    className={gayaSegmen}
                   >
                     {t}
                   </button>
@@ -440,7 +438,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     aria-label={`Halaman ${i + 1}`}
                     aria-pressed={halamanDepan === i}
                     onClick={() => tukar(i)}
-                    className="size-11 cursor-pointer rounded-xl font-extrabold tabular-nums transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-lembut aria-pressed:text-tinta"
+                    className={`w-11 font-extrabold tabular-nums ${gayaSegmen}`}
                   >
                     {i + 1}
                   </button>

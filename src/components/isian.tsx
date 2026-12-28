@@ -6,6 +6,13 @@ export const gayaIsian =
   "focus-visible:border-tautan focus-visible:ring-3 focus-visible:ring-utama/40 " +
   "aria-invalid:border-galat";
 
+/** Tombol pilihan berjajar. Yang aktif putih bergaris tepi; biru terang hanya untuk tombol aksi. */
+export const gayaWadahSegmen = "gap-1 rounded-2xl bg-lembut p-1 text-sm font-extrabold";
+export const gayaSegmen =
+  "min-h-11 cursor-pointer rounded-xl border border-transparent px-3 text-redup transition-colors hover:text-tinta " +
+  "has-checked:border-garis-tegas has-checked:bg-kartu has-checked:text-tinta aria-pressed:border-garis-tegas aria-pressed:bg-kartu aria-pressed:text-tinta " +
+  "focus-visible:outline-3 focus-visible:outline-fokus has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-fokus";
+
 export function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
     <fieldset className="masuk min-w-0">
