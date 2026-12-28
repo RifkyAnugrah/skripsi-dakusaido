@@ -5,10 +5,10 @@ import { flushSync } from "react-dom";
 import { JUDUL_MAKS } from "@/lib/data";
 import { PRODI, type KodeProdi } from "@/lib/pejabat";
 import { ubahData, useDataBerkas } from "@/lib/penyimpanan";
-import { NAMA_PERAN, type Peran } from "@/lib/periksa";
 import {
   DAFTAR_ACARA,
   JENIS_PESAN,
+  NAMA_PERAN_PESAN,
   jamKerja,
   susunPesan,
   tautanWa,
@@ -16,6 +16,7 @@ import {
   yangKosong,
   type Acara,
   type JenisPesan,
+  type PeranPesan,
   type RincianPesan,
 } from "@/lib/pesan";
 import { rincianDariAlamat } from "@/lib/pesan-tugas";
@@ -104,8 +105,11 @@ export function PesanDosen() {
               className={`${gayaIsian} h-12`}
               value={jenis}
               onChange={(e) => {
-                setJenis(e.target.value as JenisPesan);
-                setSuntingan(undefined);
+                const baru = e.target.value as JenisPesan;
+                setJenis(baru);
+                // Peran Validator ikut terpilih bersama pesannya, dan dilepas saat pindah ke pesan lain.
+                if (baru === "validator") atur({ peran: "validator" });
+                else atur(jenis === "validator" && peran === "validator" ? { peran: AWAL.peran } : {});
               }}
             >
               {JENIS_PESAN.map((j) => (
@@ -169,9 +173,9 @@ export function PesanDosen() {
                 id="peran"
                 className={`${gayaIsian} h-12`}
                 value={peran}
-                onChange={(e) => atur({ peran: e.target.value as Peran })}
+                onChange={(e) => atur({ peran: e.target.value as PeranPesan })}
               >
-                {Object.entries(NAMA_PERAN).map(([k, n]) => (
+                {Object.entries(NAMA_PERAN_PESAN).map(([k, n]) => (
                   <option key={k} value={k}>
                     {n}
                   </option>
@@ -190,7 +194,10 @@ export function PesanDosen() {
               </select>
             </Baris>
           </div>
-          <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
+          {/* Nama validator tidak disimpan, karena data dosen di sini juga dipakai lembar PDF. */}
+          {peran !== "validator" && (
+            <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
+          )}
         </Bagian>
 
         {ringkas && (

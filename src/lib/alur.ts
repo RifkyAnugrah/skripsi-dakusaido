@@ -170,9 +170,15 @@ export const ALUR: Tahap[] = [
       },
       { id: "hasil-acc-penguji", judul: "Revisi proposal disetujui kedua penguji" },
       {
+        id: "hasil-izin-validator",
+        judul: "Minta kesediaan dosen jadi validator",
+        catatan: "Hubungi dosennya dulu sebelum mengusulkan namanya.",
+        pesan: "validator",
+      },
+      {
         id: "hasil-lembar-validator",
-        judul: "Urus lembar validator",
-        catatan: "Diurus lewat sekretaris jurusan.",
+        judul: "Usulkan validator ke sekretaris jurusan",
+        catatan: "Sebutkan dosen yang sudah bersedia. Lembar validator juga diurus di sini.",
       },
       {
         id: "hasil-minta-validator",
@@ -715,6 +721,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       nama: "Instrumen & Izin",
       ikon: "stempel",
       tugas: [
+        "hasil-izin-validator",
         "hasil-lembar-validator",
         "hasil-minta-validator",
         "hasil-izin",

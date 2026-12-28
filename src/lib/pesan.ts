@@ -2,10 +2,13 @@ import { rapikan, type DataBerkas } from "./data";
 import { PRODI } from "./pejabat";
 import { NAMA_PERAN, type Peran } from "./periksa";
 
-export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berkas";
+export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berkas" | "validator";
 export type Acara = "Seminar Proposal" | "Seminar Hasil" | "Ujian Skripsi";
+/** Validator hanya ada di pesan, tidak di isian lembar. */
+export type PeranPesan = Peran | "validator";
+export const NAMA_PERAN_PESAN: Record<PeranPesan, string> = { ...NAMA_PERAN, validator: "Validator" };
 export type RincianPesan = {
-  peran: Peran;
+  peran: PeranPesan;
   sapaan: "Bapak" | "Ibu";
   acara: Acara;
   /** Format isian tanggal dan jam di browser: 2026-12-28 dan 09:00. */
@@ -21,6 +24,7 @@ export const JENIS_PESAN: { kode: JenisPesan; nama: string; acara: boolean }[] =
   { kode: "pengingat", nama: "Pengingat hari seminar", acara: true },
   { kode: "tanda-tangan", nama: "Minta tanda tangan", acara: false },
   { kode: "berkas", nama: "Mengirim naskah", acara: false },
+  { kode: "validator", nama: "Minta kesediaan jadi validator", acara: false },
 ];
 
 export const DAFTAR_ACARA: Acara[] = ["Seminar Proposal", "Seminar Hasil", "Ujian Skripsi"];
@@ -75,7 +79,7 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
   const isi = (teks: string, ganti: string) => rapikan(teks) || `[${ganti}]`;
   const prodi = data.prodi ? PRODI[data.prodi].nama : "[program studi]";
   const { sapaan } = r;
-  const peran = NAMA_PERAN[r.peran];
+  const peran = NAMA_PERAN_PESAN[r.peran];
   const jadwal = [
     `Hari/tanggal: ${hariTanggal(r.tanggal)}`,
     `Pukul: ${r.jam ? r.jam.replace(":", ".") : "[jam]"} WITA`,
@@ -88,6 +92,7 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
     pengingat: `Izin mengingatkan jadwal ${r.acara} saya dengan ${sapaan} selaku ${peran}:\n\n${jadwal}`,
     "tanda-tangan": `Saya ingin memohon tanda tangan ${sapaan} selaku ${peran} pada berkas skripsi saya. Kapan dan di mana ${sapaan} berkenan saya temui?`,
     berkas: `Izin mengirimkan naskah skripsi saya untuk ${sapaan} periksa selaku ${peran}. Berkasnya saya lampirkan setelah pesan ini.`,
+    validator: `Saya ingin memohon kesediaan ${sapaan} menjadi validator instrumen penelitian saya. Jika ${sapaan} berkenan, saya akan mengusulkan nama ${sapaan} ke sekretaris jurusan.`,
   };
 
   return [
