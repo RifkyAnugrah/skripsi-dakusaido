@@ -24,7 +24,7 @@ export function simpanTujuan() {
   try {
     sessionStorage.setItem(KUNCI, tujuanDariAlamat() ?? "/alur");
   } catch {
-    // Tanpa penyimpanan, setelah masuk tetap di Dashboard.
+    // Tanpa penyimpanan, setelah masuk tetap di Peta.
   }
 }
 

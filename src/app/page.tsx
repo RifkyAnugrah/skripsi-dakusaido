@@ -1,18 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CSSProperties } from "react";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { IkonCetak, IkonWa } from "@/components/ikon";
-import { IkonGoyang } from "@/components/ikon-goyang";
+import { IkonPanah } from "@/components/ikon";
 import { HakCipta } from "@/components/hak-cipta";
-import { IkonPosPeta } from "@/components/ikon-peta";
-import { LogoGabungan } from "@/components/logo";
-import { RodaProgres } from "@/components/roda-progres";
-import { CuplikanPeta, TombolMulai } from "@/components/pembuka";
+import { CuplikanPeta, LangkahBerikut } from "@/components/pembuka";
 import { PilihTahap } from "@/components/pilih-tahap";
 import { PeragaanPengisian } from "@/components/peragaan";
 import { PeragaanTandaTangan } from "@/components/tanda-tangan";
+import { TautanTombol } from "@/components/tombol";
 import { CONTOH, samarkanPejabat } from "@/lib/contoh";
 import { cariLembar, type KodeLembar } from "@/lib/lembar";
 import { siapkanAset } from "@/lib/pdf";
@@ -62,130 +58,79 @@ const PERSIAPAN = [
 ];
 
 const HASIL = [
-  { ikon: <IkonGoyang nama="unduh" ukuran={20} />, judul: "Simpan PDF", isi: "Tersimpan di HP atau laptopmu." },
-  { ikon: <IkonWa />, judul: "Kirim ke WA", isi: "Teruskan ke pembimbing atau teman lewat WhatsApp." },
-  { ikon: <IkonCetak />, judul: "Cetak", isi: "Langsung ke printer, ukuran A4, skala 100%." },
+  ["Simpan PDF", "Tersimpan di HP atau laptopmu."],
+  ["Kirim ke WA", "Teruskan ke pembimbing atau teman lewat WhatsApp."],
+  ["Cetak", "Langsung ke printer, ukuran A4, skala 100%."],
 ];
 
-/** Roda buku di kiri, dan roda toga yang mengait dengan roda lembar di kanan. */
-const TigaRoda = () => (
-  <>
-    <div aria-hidden className="roda-kait roda-beranda roda-naik [--x:calc(100%-40px)]! lg:[--x:88%]!">
-      <RodaProgres
-        gigi={16}
-        sudut={0}
-        ikon={<IkonGoyang nama="buku" gaya="duotone" className="*:size-full" />}
-        className="[--ikon:1.5rem] lg:[--ikon:3.25rem]"
-        style={{ "--mulai": "-90deg" } as CSSProperties}
-      />
-    </div>
-    <div aria-hidden className="roda-kait roda-beranda roda-naik" style={{ "--jumlah-gigi": 22 } as CSSProperties}>
-      <RodaProgres
-        gigi={13}
-        sudut={0}
-        ikon={<IkonPosPeta nama="toga" aktif />}
-        className="[--ikon:1.25rem] lg:[--ikon:2.75rem]"
-        style={{ "--mulai": `${(-6 * 360) / 13}deg` } as CSSProperties}
-      />
-      <RodaProgres
-        gigi={9}
-        sudut={180 + 20}
-        jariJari={3}
-        ikon={<IkonGoyang nama="lembar" gaya="duotone" className="*:size-full" />}
-        className="[--ikon:0.875rem] lg:[--ikon:1.875rem]"
-        style={{ "--mulai": `${(6 * 360) / 9}deg` } as CSSProperties}
-      />
-    </div>
-  </>
+const DaftarKeterangan = ({ isi }: { isi: string[][] }) => (
+  <ul className="mt-4 grid gap-3">
+    {isi.map(([judul, keterangan]) => (
+      <li key={judul}>
+        <p className="font-semibold">{judul}</p>
+        {keterangan && <p className="text-sm text-redup">{keterangan}</p>}
+      </li>
+    ))}
+  </ul>
 );
 
 export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="relative isolate overflow-hidden px-4 pt-6 pb-8 text-center lg:px-8 lg:pt-10">
-        <TigaRoda />
-        <LogoGabungan className="w-56 max-[22.5rem]:w-40 sm:w-80" />
-        <h1 className="huruf-judul masuk mx-auto mt-4 max-w-4xl text-[1.75rem] leading-tight text-balance">
-          Skripsimu mulai dari sini
+      <main className="mx-auto max-w-5xl px-4 pt-5 pb-10 lg:p-8">
+        <LangkahBerikut />
+        <h1 className="huruf-judul max-w-2xl text-2xl leading-tight text-balance lg:text-[1.75rem]">
+          Buat lembar konsultasi dan pengesahan skripsi yang siap cetak
         </h1>
-        <p className="masuk mx-auto mt-4 max-w-xl text-balance text-redup">
-          Ikuti petanya satu per satu, dari cari judul sampai ambil ijazah. Berkasnya muncul saat
-          kamu butuh.
-        </p>
-        <div className="masuk mt-6 grid justify-items-center gap-3">
-          <TombolMulai />
-          <PilihTahap />
-        </div>
-        <div className="masuk mt-6">
-          <CuplikanPeta />
-        </div>
-      </header>
+        <TautanTombol href="/isi" jenis="utama" ukuran="lg" className="mt-5 max-sm:w-full">
+          Buat lembar <IkonPanah />
+        </TautanTombol>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 lg:p-8">
-        <h2 className="huruf-judul mb-6 text-balance text-[1.75rem] leading-tight">
-          Berkas dibuatkan saat kamu membutuhkannya
-        </h2>
-        <PeragaanPengisian halaman={peragaan}>
-          <h3 className="font-extrabold text-balance">
-            Isi formulir, lembarnya langsung terisi
-          </h3>
-          <p className="mt-1 text-sm text-pretty text-redup">
-            Ketik datamu, lalu pilih dosen dari daftar. NIP-nya ikut terisi, dan yang tampil di
-            layar sama dengan yang tercetak.
-          </p>
-        </PeragaanPengisian>
+        <section className="mt-8 lg:mt-10">
+          <h2 className="font-extrabold">Peta skripsi</h2>
+          <div className="mt-3">
+            <CuplikanPeta />
+          </div>
+          <div className="mt-1 -ml-2 text-sm">
+            <PilihTahap />
+          </div>
+        </section>
 
-        <div className="mt-16 sm:mt-24">
-          <PeragaanTandaTangan lembar={ditandatangani}>
-            <h3 className="font-extrabold text-balance">
-              Setelah dicetak, minta tanda tangan, paraf, dan stempel
-            </h3>
-            <p className="mt-1 text-sm text-pretty text-redup">
-              Semuanya dibubuhkan langsung di kertas, bukan dibuat oleh sistem ini.
-            </p>
-          </PeragaanTandaTangan>
-          <p className="mt-8 text-sm text-pretty">
-            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silahkan bawa hard file
-            proposal atau skripsimu (naskah asli sesuai pedoman penulisan skripsi).
-          </p>
-        </div>
-
-        <div className="mt-16 grid gap-10 border-t border-garis pt-10 sm:mt-20 md:grid-cols-2">
+        <div className="mt-8 grid gap-8 border-t border-garis pt-8 md:grid-cols-2 md:gap-10">
           <section>
             <h2 className="font-extrabold">Siapkan dulu</h2>
-            <ul className="mt-5 grid gap-4">
-              {PERSIAPAN.map(([judul, isi]) => (
-                <li key={judul}>
-                  <p className="font-extrabold">{judul}</p>
-                  {isi && <p className="text-sm text-redup">{isi}</p>}
-                </li>
-              ))}
-            </ul>
+            <DaftarKeterangan isi={PERSIAPAN} />
           </section>
           <section>
             <h2 className="font-extrabold">Setelah diisi</h2>
-            <ul className="mt-5 grid gap-5">
-              {HASIL.map((h) => (
-                <li key={h.judul} className="flex items-start gap-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl border border-garis-tegas">
-                    {h.ikon}
-                  </span>
-                  <div>
-                    <p className="font-extrabold">{h.judul}</p>
-                    <p className="text-sm text-redup">{h.isi}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <DaftarKeterangan isi={HASIL} />
             <p className="mt-6 border-t border-garis pt-5 text-sm text-redup">
               Isian lembar tidak dikirim ke server, hanya tersimpan di browser yang kamu pakai. Centang
-              progres ikut tersimpan di akun hanya bila kamu login.
+              progres ikut tersimpan di akun hanya bila kamu masuk dengan Google.
               <Link href="/privasi" className="flex min-h-11 w-fit items-center underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-fokus">
                 Baca soal privasi
               </Link>
             </p>
           </section>
+        </div>
+
+        <div className="mt-8 border-t border-garis pt-8">
+          <PeragaanTandaTangan lembar={ditandatangani}>
+            <h2 className="font-extrabold text-balance">
+              Setelah dicetak, minta tanda tangan, paraf, dan stempel
+            </h2>
+          </PeragaanTandaTangan>
+          <p className="mt-6 text-sm text-pretty">
+            <strong>Minta paraf Sekjur (sekretaris jurusan)?</strong> Silakan bawa hard file
+            proposal atau skripsimu (naskah asli sesuai pedoman penulisan skripsi).
+          </p>
+        </div>
+
+        <div className="mt-8 border-t border-garis pt-8">
+          <PeragaanPengisian halaman={peragaan}>
+            <h2 className="font-extrabold text-balance">Contoh pengisian</h2>
+          </PeragaanPengisian>
         </div>
       </main>
 

@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { mulaiSinkron, useKeadaan } from "@/lib/sinkron";
 import { ambilTujuan } from "@/lib/tujuan";
 
-/** Dipasang di semua halaman karena tugas juga bisa dicentang dari luar Dashboard. */
+/** Dipasang di semua halaman karena tugas juga bisa dicentang dari luar Peta. */
 export function Sinkronisasi() {
   const router = useRouter();
   const { sedangMasuk, gagalMasuk } = useKeadaan();

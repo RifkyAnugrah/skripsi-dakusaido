@@ -40,14 +40,14 @@ export function RodaDashboard({ posSelesai }: { posSelesai: boolean }) {
   );
 }
 
-function tugasBerikut(centang: Centang) {
+export function tugasBerikut(centang: Centang) {
   const dunia = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
   const tugas = dunia?.tugas.find((t) => !centang[t.id]);
   const kode = tugas && posMilik(tugas.id);
   return { dunia, tugas, kode, pos: SEMUA_POS.find((x) => x.pos.kode === kode)?.pos };
 }
 
-/** Kartu paling atas di Dashboard: tugas berikutnya dan tombol untuk membukanya. */
+/** Kartu paling atas di Peta: tugas berikutnya dan tombol untuk membukanya. */
 export function KartuLanjutkan({ children }: { children: ReactNode }) {
   const centang = useCentang();
   const { selesai, persen } = hitungSemua(centang);

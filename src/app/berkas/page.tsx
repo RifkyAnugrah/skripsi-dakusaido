@@ -21,11 +21,8 @@ export default function Halaman() {
         <DaftarBerkas />
         <Kartu className="mt-5 p-4 sm:p-6">
           <h2 className="font-extrabold">Lembar konsultasi dan pengesahan</h2>
-          <p className="mt-1 mb-4 text-sm text-pretty text-redup">
-            Isi datanya di web ini, lalu simpan hasilnya sebagai PDF.
-          </p>
-          <TautanTombol href="/isi">
-            Isi lembar <IkonPanah />
+          <TautanTombol href="/isi" className="mt-3">
+            Buat lembar <IkonPanah />
           </TautanTombol>
         </Kartu>
       </main>

@@ -3,7 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { JUDUL_MAKS } from "@/lib/data";
-import { PRODI, type KodeProdi } from "@/lib/pejabat";
+import { menujuElemen } from "@/lib/gerak";
+import { PILIHAN_PRODI } from "@/lib/pejabat";
 import { ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import {
   DAFTAR_ACARA,
@@ -14,7 +15,6 @@ import {
   tautanWa,
   waktuMakassar,
   yangKosong,
-  type Acara,
   type JenisPesan,
   type PeranPesan,
   type RincianPesan,
@@ -24,7 +24,24 @@ import { IkonWa } from "./ikon";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen } from "./isian-dosen";
 import { Kartu } from "./kartu";
+import { Pilihan } from "./pilihan";
 import { gayaTombol, Tombol } from "./tombol";
+
+const PILIHAN_JENIS = JENIS_PESAN.map((j) => [j.kode, j.nama] as const);
+const PILIHAN_ACARA = DAFTAR_ACARA.map((a) => [a, a] as const);
+const PILIHAN_PERAN = Object.entries(NAMA_PERAN_PESAN).map(([k, n]) => [k as PeranPesan, n] as const);
+const PILIHAN_SAPAAN = [["Bapak", "Bapak"], ["Ibu", "Ibu"]] as const;
+
+/** Isian untuk tiap penanda di pesan, sesuai urutannya di halaman. */
+const ISIAN_PENANDA: [penanda: string, id: string][] = [
+  ["hari dan tanggal", "tanggal-acara"],
+  ["jam", "jam-acara"],
+  ["tempat atau tautan", "tempat-acara"],
+  ["nama", "nama"],
+  ["NIM", "nim"],
+  ["program studi", "prodi"],
+  ["judul skripsi", "judul"],
+];
 
 const MENIT = 60_000;
 
@@ -92,6 +109,13 @@ export function PesanDosen() {
     setSuntingan(undefined);
   };
 
+  function tunjukkanYangKurang() {
+    const isian = ISIAN_PENANDA.find(([penanda]) => kosong.includes(penanda));
+    // Datanya mungkin sedang diringkas di HP.
+    flushSync(() => setUbahDatamu(true));
+    if (isian) menujuElemen(document.getElementById(isian[1]));
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       <form
@@ -100,38 +124,22 @@ export function PesanDosen() {
       >
         <Bagian judul="Jenis pesan">
           <Baris id="jenis" label="Keperluan">
-            <select
+            <Pilihan
               id="jenis"
-              className={`${gayaIsian} h-12`}
-              value={jenis}
-              onChange={(e) => {
-                const baru = e.target.value as JenisPesan;
+              nilai={jenis}
+              opsi={PILIHAN_JENIS}
+              onPilih={(baru) => {
                 setJenis(baru);
                 // Peran Validator ikut terpilih bersama pesannya, dan dilepas saat pindah ke pesan lain.
                 if (baru === "validator") atur({ peran: "validator" });
                 else atur(jenis === "validator" && peran === "validator" ? { peran: AWAL.peran } : {});
               }}
-            >
-              {JENIS_PESAN.map((j) => (
-                <option key={j.kode} value={j.kode}>
-                  {j.nama}
-                </option>
-              ))}
-            </select>
+            />
           </Baris>
           {butuhJadwal && (
             <>
               <Baris id="acara" label="Acara">
-                <select
-                  id="acara"
-                  className={`${gayaIsian} h-12`}
-                  value={rincian.acara}
-                  onChange={(e) => atur({ acara: e.target.value as Acara })}
-                >
-                  {DAFTAR_ACARA.map((a) => (
-                    <option key={a}>{a}</option>
-                  ))}
-                </select>
+                <Pilihan id="acara" nilai={rincian.acara} opsi={PILIHAN_ACARA} onPilih={(acara) => atur({ acara })} />
               </Baris>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Baris id="tanggal-acara" label="Tanggal">
@@ -170,29 +178,10 @@ export function PesanDosen() {
           <Bagian judul="Dosen tujuan">
             <div className="grid grid-cols-2 gap-4">
               <Baris id="peran" label="Peran">
-                <select
-                  id="peran"
-                  className={`${gayaIsian} h-12`}
-                  value={peran}
-                  onChange={(e) => atur({ peran: e.target.value as PeranPesan })}
-                >
-                  {Object.entries(NAMA_PERAN_PESAN).map(([k, n]) => (
-                    <option key={k} value={k}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
+                <Pilihan id="peran" nilai={peran} opsi={PILIHAN_PERAN} onPilih={(p) => atur({ peran: p })} />
               </Baris>
               <Baris id="sapaan" label="Sapaan">
-                <select
-                  id="sapaan"
-                  className={`${gayaIsian} h-12`}
-                  value={rincian.sapaan}
-                  onChange={(e) => atur({ sapaan: e.target.value as RincianPesan["sapaan"] })}
-                >
-                  <option>Bapak</option>
-                  <option>Ibu</option>
-                </select>
+                <Pilihan id="sapaan" nilai={rincian.sapaan} opsi={PILIHAN_SAPAAN} onPilih={(sapaan) => atur({ sapaan })} />
               </Baris>
             </div>
             {/* Nama validator tidak disimpan, karena data dosen di sini juga dipakai lembar PDF. */}
@@ -245,19 +234,13 @@ export function PesanDosen() {
               </Baris>
             </div>
             <Baris id="prodi" label="Program studi">
-              <select
+              <Pilihan
                 id="prodi"
-                className={`${gayaIsian} h-12`}
-                value={data.prodi}
-                onChange={(e) => aturData({ prodi: e.target.value as KodeProdi | "" })}
-              >
-                <option value="">Pilih program studi</option>
-                {Object.entries(PRODI).map(([k, p]) => (
-                  <option key={k} value={k}>
-                    {p.nama}
-                  </option>
-                ))}
-              </select>
+                nilai={data.prodi}
+                opsi={PILIHAN_PRODI}
+                placeholder="Pilih program studi"
+                onPilih={(prodi) => aturData({ prodi })}
+              />
             </Baris>
             <Baris id="judul" label="Judul">
               <textarea
@@ -275,7 +258,6 @@ export function PesanDosen() {
 
       <Kartu className="min-w-0 content-start p-4 sm:p-6 lg:sticky lg:top-22 lg:self-start">
         <h2 className="font-extrabold">Pesanmu</h2>
-        <p className="mt-0.5 text-sm text-redup">Teksnya bisa kamu ubah.</p>
         <textarea
           aria-label="Isi pesan"
           className={`${gayaIsian} mt-4 min-h-96 resize-y leading-relaxed`}
@@ -305,20 +287,38 @@ export function PesanDosen() {
             rel="noopener noreferrer"
             className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} mt-4 w-full`}
           >
-            <IkonWa /> Buka di WhatsApp
+            <IkonWa /> Kirim ke WA
           </a>
         ) : (
-          <p role="status" className="mt-4 text-sm font-bold">
-            {kosong.length > 0
-              ? `Lengkapi dulu: ${kosong.join(", ")}.`
-              : "Isi pesan masih kosong."}
+          <>
+            <Tombol jenis="utama" ukuran="md" disabled aria-describedby="kelengkapan" className="mt-4 w-full">
+              <IkonWa /> Kirim ke WA
+            </Tombol>
+            <p id="kelengkapan" className="mt-3 text-center text-sm text-pretty text-redup">
+              {kosong.length > 0 ? (
+                <>
+                  Lengkapi {kosong.length} isian lagi: {kosong.join(", ")}.{" "}
+                  <button
+                    type="button"
+                    onClick={tunjukkanYangKurang}
+                    className="-my-3 min-h-11 cursor-pointer rounded px-1 font-extrabold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
+                  >
+                    Tunjukkan
+                  </button>
+                </>
+              ) : (
+                "Isi pesan masih kosong."
+              )}
+            </p>
+          </>
+        )}
+        {siap && (
+          <p className="mt-3 text-sm text-redup">
+            {tujuan
+              ? `Langsung terbuka ke ${tujuan.nama} (${tujuan.tampil}). Tinggal tekan kirim.`
+              : "Pilih kontak dosen di WhatsApp, lalu tekan kirim."}
           </p>
         )}
-        <p className="mt-3 text-sm text-redup">
-          {tujuan
-            ? `Langsung terbuka ke ${tujuan.nama} (${tujuan.tampil}). Tinggal tekan kirim.`
-            : "Pilih kontak dosen di WhatsApp, lalu tekan kirim."}
-        </p>
       </Kartu>
     </div>
   );

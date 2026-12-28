@@ -28,3 +28,5 @@ export const PRODI: Record<
     koordinator: { nama: "Abd. Rahman Patta, S.Kom., M.T., Ph.D.", nip: "198212152015041001" },
   },
 };
+
+export const PILIHAN_PRODI = Object.entries(PRODI).map(([kode, p]) => [kode as KodeProdi, p.nama] as const);

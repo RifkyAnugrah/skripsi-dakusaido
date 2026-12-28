@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAkun, type Akun } from "@/lib/progres";
-import { hapusProgresAkun, keluar, LOGIN_TERSEDIA, useKeadaan, useStatus, type Status } from "@/lib/sinkron";
+import { hapusProgresAkun, keluar, LOGIN_TERSEDIA, NAMA_MASUK, useKeadaan, useStatus, type Status } from "@/lib/sinkron";
 import { PilihTema } from "./pilih-tema";
 import { Popup, TombolTutup } from "./popup";
 import { TautanMasuk } from "./tautan-masuk";
@@ -68,7 +68,7 @@ function AkunSaya({ saatPindah }: { saatPindah: () => void }) {
           <Pemilik akun={akun} />
           {sesiHabis && (
             <TautanMasuk saatPindah={saatPindah} jenis="utama" ukuran="md">
-              Masuk lagi
+              {NAMA_MASUK}
             </TautanMasuk>
           )}
           <Tombol onClick={saatKeluar} disabled={sibuk} ukuran="md">
@@ -84,7 +84,7 @@ function AkunSaya({ saatPindah }: { saatPindah: () => void }) {
         <p className="text-sm text-redup">Menyatukan progresmu…</p>
       ) : (
         <TautanMasuk saatPindah={saatPindah} jenis="utama" ukuran="md" className="w-full">
-          Masuk dengan Google
+          {NAMA_MASUK}
         </TautanMasuk>
       )}
       <p role="status" className={`text-sm font-semibold text-pretty ${pesan ? "mt-3" : ""}`}>
@@ -94,7 +94,7 @@ function AkunSaya({ saatPindah }: { saatPindah: () => void }) {
   );
 }
 
-/** Ajakan di Dashboard; hilang setelah masuk, kecuali sesinya berakhir. */
+/** Ajakan di Peta; hilang setelah masuk, kecuali sesinya berakhir. */
 export function SimpanProgres() {
   const akun = useAkun();
   const { sedangMasuk, sesiHabis } = useKeadaan();
@@ -106,7 +106,7 @@ export function SimpanProgres() {
       </p>
     );
   }
-  return <TautanMasuk className="shrink-0 px-3! sm:px-4!">{akun ? "Masuk lagi" : "Simpan progresku"}</TautanMasuk>;
+  return <TautanMasuk className="shrink-0 px-3! sm:px-4!">{NAMA_MASUK}</TautanMasuk>;
 }
 
 function Pemilik({ akun }: { akun: Akun }) {
@@ -137,7 +137,7 @@ function Pemilik({ akun }: { akun: Akun }) {
         <p role="status" className="flex items-center gap-2 text-sm text-redup">
           <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${WARNA_STATUS[status]}`} />
           {status}
-          {sesiHabis && ", sesi login berakhir"}
+          {sesiHabis && ", sesi berakhir"}
         </p>
       </div>
     </div>

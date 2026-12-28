@@ -5,6 +5,7 @@ import { formatNip } from "@/lib/data";
 import { angkaNip, saringDosen } from "@/lib/dosen";
 import type { Pejabat } from "@/lib/pejabat";
 import { gayaIsian } from "./isian";
+import { gayaDaftarPilihan, gayaOpsi, gayaPanelPilihan, PanahPilihan } from "./pilihan";
 import { Tombol } from "./tombol";
 
 /**
@@ -132,24 +133,13 @@ export function PilihDosen({
           }}
           className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center text-redup hover:text-tinta"
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className={`size-5 transition-transform duration-200 ${buka ? "rotate-180" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <PanahPilihan buka={buka} />
         </button>
 
         <div
           ref={panel}
           hidden={!buka}
-          className="absolute inset-x-0 top-full z-10 mt-1.5 scroll-mb-64 overflow-hidden rounded-2xl border border-garis-tegas bg-kartu shadow-lg lg:scroll-mb-6"
+          className={gayaPanelPilihan}
         >
           <ul
             id={`${id}-daftar`}
@@ -157,7 +147,7 @@ export function PilihDosen({
             aria-label="Daftar dosen"
             // Menggulir dengan bilah gulir tidak boleh menutup daftar.
             onMouseDown={(e) => e.preventDefault()}
-            className="max-h-68 overflow-y-auto overscroll-contain p-1 empty:hidden"
+            className={gayaDaftarPilihan}
           >
             {hasil.map((d, i) => {
               const alasan = terpakai(d);
@@ -170,7 +160,7 @@ export function PilihDosen({
                 aria-disabled={!!alasan}
                 data-terpilih={d.nip === angkaNip(nipTerpilih)}
                 onClick={() => pilih(d)}
-                className="cursor-pointer rounded-xl px-3 py-2 not-aria-disabled:hover:bg-lembut aria-disabled:cursor-not-allowed aria-disabled:text-redup aria-selected:bg-lembut data-[terpilih=true]:bg-utama data-[terpilih=true]:text-atas-utama"
+                className={gayaOpsi}
               >
                 <span className="block font-semibold leading-snug">{d.nama}</span>
                 <span className="block text-sm tabular-nums opacity-75">

@@ -57,7 +57,7 @@ export function PeragaanTandaTangan({
           </button>
         )}
       </div>
-      <ul ref={daftar} className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
+      <ul ref={daftar} className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
         {lembar.map((l, i) => (
           <li key={l.kode} className="min-w-0">
             <div className="relative bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)]">

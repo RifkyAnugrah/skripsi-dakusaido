@@ -8,7 +8,7 @@ import { LogoKecil } from "./logo";
 import { PopupProfil, SimpanProgres } from "./profil";
 
 type Butir = { ke: string; nama: string; ikon: IkonMenu };
-const DASHBOARD: Butir = { ke: "/alur", nama: "Dashboard", ikon: "peta" };
+const PETA: Butir = { ke: "/alur", nama: "Peta", ikon: "peta" };
 const LEMBAR: Butir = { ke: "/isi", nama: "Lembar", ikon: "lembar" };
 const PESAN: Butir = { ke: "/pesan", nama: "Pesan", ikon: "pesan" };
 const BERKAS: Butir = { ke: "/berkas", nama: "Berkas", ikon: "map" };
@@ -69,7 +69,7 @@ export function IsiMenu({ jalur }: { jalur: string }) {
             {jalur === "/alur" && <SimpanProgres />}
             <nav aria-label="Menu utama" className="max-lg:hidden">
               <ul className="flex items-center gap-1">
-                {[DASHBOARD, LEMBAR, PESAN, BERKAS].map((m) => (
+                {[PETA, LEMBAR, PESAN, BERKAS].map((m) => (
                   <li key={m.ke}>
                     <Link href={m.ke} aria-current={aktif(m.ke)} className={gayaAtas}>
                       <IkonMenuUtama nama={m.ikon} aktif={!!aktif(m.ke)} ukuran={22} />
@@ -97,14 +97,14 @@ export function IsiMenu({ jalur }: { jalur: string }) {
       >
         <ul className="grid h-17 grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-3xl border border-garis-tegas bg-kartu px-1.5">
           {[LEMBAR, PESAN].map(bawah)}
-          <li className="h-full px-1">
-            <Link href={DASHBOARD.ke} aria-current={aktif(DASHBOARD.ke)} className={gayaBawah}>
+          <li className="h-full w-19 px-1">
+            <Link href={PETA.ke} aria-current={aktif(PETA.ke)} className={gayaBawah}>
               <span className="absolute -top-7.5 left-1/2 -translate-x-1/2">
                 <span className="timbul grid size-16 place-items-center rounded-full border-4 border-kartu bg-utama text-atas-utama [--tebal:5px]">
-                  <IkonMenuUtama nama={DASHBOARD.ikon} aktif={!!aktif(DASHBOARD.ke)} ukuran={28} />
+                  <IkonMenuUtama nama={PETA.ikon} aktif={!!aktif(PETA.ke)} ukuran={28} />
                 </span>
               </span>
-              {DASHBOARD.nama}
+              {PETA.nama}
             </Link>
           </li>
           {bawah(BERKAS)}

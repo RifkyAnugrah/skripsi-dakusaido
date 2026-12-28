@@ -32,7 +32,7 @@ export function Baris({
 }) {
   return (
     <div className="grid content-start gap-1.5">
-      <label htmlFor={id} className={labelTersembunyi ? "sr-only" : "text-sm font-bold text-tinta"}>
+      <label id={`${id}-label`} htmlFor={id} className={labelTersembunyi ? "sr-only" : "text-sm font-bold text-tinta"}>
         {label}
       </label>
       {children}

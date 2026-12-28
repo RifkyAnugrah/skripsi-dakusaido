@@ -69,7 +69,7 @@ export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; chi
       <div
         ref={panggung}
         aria-hidden
-        className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-10"
+        className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-10"
       >
         <FormulirTiruan adegan={adegan} selesai={waktu >= LAMA_MENGISI} />
         {/* Di HP cukup bagian atas lembar, supaya formulir dan lembarnya terlihat bersamaan. */}

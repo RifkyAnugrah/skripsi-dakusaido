@@ -31,3 +31,12 @@ export function putarRoda() {
   clearTimeout(jedaRoda);
   jedaRoda = setTimeout(() => delete document.documentElement.dataset.rodaMaju, 700);
 }
+
+/** Memfokuskan isian dan menggulirnya ke tengah layar. */
+export function menujuElemen(elemen: HTMLElement | null) {
+  elemen?.focus({ preventScroll: true });
+  elemen?.scrollIntoView({
+    block: "center",
+    behavior: window.matchMedia(KURANGI_GERAK).matches ? "auto" : "smooth",
+  });
+}

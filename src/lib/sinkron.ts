@@ -213,6 +213,9 @@ async function selesaikanMasuk() {
   aturKeadaan({ sedangMasuk: false, gagalMasuk: !berhasil });
 }
 
+/** Nama tombol masuk di semua halaman. */
+export const NAMA_MASUK = "Masuk dengan Google";
+
 /** Membuka halaman login Google. Salah bila gagal. */
 export async function masuk(): Promise<boolean> {
   aturKeadaan({ gagalMasuk: false });

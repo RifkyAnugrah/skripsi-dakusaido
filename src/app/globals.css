@@ -91,7 +91,7 @@ body {
 
 /* ---------- Tombol ---------- */
 
-/* Efek timbul: hanya untuk tombol utama, pos di peta, dan tombol bulat Dashboard. */
+/* Efek timbul: hanya untuk tombol utama, pos di peta, dan tombol bulat Peta. */
 @utility timbul {
   --tebal: 4px;
   --bibir: var(--color-utama-bibir);
@@ -531,42 +531,6 @@ body {
   }
 }
 
-.roda-beranda {
-  --u: 2.2px;
-  --x: 35px;
-  --y: 40px;
-  --arah: 98deg;
-
-  @media (width >= 64rem) {
-    --u: 5px;
-    --x: 12%;
-    --y: 104px;
-    --arah: 125deg;
-  }
-}
-
-/* Naik dari bawah sambil berputar; `--mulai` sebanding jumlah giginya supaya tetap mengait. */
-.roda-naik {
-  animation: roda-naik 1.1s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
-
-  & .roda {
-    animation: roda-masuk 1.1s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
-  }
-}
-
-@keyframes roda-naik {
-  from {
-    opacity: 0;
-    transform: translateY(5rem);
-  }
-}
-
-@keyframes roda-masuk {
-  from {
-    rotate: var(--mulai);
-  }
-}
-
 /* ---------- Gerakan saat ada aksi ---------- */
 
 /* Garis centang tergambar dari kiri ke kanan. */
@@ -849,7 +813,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .roda,
-  .roda-naik,
   .ikon-roda {
     animation: none !important;
     transition: none !important;

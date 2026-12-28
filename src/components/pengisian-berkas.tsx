@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { BULAN, JUDUL_MAKS, type Kolom } from "@/lib/data";
 import { cariLembar, PENJELASAN_VALIDASI, type KodeLembar, type Lembar } from "@/lib/lembar";
+import { menujuElemen } from "@/lib/gerak";
 import { buatPdf, muatAset, type Aset } from "@/lib/pdf";
-import { JURUSAN, KETUA_JURUSAN, PRODI, type KodeProdi } from "@/lib/pejabat";
+import { JURUSAN, KETUA_JURUSAN, PILIHAN_PRODI, PRODI } from "@/lib/pejabat";
 import { kosongkanData, ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import {
   bertanggal,
@@ -27,8 +28,12 @@ import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
+import { Pilihan } from "./pilihan";
 import { Tombol } from "./tombol";
 import { TumpukanKertas } from "./tumpukan-kertas";
+
+const PILIHAN_TANGGAL = Array.from({ length: 31 }, (_, i) => [`${i + 1}`, `${i + 1}`] as const);
+const PILIHAN_BULAN = BULAN.map((b, i) => [`${i + 1}`, b] as const);
 
 /** Bulan dan tahun tercetak di baris yang sama dengan tanggal. */
 const keKolom = (id: string) => (id === "bulan" || id === "tahun" ? "tanggal" : id) as Kolom;
@@ -37,12 +42,7 @@ const keKolom = (id: string) => (id === "bulan" || id === "tahun" ? "tanggal" : 
 const elemenKolom = (id: string) =>
   document.getElementById(id) ?? document.getElementById(id.replace("Nip", "Nama"));
 
-function menujuKolom(id: string) {
-  const elemen = elemenKolom(id);
-  const tanpaGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  elemen?.focus({ preventScroll: true });
-  elemen?.scrollIntoView({ block: "center", behavior: tanpaGerak ? "auto" : "smooth" });
-}
+const menujuKolom = (id: string) => menujuElemen(elemenKolom(id));
 
 export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const data = useDataBerkas();
@@ -178,8 +178,6 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   const kelompokDosen = [
     {
       judul: "Dosen pembimbing",
-      keterangan:
-        "Cari dan pilih dari daftar, NIP terisi sendiri. Atau tulis manual nama dan NIP-nya.",
       isi: peran.filter((p) => p.startsWith("pembimbing")),
     },
     {
@@ -191,7 +189,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     },
     {
       judul: "Dosen validator",
-      keterangan: "Satu rangkap untuk tiap validator. Cari dari daftar, atau tulis manual nama dan NIP-nya.",
+      keterangan: "Satu rangkap untuk tiap validator.",
       isi: validasi ? peran : [],
     },
   ].filter((k) => k.isi.length > 0);
@@ -243,25 +241,20 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           }}
         >
           <div className="grid gap-5">
-            <PilihLembar kode={kode} ukur={aset?.ukur} onPilih={pilihLembar} />
-            <PenjelasanLembar lembar={lembar} ukur={aset?.ukur} />
-            {(validasi || lembar.kode.endsWith("-hasil")) && (
-              <aside className="rounded-2xl border border-garis bg-kartu p-4 text-sm">
-                <h3 className="font-extrabold">Tentang validasi</h3>
-                <p className="mt-1 text-pretty">{PENJELASAN_VALIDASI}</p>
-                {validasi ? (
-                  <p className="mt-2 text-pretty">
-                    {lembar.format === "lembar"
-                      ? "Bagian Tujuan dan Penilaian di lembar ini sengaja dikosongkan. Pakai Simpan Word, lalu isi sendiri sesuai instrumenmu."
-                      : "Isi penilaian di lembar ini sudah tetap. Kalau ada yang perlu diubah, pakai Simpan Word."}
-                  </p>
-                ) : (
-                  <Tombol className="mt-3" onClick={() => pilihLembar("validasi-sistem")}>
-                    Buat lembar validasi
-                  </Tombol>
-                )}
-              </aside>
-            )}
+            <PilihLembar kode={kode} onPilih={pilihLembar} />
+            <PenjelasanLembar lembar={lembar} ukur={aset?.ukur}>
+              {(validasi || lembar.kode.endsWith("-hasil")) && (
+                <div className="mt-4 text-sm">
+                  <h3 className="font-extrabold">Tentang validasi</h3>
+                  <p className="mt-1 text-pretty">{PENJELASAN_VALIDASI}</p>
+                  {!validasi && (
+                    <Tombol className="mt-3" onClick={() => pilihLembar("validasi-sistem")}>
+                      Buat lembar validasi
+                    </Tombol>
+                  )}
+                </div>
+              )}
+            </PenjelasanLembar>
           </div>
 
           <Bagian judul="Data mahasiswa">
@@ -303,23 +296,15 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     : undefined
                 }
               >
-                <select
+                <Pilihan
                   id="prodi"
-                  className={`${gayaIsian} h-12`}
-                  value={data.prodi}
-                  aria-invalid={!!galat.prodi}
-                  aria-describedby={
-                    galat.prodi || (pengesahan && data.prodi) ? "prodi-pesan" : undefined
-                  }
-                  onChange={(e) => ubahData({ prodi: e.target.value as KodeProdi | "" })}
-                >
-                  <option value="">Pilih program studi</option>
-                  {Object.entries(PRODI).map(([k, p]) => (
-                    <option key={k} value={k}>
-                      {p.nama}
-                    </option>
-                  ))}
-                </select>
+                  nilai={data.prodi}
+                  opsi={PILIHAN_PRODI}
+                  placeholder="Pilih program studi"
+                  salah={!!galat.prodi}
+                  idPesan={galat.prodi || (pengesahan && data.prodi) ? "prodi-pesan" : undefined}
+                  onPilih={(prodi) => ubahData({ prodi })}
+                />
               </Baris>
             )}
             <Baris id="judul" label="Judul" galat={galat.judul}>
@@ -343,7 +328,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
 
           {kelompokDosen.map(({ judul, keterangan, isi }) => (
             <Bagian key={judul} judul={judul}>
-              <p className="text-sm text-redup">{keterangan}</p>
+              {keterangan && <p className="text-sm text-redup">{keterangan}</p>}
               {isi.map((p) => (
                 <IsianDosen
                   key={`${p}-${versiDosen}`}
@@ -361,37 +346,25 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           {bertanggal(lembar) && (
             <Bagian judul={validasi ? "Tanggal validasi" : "Tanggal pengesahan"}>
               {/* Tanggal dan bulan tidak boleh lebih sempit dari isinya, supaya "September" utuh. */}
-              <div className="grid grid-cols-[minmax(max-content,1fr)_minmax(max-content,1.7fr)_minmax(0,1.1fr)] gap-3 max-[22rem]:grid-cols-[1fr_1.7fr] max-[22rem]:*:last:col-span-2 sm:max-w-md">
+              <div className="grid grid-cols-[minmax(5.25rem,1fr)_minmax(9.5rem,1.7fr)_minmax(0,1.1fr)] gap-3 max-[22rem]:grid-cols-[1fr_1.7fr] max-[22rem]:*:last:col-span-2 sm:max-w-md">
                 <Baris id="tanggal" label="Tanggal">
-                  <select
+                  <Pilihan
                     id="tanggal"
-                    className={`${gayaIsian} h-12`}
-                    value={data.tanggal}
-                    aria-invalid={!!galat.tanggal}
-                    aria-describedby={galat.tanggal ? "tanggal-galat" : undefined}
-                    onChange={(e) => ubahData({ tanggal: e.target.value })}
-                  >
-                    {Array.from({ length: 31 }, (_, i) => (
-                      <option key={i} value={i + 1}>
-                        {i + 1}
-                      </option>
-                    ))}
-                  </select>
+                    nilai={data.tanggal}
+                    opsi={PILIHAN_TANGGAL}
+                    salah={!!galat.tanggal}
+                    idPesan={galat.tanggal ? "tanggal-galat" : undefined}
+                    onPilih={(tanggal) => ubahData({ tanggal })}
+                  />
                 </Baris>
                 <Baris id="bulan" label="Bulan">
-                  <select
+                  <Pilihan
                     id="bulan"
-                    className={`${gayaIsian} h-12`}
-                    value={data.bulan}
-                    aria-invalid={!!galat.tanggal}
-                    onChange={(e) => ubahData({ bulan: e.target.value })}
-                  >
-                    {BULAN.map((b, i) => (
-                      <option key={b} value={i + 1}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
+                    nilai={data.bulan}
+                    opsi={PILIHAN_BULAN}
+                    salah={!!galat.tanggal}
+                    onPilih={(bulan) => ubahData({ bulan })}
+                  />
                 </Baris>
                 <Baris id="tahun" label="Tahun">
                   <input
@@ -411,6 +384,14 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 </p>
               )}
             </Bagian>
+          )}
+
+          {validasi && (
+            <p className="text-sm text-pretty">
+              {lembar.format === "lembar"
+                ? "Bagian Tujuan dan Penilaian di lembar ini sengaja dikosongkan. Pakai Simpan Word, lalu isi sendiri sesuai instrumenmu."
+                : "Isi penilaian di lembar ini sudah tetap. Kalau ada yang perlu diubah, pakai Simpan Word."}
+            </p>
           )}
 
           <div className="border-t border-garis pt-5 text-sm text-redup">

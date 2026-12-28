@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAkun } from "@/lib/progres";
-import { LOGIN_TERSEDIA, masuk, useKeadaan } from "@/lib/sinkron";
+import { LOGIN_TERSEDIA, masuk, NAMA_MASUK, useKeadaan } from "@/lib/sinkron";
 import { simpanTujuan, tujuanDariAlamat } from "@/lib/tujuan";
 import { TautanTombol, Tombol } from "./tombol";
 
@@ -55,7 +55,7 @@ export function HalamanMasuk() {
   }
 
   const pesan = !LOGIN_TERSEDIA
-    ? "Login belum tersedia di sini."
+    ? `${NAMA_MASUK} belum tersedia di sini.`
     : gagalBuka
       ? "Halaman Google belum bisa dibuka. Periksa internetmu, lalu coba lagi."
       : gagalMasuk && !memuat
@@ -86,7 +86,7 @@ export function HalamanMasuk() {
             <LogoGoogle />
           )}
         </span>
-        {memuat ? "Membuka Google…" : "Masuk dengan Google"}
+        {memuat ? "Membuka Google…" : NAMA_MASUK}
       </Tombol>
       <div className="mt-6 grid gap-3 border-t border-garis pt-4">
         <p className="text-center text-xs text-balance text-redup">

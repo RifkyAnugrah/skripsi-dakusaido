@@ -7,7 +7,7 @@ Proyek ini dikembangkan dari [Sistem Administrasi Skripsi JTIK](https://github.c
 - **Alur**: daftar tugas skripsi dari pengajuan judul sampai pengambilan ijazah, bisa dicentang.
 - **Progres**: persentase kemajuan dan tugas berikutnya. Login Google opsional supaya centang tersimpan di akun.
 - **Pesan**: penyusun pesan WhatsApp untuk dosen.
-- **Berkas**: unduhan formulir, panduan, dan background seminar.
+- **Berkas**: unduhan formulir, panduan, dan gambar latar seminar.
 - Menu utama di semua halaman.
 
 ## Menjalankan
@@ -43,7 +43,7 @@ Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas 
 
 ## Halaman
 
-- `/` halaman selamat datang.
+- `/` beranda: tombol ke `/isi`, langkah berikutnya bagi yang sudah punya progres, dan cuplikan peta.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
 - `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.
@@ -104,7 +104,7 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | --- | --- |
 | Ganti ketua jurusan atau koordinator prodi | `src/lib/pejabat.ts` |
 | Tambah atau perbaiki dosen di daftar, ganti tautan data dosen | `src/lib/dosen.ts` |
-| Ubah teks halaman selamat datang | `src/app/page.tsx` |
+| Ubah teks beranda | `src/app/page.tsx` |
 | Ubah contoh data dan urutan animasi pengisian | `src/lib/contoh.ts` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |

@@ -39,9 +39,8 @@ export function TandaiSelesai({ kode }: { kode: KodeLembar }) {
     return () => clearTimeout(jeda);
   }, [bisaUrung]);
 
-  if (!asal) return null;
   // Lembarnya bisa diganti di halaman ini, jadi tugasnya mengikuti lembar yang baru dibuat.
-  const tugas = asal.lembar?.includes(kode) ? asal : SEMUA_TUGAS.find((t) => t.lembar?.includes(kode));
+  const tugas = asal?.lembar?.includes(kode) ? asal : SEMUA_TUGAS.find((t) => t.lembar?.includes(kode));
   if (!tugas) return null;
   const selesai = !!centang[tugas.id];
 

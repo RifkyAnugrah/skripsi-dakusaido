@@ -2,35 +2,36 @@
 
 import Link from "next/link";
 import { DUNIA } from "@/lib/alur";
-import { hitungSemua, hitungTahap, posBerikut, useCentang } from "@/lib/progres";
-import { IkonPanah } from "./ikon";
+import { hitungSemua, hitungTahap, useCentang } from "@/lib/progres";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
 import { gayaKartu } from "./kartu";
+import { tugasBerikut } from "./ringkasan-progres";
 import { TautanTombol } from "./tombol";
 
-/** Pengguna baru memulai dari pos pertama; yang sudah punya centang kembali ke Dashboard. */
-export function TombolMulai() {
+/** Tampil di atas Beranda bagi yang sudah punya progres, baik sudah masuk maupun belum. */
+export function LangkahBerikut() {
   const centang = useCentang();
   const { selesai, persen } = hitungSemua(centang);
-  const berikut = posBerikut(centang);
+  const { tugas, kode, pos } = tugasBerikut(centang);
+  if (selesai === 0 || !tugas) return null;
   return (
-    <TautanTombol
-      href={selesai === 0 && berikut ? `/alur#${berikut.pos.kode}` : "/alur"}
-      jenis="utama"
-      ukuran="lg"
-      className="gap-3!"
+    <section
+      aria-labelledby="judul-langkah"
+      className="mb-6 flex items-center justify-between gap-4 border-b border-garis pb-5"
     >
-      <span>
-        {selesai === 0 ? "Mulai dari judul" : berikut ? "Lanjutkan" : "Lihat petamu"}
-        {selesai > 0 && (
-          <span className="block text-sm font-semibold">
-            {berikut && `${berikut.pos.nama} · `}
-            {persen}% selesai
-          </span>
-        )}
-      </span>
-      <IkonPanah />
-    </TautanTombol>
+      <div className="min-w-0">
+        <h2 id="judul-langkah" className="text-sm font-bold text-tautan">
+          Langkah berikutnya
+        </h2>
+        <p className="mt-0.5 leading-snug font-extrabold text-balance">{tugas.judul}</p>
+        <p className="mt-0.5 text-sm text-redup">
+          {pos?.nama} · {persen}% selesai
+        </p>
+      </div>
+      <TautanTombol href={`/alur#${kode}`} className="shrink-0">
+        Buka
+      </TautanTombol>
+    </section>
   );
 }
 
@@ -39,8 +40,8 @@ export function CuplikanPeta() {
   const centang = useCentang();
   const kini = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
   return (
-    <nav aria-label="Enam tahap di peta" className={`${gayaKartu} mx-auto max-w-5xl px-2 py-6 sm:px-6`}>
-      <ol className="grid grid-cols-3 gap-y-6 lg:grid-cols-6">
+    <nav aria-label="Enam tahap di peta" className={`${gayaKartu} px-2 py-4 sm:px-6`}>
+      <ol className="grid grid-cols-3 gap-y-4 lg:grid-cols-6">
         {DUNIA.map((d, i) => {
           const { tuntas } = hitungTahap(d, centang);
           return (
@@ -48,7 +49,7 @@ export function CuplikanPeta() {
               {i < DUNIA.length - 1 && (
                 <span
                   aria-hidden
-                  className={`absolute top-7 left-full flex -translate-x-1/2 gap-1.5 sm:top-9 ${i === 2 ? "max-lg:hidden" : ""}`}
+                  className={`absolute top-5 left-full flex -translate-x-1/2 gap-1.5 ${i === 2 ? "max-lg:hidden" : ""}`}
                 >
                   {[1, 2].map((n) => (
                     <span key={n} className={`size-2 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`} />
@@ -57,17 +58,17 @@ export function CuplikanPeta() {
               )}
               <Link
                 href={`/alur#${d.kode}`}
-                className="group flex flex-col items-center gap-3 rounded-2xl px-1 pb-1 text-center focus-visible:outline-3 focus-visible:outline-fokus"
+                className="group flex flex-col items-center gap-2.5 rounded-2xl px-1 pb-1 text-center focus-visible:outline-3 focus-visible:outline-fokus"
               >
                 <span
-                  className={`timbul grid size-16 place-items-center rounded-full [--tebal:6px] sm:size-20 ${
+                  className={`timbul grid size-12 place-items-center rounded-full [--tebal:4px] ${
                     tuntas ? "pos-selesai" : d === kini ? "pos-berikut" : "pos-lain"
                   }`}
                 >
                   {tuntas ? (
-                    <IkonCentang className="size-8" />
+                    <IkonCentang className="size-6" />
                   ) : (
-                    <IkonPosPeta nama={IKON_TAHAP[d.kode]} aktif={d === kini} className="size-7 sm:size-8" />
+                    <IkonPosPeta nama={IKON_TAHAP[d.kode]} aktif={d === kini} className="size-6" />
                   )}
                 </span>
                 <span className="text-sm leading-tight font-extrabold group-hover:underline">

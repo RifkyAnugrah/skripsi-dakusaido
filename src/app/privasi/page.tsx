@@ -13,21 +13,21 @@ const tautan = "text-tautan underline underline-offset-4 focus-visible:outline-3
 const BAGIAN: [string, ReactNode][] = [
   [
     "Yang tetap di browsermu",
-    "Nama, NIM, judul, nama dosen, dan isian lembar lainnya hanya tersimpan di browser yang kamu pakai. PDF juga dibuat di sana. Semua itu tidak dikirim ke server kami, baik kamu login maupun tidak.",
+    "Nama, NIM, judul, nama dosen, dan isian lembar lainnya hanya tersimpan di browser yang kamu pakai. PDF juga dibuat di sana. Semua itu tidak dikirim ke server kami, baik kamu masuk dengan Google maupun tidak.",
   ],
   [
-    "Tanpa login",
+    "Tanpa akun",
     "Semua fitur bisa dipakai. Centang progres hanya tersimpan di browser ini.",
   ],
   [
-    "Kalau kamu login",
+    "Kalau kamu masuk dengan Google",
     "Kami menyimpan nama, email, dan foto profil dari akun Google-mu, serta tugas yang kamu centang dan waktu perubahannya. Gunanya hanya supaya progresmu bisa dibuka di perangkat lain. Data ini disimpan di Supabase, yang juga mencatat data teknis seperti alamat IP. Pengguna lain tidak bisa membukanya.",
   ],
   [
     "Keluar dan menghapus",
     <>
       Saat kamu keluar, salinan centang di browser itu dihapus, sedangkan yang di akun tetap ada. Untuk
-      menghapus yang di akun, login lalu tekan &ldquo;Hapus progres di akun&rdquo; di menu Profil.
+      menghapus yang di akun, masuk dengan Google lalu tekan &ldquo;Hapus progres di akun&rdquo; di menu Profil.
       Tombol itu tidak menghapus nama, email, dan foto profilmu. Untuk menghapusnya juga, hubungi
       Admin Dakusaido di Instagram{" "}
       <a

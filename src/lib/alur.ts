@@ -542,7 +542,7 @@ export const ALUR: Tahap[] = [
     tugas: [
       {
         id: "wisuda-registrasi",
-        judul: "Registrasi wisuda online",
+        judul: "Registrasi wisuda daring",
         tautan: { label: "Buka registrasi wisuda", url: "https://registrasi.unm.ac.id/wisuda/" },
       },
       { id: "wisuda-cetak", judul: "Cetak bukti registrasi (2 rangkap)" },
@@ -1016,7 +1016,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
     },
     {
       kode: "sebar-unggah",
-      nama: "Unggah Online",
+      nama: "Unggah Daring",
       ikon: "unggah",
       tugas: [
         "sebar-eskripsi",

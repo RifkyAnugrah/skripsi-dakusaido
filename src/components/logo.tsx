@@ -1,14 +1,14 @@
 import Image from "next/image";
 import logoDakusaido from "@/gambar/logo-dakusaido.png";
 
-/** Logo besar di kepala halaman; `className` mengatur lebarnya. */
+/** Logo besar di halaman masuk; `className` mengatur lebarnya. */
 export function LogoGabungan({ className = "" }: { className?: string }) {
   return (
     <Image
       src={logoDakusaido}
       alt="Logo Dakusaido"
       loading="eager"
-      sizes="(min-width: 40rem) 20rem, 14rem"
+      sizes="11rem"
       className={`masuk-logo mx-auto h-auto ${className}`}
     />
   );
