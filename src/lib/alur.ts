@@ -1,0 +1,568 @@
+import type { KodeLembar } from "./lembar";
+
+export type Tugas = {
+  /** Kunci penyimpanan centang. Jangan diubah setelah web dipakai, supaya centang lama tidak hilang. */
+  id: string;
+  judul: string;
+  catatan?: string;
+  langkah?: string[];
+  berkas?: string[];
+  /** Lembar di web ini yang bisa langsung diisi untuk tugas tersebut. */
+  lembar?: KodeLembar[];
+  tautan?: { label: string; url: string };
+};
+
+export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
+
+const MY_SAMS = { label: "Buka MY SAMS", url: "https://my-sams.ftunm.com/login" };
+const PUSTAKA = { label: "Buka lib.unm.ac.id", url: "https://lib.unm.ac.id/" };
+const SIMAWA = { label: "Buka SIMAWA", url: "https://simawa.unm.ac.id/" };
+
+/** Urutan di sini adalah urutan yang tampil di web. */
+export const ALUR: Tahap[] = [
+  {
+    kode: "judul",
+    nama: "Pengajuan Judul",
+    keterangan: "Dari mencari judul sampai SK pembimbing terbit.",
+    tugas: [
+      { id: "judul-formulir", judul: "Isi formulir pengajuan judul" },
+      { id: "judul-konsultasi", judul: "Konsultasikan judul ke Pembimbing Akademik" },
+      { id: "judul-acc", judul: "Judul disetujui Pembimbing Akademik" },
+      {
+        id: "judul-akun-simpel",
+        judul: "Minta akun SIMPEL JTIK",
+        langkah: [
+          "Di MY SAMS, pilih Layanan Lainnya.",
+          "Tulis keperluan, nama, NIM, dosen PA, dan prodi.",
+          "Lampirkan KTM dalam bentuk PDF.",
+        ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "judul-unggah",
+        judul: "Unggah formulir judul ke SIMPEL",
+        catatan: "Pakai hasil scan yang sudah ditandatangani. Hasilnya biasanya keluar sekitar sepekan.",
+      },
+      {
+        id: "judul-sk",
+        judul: "Unduh SK Pembimbing",
+        catatan: "Tersedia di MY SAMS, bagian layanan skripsi/TA.",
+        tautan: MY_SAMS,
+      },
+    ],
+  },
+  {
+    kode: "proposal",
+    nama: "Seminar Proposal",
+    keterangan: "Menyusun Bab I–III, bimbingan, lalu seminar.",
+    tugas: [
+      { id: "proposal-naskah", judul: "Susun Bab I sampai Bab III" },
+      {
+        id: "proposal-krs",
+        judul: "Cetak KRS yang memuat skripsi",
+        catatan: "Harus sudah ditandatangani Pembimbing Akademik.",
+      },
+      { id: "proposal-cetak-sk", judul: "Cetak SK Pembimbing" },
+      {
+        id: "proposal-lembar-konsultasi",
+        judul: "Siapkan lembar konsultasi proposal",
+        catatan: "Satu lembar untuk tiap pembimbing.",
+        lembar: ["konsultasi-proposal"],
+      },
+      {
+        id: "proposal-lembar-pengesahan",
+        judul: "Siapkan lembar pengesahan proposal",
+        lembar: ["pengesahan-proposal"],
+      },
+      {
+        id: "proposal-bimbingan-2",
+        judul: "Bimbingan dengan Pembimbing II",
+        catatan: "Minta tanda tangan pengesahan saat proposal sudah disetujui.",
+        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal"],
+      },
+      { id: "proposal-acc-2", judul: "Proposal disetujui Pembimbing II" },
+      {
+        id: "proposal-bimbingan-1",
+        judul: "Bimbingan dengan Pembimbing I",
+        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal", "KRS"],
+      },
+      { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
+      {
+        id: "proposal-ikut-seminar",
+        judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
+        catatan: "Ajukan pertanyaan dan simpan tangkapan layar saat angkat tangan sebagai bukti.",
+      },
+      { id: "proposal-ppt", judul: "Buat PPT seminar proposal" },
+      {
+        id: "proposal-daftar",
+        judul: "Daftar seminar proposal",
+        langkah: [
+          "Di MY SAMS, pilih Daftar Seminar Proposal.",
+          "Tulis nama, NIM, judul, serta nama pembimbing dan penguji.",
+          "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+        ],
+        berkas: [
+          "SK Pembimbing",
+          "Lembar pengesahan proposal",
+          "Lembar konsultasi Pembimbing I dan II",
+          "Bukti mengikuti 5 seminar proposal",
+        ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "proposal-undangan",
+        judul: "Unduh undangan dan berita acara seminar",
+        catatan: "Diberikan admin setelah pendaftaran diterima.",
+      },
+      {
+        id: "proposal-hubungi-dosen",
+        judul: "Kabari pembimbing dan penguji",
+        catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
+      },
+      { id: "proposal-cetak-berita-acara", judul: "Cetak berita acara seminar proposal" },
+      {
+        id: "proposal-rekap",
+        judul: "Siapkan lembar rekap saran untuk penguji",
+        lembar: ["rekap-proposal"],
+      },
+      {
+        id: "proposal-ttd-berita-acara",
+        judul: "Lengkapi nilai dan tanda tangan berita acara",
+        catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
+      },
+      {
+        id: "proposal-unggah-berita-acara",
+        judul: "Unggah berita acara seminar proposal",
+        langkah: [
+          "Di MY SAMS, pilih Layanan Lainnya.",
+          "Tulis nama, NIM, judul, dan tujuan pengajuan.",
+          "Unggah scan berita acara.",
+        ],
+        tautan: MY_SAMS,
+      },
+    ],
+  },
+  {
+    kode: "hasil",
+    nama: "Seminar Hasil",
+    keterangan: "Revisi proposal, penelitian, berkas finalisasi, lalu seminar.",
+    tugas: [
+      {
+        id: "hasil-lembar-revisi",
+        judul: "Siapkan lembar pengesahan revisi proposal",
+        lembar: ["revisi-proposal"],
+      },
+      {
+        id: "hasil-bimbingan-penguji",
+        judul: "Bimbingan revisi dengan Penguji I dan II",
+        berkas: ["Naskah", "Lembar pengesahan revisi proposal"],
+      },
+      { id: "hasil-acc-penguji", judul: "Revisi proposal disetujui kedua penguji" },
+      {
+        id: "hasil-lembar-validator",
+        judul: "Urus lembar validator",
+        catatan: "Diurus lewat sekretaris jurusan.",
+      },
+      {
+        id: "hasil-minta-validator",
+        judul: "Ajukan permintaan validator instrumen",
+        langkah: [
+          "Di MY SAMS, pilih layanan Permintaan Validator.",
+          "Tulis bahwa validator diperlukan untuk instrumen.",
+          "Unggah berkas wajib dalam satu PDF.",
+        ],
+        berkas: ["Lembar validator", "Lembar pengesahan revisi proposal"],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "hasil-izin",
+        judul: "Urus surat izin penelitian",
+        langkah: [
+          "Di MY SAMS, pilih Surat Izin Penelitian.",
+          "Tulis nama, NIM, serta tempat dan alamat penelitian.",
+          "Unggah lembar pengesahan revisi proposal.",
+        ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "hasil-izin-provinsi",
+        judul: "Urus izin penelitian provinsi (bila perlu)",
+        catatan:
+          "Untuk penelitian di luar kampus. Tautan ini berlaku di Sulawesi Selatan; provinsi lain punya situs sendiri. Centang saja bila tidak diperlukan.",
+        langkah: [
+          "Daftar atau masuk, lalu lengkapi data diri.",
+          "Buat permohonan izin dan isi data penelitian.",
+          "Unggah surat izin dari kampus dan proposal, lalu kirim.",
+        ],
+        tautan: { label: "Buka situs izin penelitian", url: "https://izin-penelitian.sulselprov.go.id/" },
+      },
+      { id: "hasil-naskah", judul: "Lakukan penelitian dan susun Bab IV–V" },
+      {
+        id: "hasil-selesai-meneliti",
+        judul: "Urus surat keterangan selesai meneliti",
+        langkah: [
+          "Di MY SAMS, pilih Surat Keterangan Selesai Meneliti.",
+          "Tulis judul penelitian dan keterangan bahwa penelitian selesai.",
+          "Unggah surat izin penelitian.",
+        ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "hasil-lembar-konsultasi",
+        judul: "Siapkan lembar konsultasi hasil penelitian",
+        catatan: "Satu lembar untuk tiap pembimbing.",
+        lembar: ["konsultasi-hasil"],
+      },
+      {
+        id: "hasil-lembar-pengesahan",
+        judul: "Siapkan lembar pengesahan hasil penelitian",
+        lembar: ["pengesahan-hasil"],
+      },
+      {
+        id: "hasil-bimbingan-pembimbing",
+        judul: "Bimbingan hasil dengan Pembimbing I dan II",
+        berkas: [
+          "Naskah",
+          "Lembar konsultasi",
+          "Lembar pengesahan revisi proposal",
+          "Lembar pengesahan hasil penelitian",
+        ],
+      },
+      { id: "hasil-acc-pembimbing", judul: "Hasil penelitian disetujui kedua pembimbing" },
+      {
+        id: "hasil-ikut-seminar",
+        judul: "Ikuti 5 seminar hasil mahasiswa JTIK",
+        catatan: "Simpan tangkapan layar saat angkat tangan sebagai bukti.",
+      },
+      {
+        id: "hasil-plagiarisme",
+        judul: "Urus surat keterangan cek plagiarisme",
+        catatan: "Tanyakan petugas, biaya, dan batas persentasenya ke admin jurusan.",
+      },
+      {
+        id: "hasil-finalisasi-awal",
+        judul: "Ajukan finalisasi nilai awal",
+        catatan: "Pastikan jumlah SKS yang lulus sudah memenuhi syarat jurusan.",
+        langkah: [
+          "Di MY SAMS, pilih Finalisasi Nilai Awal.",
+          "Tulis permohonan beserta nama, NIM, dan prodi.",
+          "Unggah lembar pengesahan hasil penelitian.",
+        ],
+        tautan: MY_SAMS,
+      },
+      { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)" },
+      {
+        id: "hasil-foto",
+        judul: "Cetak pas foto 3x4 memakai jas",
+        catatan:
+          "1 lembar latar merah dan 4 lembar hitam putih. Dipakai juga untuk berkas wisuda dan ijazah.",
+      },
+      { id: "hasil-bebas-lab", judul: "Urus bebas laboratorium JTIK" },
+      {
+        id: "hasil-buku",
+        judul: "Siapkan 2 buku untuk perpustakaan",
+        catatan:
+          "Satu buku TIK yang sesuai topik skripsi untuk perpustakaan JTIK, satu untuk perpustakaan fakultas. Tanyakan syarat terbitan dan judul yang tidak diterima.",
+      },
+      { id: "hasil-map", judul: "Beli 2 map merah di Menara Phinisi" },
+      { id: "hasil-pustaka-jtik", judul: "Urus bebas pustaka JTIK", catatan: "Bawa buku TIK yang sudah disiapkan." },
+      {
+        id: "hasil-pustaka-ft",
+        judul: "Urus bebas pustaka Fakultas Teknik",
+        berkas: ["Buku", "1 pas foto latar merah", "Berkas dari perpustakaan JTIK"],
+      },
+      {
+        id: "hasil-pustaka-unm",
+        judul: "Ajukan bebas pustaka UNM",
+        catatan: "Masuk dengan akun SIA. Prosesnya sekitar 1–2 hari kerja.",
+        langkah: ["Buka menu Bebas Pustaka.", "Pilih pengajuan surat keterangan.", "Isi formulir, lalu ajukan."],
+        tautan: PUSTAKA,
+      },
+      { id: "hasil-cetak-pustaka", judul: "Cetak bebas pustaka UNM (3 rangkap)" },
+      {
+        id: "hasil-simawa",
+        judul: "Isi permohonan tugas akhir di SIMAWA",
+        langkah: ["Masuk ke SIMAWA.", "Buka menu Permohonan Tugas Akhir.", "Isi formulir, lalu simpan."],
+        tautan: SIMAWA,
+      },
+      { id: "hasil-cetak-simawa", judul: "Cetak permohonan ujian dari SIMAWA (3 rangkap)" },
+      { id: "hasil-ijazah", judul: "Fotokopi ijazah terakhir, bolak-balik (3 rangkap)" },
+      { id: "hasil-ktp", judul: "Fotokopi KTP ukuran A4 atau A5 (3 rangkap)" },
+      {
+        id: "hasil-ukt",
+        judul: "Siapkan bukti pembayaran UKT terakhir (3 rangkap)",
+        catatan: "Penerima KIP memakai bukti penerimaan KIP.",
+      },
+      {
+        id: "hasil-susun-map",
+        judul: "Susun isi kedua map merah",
+        catatan: "Tiap map berisi satu rangkap. Simpan foto di plastik kecil.",
+        berkas: [
+          "Permohonan ujian dari SIMAWA",
+          "Transkrip nilai",
+          "Fotokopi ijazah terakhir",
+          "Fotokopi KTP",
+          "Keterangan bebas pustaka UNM",
+          "Bukti pembayaran UKT",
+          "2 pas foto hitam putih 3x4",
+        ],
+      },
+      {
+        id: "hasil-antar-map",
+        judul: "Antar map merah ke Menara Phinisi",
+        langkah: [
+          "Minta stempel NIM di lantai 1.",
+          "Lanjut ke bagian akademik (ruangan 115) untuk finalisasi awal.",
+          "Selesaikan di ruangan 114, tepat di depannya.",
+        ],
+      },
+      { id: "hasil-ppt", judul: "Buat PPT seminar hasil" },
+      {
+        id: "hasil-daftar",
+        judul: "Daftar seminar hasil",
+        langkah: [
+          "Di MY SAMS, pilih Daftar Seminar Hasil.",
+          "Tulis nama, NIM, dan judul.",
+          "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+        ],
+        berkas: [
+          "Surat izin penelitian",
+          "Surat keterangan selesai meneliti",
+          "Lembar pengesahan revisi proposal",
+          "Lembar pengesahan hasil penelitian",
+          "Lembar konsultasi Pembimbing I dan II",
+          "Bukti mengikuti 5 seminar hasil",
+          "Berkas finalisasi awal",
+          "Surat keterangan cek plagiarisme",
+        ],
+        tautan: MY_SAMS,
+      },
+      { id: "hasil-undangan", judul: "Unduh undangan dan berita acara seminar hasil" },
+      {
+        id: "hasil-hubungi-dosen",
+        judul: "Kabari pembimbing dan penguji",
+        catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
+      },
+      { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil" },
+      { id: "hasil-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-hasil"] },
+      {
+        id: "hasil-ttd-berita-acara",
+        judul: "Lengkapi nilai dan tanda tangan berita acara",
+        catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
+      },
+      {
+        id: "hasil-unggah-berita-acara",
+        judul: "Unggah berita acara seminar hasil",
+        catatan: "Lewat Layanan Lainnya di MY SAMS.",
+        tautan: MY_SAMS,
+      },
+    ],
+  },
+  {
+    kode: "tutup",
+    nama: "Ujian Tutup",
+    keterangan: "Revisi hasil, ujian skripsi, lalu yudisium.",
+    tugas: [
+      { id: "tutup-revisi", judul: "Revisi skripsi dari seminar hasil" },
+      {
+        id: "tutup-lembar-revisi",
+        judul: "Siapkan lembar pengesahan revisi hasil",
+        lembar: ["revisi-hasil"],
+      },
+      {
+        id: "tutup-lembar-skripsi",
+        judul: "Siapkan lembar konsultasi dan pengesahan skripsi",
+        lembar: ["konsultasi-skripsi", "pengesahan-skripsi"],
+      },
+      {
+        id: "tutup-bimbingan-penguji",
+        judul: "Bimbingan revisi dengan Penguji I dan II",
+        berkas: ["Naskah", "Lembar pengesahan revisi hasil"],
+      },
+      { id: "tutup-acc-penguji", judul: "Revisi hasil disetujui kedua penguji" },
+      {
+        id: "tutup-bimbingan-pembimbing",
+        judul: "Bimbingan akhir dengan Pembimbing I dan II",
+        berkas: ["Naskah", "Lembar pengesahan revisi hasil", "Lembar pengesahan skripsi"],
+      },
+      { id: "tutup-acc-pembimbing", judul: "Skripsi disetujui kedua pembimbing" },
+      { id: "tutup-riwayat", judul: "Cetak riwayat hidup", catatan: "Dimasukkan ke salah satu map merah sebelum ujian." },
+      {
+        id: "tutup-daftar",
+        judul: "Daftar ujian tutup",
+        catatan:
+          "Bila diminta mengajukan ulang, gabungkan lembar persetujuan hari ujian yang dikirim admin ke PDF sebelumnya, lalu daftar lagi.",
+        langkah: [
+          "Di MY SAMS, pilih Daftar Ujian Tutup.",
+          "Tulis nama, NIM, dan judul.",
+          "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+        ],
+        berkas: [
+          "Berkas finalisasi awal",
+          "Lembar pengesahan revisi hasil",
+          "Lembar pengesahan skripsi",
+          "KRS yang memuat skripsi",
+        ],
+        tautan: MY_SAMS,
+      },
+      { id: "tutup-cetak-skripsi", judul: "Cetak naskah skripsi (5 rangkap, jilid biasa)" },
+      { id: "tutup-undangan", judul: "Unduh undangan ujian skripsi" },
+      {
+        id: "tutup-hubungi-dosen",
+        judul: "Kabari pembimbing dan penguji",
+        catatan: "Paling lambat dua hari sebelum ujian, lalu ingatkan lagi pada harinya.",
+      },
+      {
+        id: "tutup-perlengkapan",
+        judul: "Siapkan perlengkapan hari ujian",
+        berkas: ["2 lembar meterai Rp10.000", "Konsumsi", "Selempang (bila ingin)"],
+      },
+      { id: "tutup-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-tutup"] },
+      {
+        id: "tutup-yudisium",
+        judul: "Urus berita acara yudisium",
+        catatan: "Setelah ujian, di subbagian akademik Fakultas Teknik lantai 2. Bawa meterai.",
+      },
+      {
+        id: "tutup-finalisasi-akhir",
+        judul: "Ajukan finalisasi nilai akhir",
+        catatan: "Sebaiknya sehari setelah ujian. Transkrip akhir diberikan setelah disetujui.",
+        langkah: [
+          "Di MY SAMS, pilih Finalisasi Nilai Akhir.",
+          "Tulis nama dan NIM.",
+          "Unggah scan halaman pertama dan rekap nilai dari berita acara yudisium.",
+        ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "tutup-transkrip",
+        judul: "Cetak transkrip nilai akhir (3 rangkap)",
+        catatan: "Cocokkan judul skripsinya, lalu minta paraf admin sebelum tanda tangan Wakil Dekan I.",
+      },
+      {
+        id: "tutup-antar-map",
+        judul: "Antar map merah untuk finalisasi akhir",
+        catatan: "Tambahkan berita acara yudisium dan transkrip akhir. Rutenya sama dengan finalisasi awal.",
+      },
+    ],
+  },
+  {
+    kode: "wisuda",
+    nama: "Wisuda",
+    keterangan: "Registrasi, berkas wisuda, dan pengambilan toga.",
+    tugas: [
+      {
+        id: "wisuda-registrasi",
+        judul: "Registrasi wisuda online",
+        tautan: { label: "Buka registrasi wisuda", url: "https://registrasi.unm.ac.id/wisuda/" },
+      },
+      { id: "wisuda-cetak", judul: "Cetak bukti registrasi (2 rangkap)" },
+      {
+        id: "wisuda-berkas",
+        judul: "Lengkapi berkas wisuda",
+        catatan: "Bagi ke dua map merah. Cek jumlah rangkap tiap berkas ke bagian akademik.",
+        berkas: [
+          "Transkrip nilai sebelum dan setelah ujian",
+          "Fotokopi KTP",
+          "Bukti registrasi wisuda",
+          "Permohonan ujian dari SIMAWA",
+          "Fotokopi ijazah terakhir",
+          "Keterangan bebas pustaka UNM",
+          "Bukti pembayaran UKT terakhir",
+          "Berita acara yudisium",
+          "4 pas foto hitam putih 3x4",
+        ],
+      },
+      { id: "wisuda-kumpul", judul: "Kumpulkan berkas ke bagian akademik fakultas" },
+      { id: "wisuda-ukuran", judul: "Isi formulir ukuran baju wisuda" },
+      {
+        id: "wisuda-permohonan-ijazah",
+        judul: "Simpan lembar permohonan penerbitan ijazah",
+        catatan: "Diberikan fakultas setelah mendaftar wisuda dan dipakai lagi pada tahap berikutnya.",
+      },
+      { id: "wisuda-bayar", judul: "Bayar biaya wisuda", catatan: "Tanyakan jumlah dan cara bayarnya ke bagian akademik." },
+      { id: "wisuda-baju", judul: "Ambil baju wisuda" },
+    ],
+  },
+  {
+    kode: "penyebaran",
+    nama: "Penyebaran Skripsi",
+    keterangan: "Menjilid, menyetor skripsi, dan mengambil ijazah.",
+    tugas: [
+      { id: "sebar-revisi", judul: "Revisi skripsi dari ujian tutup" },
+      {
+        id: "sebar-format",
+        judul: "Periksakan format skripsi ke admin JTIK",
+        catatan: "Bawa naskah. Lembar bukti penyetoran diberikan pada tahap ini.",
+      },
+      {
+        id: "sebar-pengesahan",
+        judul: "Cetak lembar pengesahan skripsi akhir (7 lembar)",
+        catatan: "Diunduh dari menu Skripsi di sistem akademik. Semua tanda tangannya harus basah.",
+      },
+      {
+        id: "sebar-ttd-dosen",
+        judul: "Minta tanda tangan pembimbing dan penguji",
+        catatan: "Sekalian tanyakan apakah skripsinya diminta dalam bentuk cetak atau file.",
+      },
+      {
+        id: "sebar-jilid",
+        judul: "Cetak dan jilid skripsi hardcover",
+        catatan:
+          "Lembar pengesahan di semua rangkap harus asli. Lembar pernyataan keaslian yang asli dipakai untuk perpustakaan fakultas.",
+      },
+      { id: "sebar-ttd-ketua", judul: "Minta tanda tangan ketua penguji" },
+      {
+        id: "sebar-ttd-dekan",
+        judul: "Minta tanda tangan dan stempel dekan",
+        catatan: "Titipkan skripsi di meja khusus dekanat lantai 2, lalu cek secara berkala.",
+      },
+      { id: "sebar-scan", judul: "Scan lembar pengesahan ke file skripsi" },
+      { id: "sebar-dosen", judul: "Serahkan skripsi ke pembimbing dan penguji" },
+      { id: "sebar-sekjur", judul: "Perlihatkan skripsi ke sekretaris jurusan", berkas: ["Lembar bukti penyetoran"] },
+      { id: "sebar-pustaka-jtik", judul: "Setor skripsi ke perpustakaan jurusan", berkas: ["Lembar bukti penyetoran"] },
+      {
+        id: "sebar-eskripsi",
+        judul: "Unggah file ke E-Skripsi JTIK",
+        catatan: "Nama berkas: NIM_NamaLengkap.pdf",
+        tautan: { label: "Buka E-Skripsi", url: "https://e-skripsi.jtik.ft.unm.ac.id/" },
+      },
+      {
+        id: "sebar-pustaka-unm",
+        judul: "Unggah file ke perpustakaan UNM",
+        langkah: ["Masuk dengan akun SIA.", "Buka menu Karya Ilmiah, lalu unggah.", "Lengkapi formulir dan kirim."],
+        tautan: PUSTAKA,
+      },
+      {
+        id: "sebar-surat-penyerahan",
+        judul: "Cetak surat penyerahan karya ilmiah (2 rangkap)",
+        catatan: "Tersedia setelah unggahan disetujui perpustakaan UNM.",
+      },
+      {
+        id: "sebar-ttd-kajur",
+        judul: "Minta tanda tangan ketua jurusan",
+        catatan: "Pada lembar penyetoran skripsi dan lembar tanda bukti pengambilan ijazah, lalu minta stempel di admin.",
+      },
+      { id: "sebar-cd", judul: "Buat CD skripsi" },
+      {
+        id: "sebar-pustaka-ft",
+        judul: "Setor skripsi ke perpustakaan fakultas",
+        berkas: [
+          "Tanda bukti pengambilan ijazah",
+          "Lembar bukti penyetoran",
+          "Surat penyerahan karya ilmiah",
+          "CD skripsi",
+          "Skripsi dengan lembar keaslian asli",
+        ],
+      },
+      {
+        id: "sebar-ijazah",
+        judul: "Ambil ijazah dan transkrip nilai",
+        catatan: "Di subbagian akademik Fakultas Teknik lantai 2.",
+        berkas: ["Tanda bukti pengambilan ijazah", "Lembar bukti penyetoran", "Surat penyerahan karya ilmiah"],
+      },
+    ],
+  },
+];
+
+export const SEMUA_TUGAS = ALUR.flatMap((t) => t.tugas);

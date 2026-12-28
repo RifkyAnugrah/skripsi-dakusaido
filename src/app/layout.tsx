@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { Menu } from "@/components/menu";
 import { SkripTema } from "@/components/skrip-tema";
 import { WARNA_KEPALA } from "@/lib/tema";
 import "./globals.css";
@@ -27,11 +28,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${archivo.variable} antialiased`} suppressHydrationWarning>
+    <html lang="id" className={`${archivo.variable} scroll-pt-16 antialiased`} suppressHydrationWarning>
       <head>
         <SkripTema />
       </head>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <Suspense fallback={<div className="h-15 border-b border-garis bg-kartu" />}>
+          <Menu />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }
