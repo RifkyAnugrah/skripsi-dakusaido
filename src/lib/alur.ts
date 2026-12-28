@@ -584,3 +584,386 @@ export const ALUR: Tahap[] = [
 ];
 
 export const SEMUA_TUGAS = ALUR.flatMap((t) => t.tugas);
+
+export type IkonPos =
+  | "pensil"
+  | "unggah"
+  | "folder"
+  | "obrolan"
+  | "daftar"
+  | "panggung"
+  | "telusur"
+  | "nilai"
+  | "buku"
+  | "stempel"
+  | "toga"
+  | "kirim"
+  | "ijazah";
+
+type KelompokPos = {
+  kode: string;
+  nama: string;
+  ikon: IkonPos;
+  /** Diisi untuk pos seminar atau ujian, tampil sebagai label khusus di peta. */
+  acara?: string;
+  /** Langkah singkat sebelum mulai, tampil di atas daftar tugas. Bukan tugas, jadi tidak dihitung. */
+  panduan?: string[];
+  /** Id tugas di `ALUR`. Tiap tugas harus masuk tepat satu pos. */
+  tugas: string[];
+};
+
+/** Pengelompokan tugas tiap tahap menjadi pos di peta /alur. */
+const KELOMPOK: Record<string, KelompokPos[]> = {
+  judul: [
+    {
+      kode: "judul-ajukan",
+      nama: "Ajukan Judul",
+      ikon: "pensil",
+      panduan: [
+        "Tentukan topik yang kamu minati dan mau kamu tekuni berbulan-bulan.",
+        "Cari masalah nyata di topik itu, misalnya di sekolah, kampus, atau tempat magang.",
+        "Baca beberapa penelitian serupa. Catat apa yang belum mereka bahas.",
+        "Cek apakah datanya bisa kamu dapat dan waktunya cukup.",
+        "Siapkan 2–3 pilihan judul, lalu isi formulirnya.",
+      ],
+      tugas: [
+        "judul-formulir",
+        "judul-konsultasi",
+        "judul-acc",
+      ],
+    },
+    {
+      kode: "judul-simpel",
+      nama: "Akun SIMPEL",
+      ikon: "unggah",
+      tugas: [
+        "judul-akun-simpel",
+        "judul-unggah",
+      ],
+    },
+    {
+      kode: "judul-sk-pembimbing",
+      nama: "SK Pembimbing",
+      ikon: "ijazah",
+      tugas: [
+        "judul-sk",
+      ],
+    },
+  ],
+  proposal: [
+    {
+      kode: "proposal-siapkan",
+      nama: "Naskah & Berkas",
+      ikon: "folder",
+      tugas: [
+        "proposal-naskah",
+        "proposal-krs",
+        "proposal-cetak-sk",
+        "proposal-lembar-konsultasi",
+        "proposal-lembar-pengesahan",
+      ],
+    },
+    {
+      kode: "proposal-bimbingan",
+      nama: "Bimbingan",
+      ikon: "obrolan",
+      tugas: [
+        "proposal-bimbingan-2",
+        "proposal-acc-2",
+        "proposal-bimbingan-1",
+        "proposal-acc-1",
+      ],
+    },
+    {
+      kode: "proposal-pendaftaran",
+      nama: "Daftar Seminar",
+      ikon: "daftar",
+      tugas: [
+        "proposal-ikut-seminar",
+        "proposal-ppt",
+        "proposal-daftar",
+        "proposal-undangan",
+      ],
+    },
+    {
+      kode: "proposal-seminar",
+      nama: "Hari Seminar",
+      ikon: "panggung",
+      acara: "Seminar Proposal",
+      tugas: [
+        "proposal-hubungi-dosen",
+        "proposal-cetak-berita-acara",
+        "proposal-rekap",
+        "proposal-ttd-berita-acara",
+        "proposal-unggah-berita-acara",
+      ],
+    },
+  ],
+  hasil: [
+    {
+      kode: "hasil-revisi",
+      nama: "Revisi Proposal",
+      ikon: "pensil",
+      tugas: [
+        "hasil-lembar-revisi",
+        "hasil-bimbingan-penguji",
+        "hasil-acc-penguji",
+      ],
+    },
+    {
+      kode: "hasil-instrumen",
+      nama: "Instrumen & Izin",
+      ikon: "stempel",
+      tugas: [
+        "hasil-lembar-validator",
+        "hasil-minta-validator",
+        "hasil-izin",
+      ],
+    },
+    {
+      kode: "hasil-penelitian",
+      nama: "Penelitian",
+      ikon: "telusur",
+      tugas: [
+        "hasil-izin-provinsi",
+        "hasil-naskah",
+        "hasil-selesai-meneliti",
+      ],
+    },
+    {
+      kode: "hasil-bimbingan",
+      nama: "Bimbingan Hasil",
+      ikon: "obrolan",
+      tugas: [
+        "hasil-lembar-konsultasi",
+        "hasil-lembar-pengesahan",
+        "hasil-bimbingan-pembimbing",
+        "hasil-acc-pembimbing",
+      ],
+    },
+    {
+      kode: "hasil-finalisasi",
+      nama: "Finalisasi Nilai",
+      ikon: "nilai",
+      tugas: [
+        "hasil-finalisasi-awal",
+        "hasil-transkrip",
+        "hasil-foto",
+      ],
+    },
+    {
+      kode: "hasil-pustaka",
+      nama: "Bebas Lab & Pustaka",
+      ikon: "buku",
+      tugas: [
+        "hasil-bebas-lab",
+        "hasil-buku",
+        "hasil-map",
+        "hasil-pustaka-jtik",
+        "hasil-pustaka-ft",
+        "hasil-pustaka-unm",
+        "hasil-cetak-pustaka",
+      ],
+    },
+    {
+      kode: "hasil-map-merah",
+      nama: "Berkas Map Merah",
+      ikon: "folder",
+      tugas: [
+        "hasil-simawa",
+        "hasil-cetak-simawa",
+        "hasil-ijazah",
+        "hasil-ktp",
+        "hasil-ukt",
+        "hasil-susun-map",
+        "hasil-antar-map",
+      ],
+    },
+    {
+      kode: "hasil-pendaftaran",
+      nama: "Daftar Seminar",
+      ikon: "daftar",
+      tugas: [
+        "hasil-ikut-seminar",
+        "hasil-plagiarisme",
+        "hasil-ppt",
+        "hasil-daftar",
+        "hasil-undangan",
+      ],
+    },
+    {
+      kode: "hasil-seminar",
+      nama: "Hari Seminar",
+      ikon: "panggung",
+      acara: "Seminar Hasil",
+      tugas: [
+        "hasil-hubungi-dosen",
+        "hasil-cetak-berita-acara",
+        "hasil-rekap",
+        "hasil-ttd-berita-acara",
+        "hasil-unggah-berita-acara",
+      ],
+    },
+  ],
+  tutup: [
+    {
+      kode: "tutup-siapkan",
+      nama: "Revisi & Siapkan Lembar",
+      ikon: "pensil",
+      tugas: [
+        "tutup-revisi",
+        "tutup-lembar-revisi",
+        "tutup-lembar-skripsi",
+      ],
+    },
+    {
+      kode: "tutup-bimbingan",
+      nama: "Bimbingan",
+      ikon: "obrolan",
+      tugas: [
+        "tutup-bimbingan-penguji",
+        "tutup-acc-penguji",
+        "tutup-bimbingan-pembimbing",
+        "tutup-acc-pembimbing",
+      ],
+    },
+    {
+      kode: "tutup-pendaftaran",
+      nama: "Daftar Ujian",
+      ikon: "daftar",
+      tugas: [
+        "tutup-riwayat",
+        "tutup-daftar",
+        "tutup-cetak-skripsi",
+        "tutup-undangan",
+      ],
+    },
+    {
+      kode: "tutup-ujian",
+      nama: "Hari Ujian",
+      ikon: "panggung",
+      acara: "Ujian Skripsi",
+      tugas: [
+        "tutup-hubungi-dosen",
+        "tutup-perlengkapan",
+        "tutup-rekap",
+      ],
+    },
+    {
+      kode: "tutup-nilai-akhir",
+      nama: "Yudisium & Nilai Akhir",
+      ikon: "nilai",
+      tugas: [
+        "tutup-yudisium",
+        "tutup-finalisasi-akhir",
+        "tutup-transkrip",
+        "tutup-antar-map",
+      ],
+    },
+  ],
+  wisuda: [
+    {
+      kode: "wisuda-pendaftaran",
+      nama: "Daftar Wisuda",
+      ikon: "daftar",
+      tugas: [
+        "wisuda-registrasi",
+        "wisuda-cetak",
+        "wisuda-berkas",
+        "wisuda-kumpul",
+      ],
+    },
+    {
+      kode: "wisuda-persiapan",
+      nama: "Pembayaran & Baju",
+      ikon: "toga",
+      tugas: [
+        "wisuda-ukuran",
+        "wisuda-permohonan-ijazah",
+        "wisuda-bayar",
+        "wisuda-baju",
+      ],
+    },
+  ],
+  penyebaran: [
+    {
+      kode: "sebar-naskah",
+      nama: "Naskah Akhir",
+      ikon: "pensil",
+      tugas: [
+        "sebar-revisi",
+        "sebar-format",
+        "sebar-pengesahan",
+      ],
+    },
+    {
+      kode: "sebar-tanda-tangan",
+      nama: "Tanda Tangan & Jilid",
+      ikon: "stempel",
+      tugas: [
+        "sebar-ttd-dosen",
+        "sebar-jilid",
+        "sebar-ttd-ketua",
+        "sebar-ttd-dekan",
+        "sebar-scan",
+      ],
+    },
+    {
+      kode: "sebar-serahkan",
+      nama: "Serahkan Skripsi",
+      ikon: "kirim",
+      tugas: [
+        "sebar-dosen",
+        "sebar-sekjur",
+        "sebar-pustaka-jtik",
+      ],
+    },
+    {
+      kode: "sebar-unggah",
+      nama: "Unggah Online",
+      ikon: "unggah",
+      tugas: [
+        "sebar-eskripsi",
+        "sebar-pustaka-unm",
+        "sebar-surat-penyerahan",
+      ],
+    },
+    {
+      kode: "sebar-ambil-ijazah",
+      nama: "Ambil Ijazah",
+      ikon: "ijazah",
+      tugas: [
+        "sebar-ttd-kajur",
+        "sebar-cd",
+        "sebar-pustaka-ft",
+        "sebar-ijazah",
+      ],
+    },
+  ],
+};
+
+export type Pos = Omit<KelompokPos, "tugas"> & { tugas: Tugas[] };
+export type Dunia = Tahap & { nomor: number; pos: Pos[] };
+
+/** Tahap skripsi beserta posnya, satu warna tiap tahap di peta. Build gagal bila ada tugas yang terlewat atau ganda. */
+export const DUNIA: Dunia[] = ALUR.map((tahap, i) => {
+  const kelompok = KELOMPOK[tahap.kode] ?? [];
+  const id = kelompok.flatMap((p) => p.tugas);
+  const salah = [
+    ...tahap.tugas.filter((t) => !id.includes(t.id)).map((t) => t.id),
+    ...id.filter((x, n) => id.indexOf(x) !== n || !tahap.tugas.some((t) => t.id === x)),
+  ];
+  if (salah.length) throw new Error(`Pengelompokan pos "${tahap.kode}" belum benar: ${salah.join(", ")}`);
+  return {
+    ...tahap,
+    nomor: i + 1,
+    pos: kelompok.map((p) => ({ ...p, tugas: tahap.tugas.filter((t) => p.tugas.includes(t.id)) })),
+  };
+});
+
+/** Semua pos sesuai urutan peta. */
+export const SEMUA_POS = DUNIA.flatMap((dunia) => dunia.pos.map((pos) => ({ dunia, pos })));
+
+/** Kode pos tempat sebuah tugas berada. */
+export const posMilik = (idTugas: string) =>
+  SEMUA_POS.find(({ pos }) => pos.tugas.some((t) => t.id === idTugas))?.pos.kode ?? "";

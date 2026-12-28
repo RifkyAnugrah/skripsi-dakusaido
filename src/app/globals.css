@@ -25,35 +25,43 @@
 }
 
 @theme {
-  /* Warna merek, sama di kedua tema. Kertas pratinjau juga selalu putih seperti hasil cetaknya. */
-  --color-navy: #12255a;
-  --color-oranye: #f6871f;
-  --color-oranye-tua: #e5760e;
+  /* Warna dari logo, sama di kedua tema. Kertas pratinjau juga selalu putih seperti hasil cetaknya. */
+  --color-arang: #2b2927;
+  --color-biru: #56bdff;
+  --color-biru-tua: #34a9f3;
+  --color-emas: #ffcf33;
+  /* Lingkaran penunjuk di lembar contoh; harus beda dari tinta pena yang biru. */
+  --color-penanda: #f6871f;
   --color-wa: #0a7d43;
   --color-wa-tua: #086636;
 
   /* Warna yang berganti di tema gelap. */
-  --color-latar: #eff2f8;
-  --color-kartu: #fff;
-  --color-tinta: #12255a;
-  --color-redup: #54607d;
-  --color-garis: #cbd3e3;
-  --color-tautan: #1a56db;
+  --color-latar: #fbf3e2;
+  --color-kartu: #fffefb;
+  --color-tinta: #2b2927;
+  --color-redup: #5f574f;
+  --color-garis: #d8ccb8;
+  --color-tautan: #0a62a3;
+  --color-fokus: #0f73b8;
+  /* Garis tepi dan bayangan stiker. */
+  --color-tepi: #2b2927;
   --color-galat: #b3261e;
-  --color-oranye-muda: #fff1e3;
-  --color-utama: #12255a;
-  --color-utama-tua: #0b1839;
+  --color-biru-muda: #dcf1ff;
+  --color-utama: #2b2927;
+  --color-utama-tua: #474340;
   --color-atas-utama: #fff;
-  --color-kepala: #f6871f;
-  --color-roda: #12255a;
-  --color-roda-kepala: #e5760e;
-  --color-lapis: rgb(18 37 90 / 0.14);
+  --color-kepala: #6cc6ff;
+  --color-roda-kepala: #4fb5f5;
+  --color-lapis: rgb(43 41 39 / 0.13);
+
+  --radius-kartu: 1.25rem;
+  --shadow-tebal: 0 4px 0 var(--color-tepi);
 
   --ease-gigi: cubic-bezier(0.34, 1.45, 0.5, 1);
 }
 
 @theme inline {
-  --font-sans: var(--font-archivo), "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-geist), "Segoe UI", system-ui, sans-serif;
 }
 
 html {
@@ -61,20 +69,21 @@ html {
 
   @variant dark {
     color-scheme: dark;
-    --color-latar: #0a1129;
-    --color-kartu: #131e42;
-    --color-tinta: #e8edfa;
-    --color-redup: #a7b3d3;
-    --color-garis: #2f3d6b;
-    --color-tautan: #8fb5ff;
+    --color-latar: #242220;
+    --color-kartu: #35312e;
+    --color-tinta: #f8f3ea;
+    --color-redup: #cbc2b7;
+    --color-garis: #5a534c;
+    --color-tautan: #8bd0ff;
+    --color-fokus: #8bd0ff;
+    --color-tepi: #0d0c0b;
     --color-galat: #ffa097;
-    --color-oranye-muda: #38291f;
-    --color-utama: #f6871f;
-    --color-utama-tua: #ff9f47;
-    --color-atas-utama: #0b1839;
-    --color-kepala: #101d4d;
-    --color-roda: #e5760e;
-    --color-roda-kepala: #1b2b66;
+    --color-biru-muda: #21445c;
+    --color-utama: #56bdff;
+    --color-utama-tua: #8bd0ff;
+    --color-atas-utama: #2b2927;
+    --color-kepala: #35312e;
+    --color-roda-kepala: #423d39;
     --color-lapis: rgb(255 255 255 / 0.1);
   }
 }
@@ -84,8 +93,209 @@ body {
   color: var(--color-tinta);
 }
 
-@utility huruf-lebar {
-  font-stretch: 116%;
+@utility huruf-judul {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Gaya stiker: tepi tebal dan bayangan solid ---------- */
+
+@utility stiker {
+  border: 2.5px solid var(--color-tepi);
+  box-shadow: 0 5px 0 var(--color-tepi);
+}
+
+@utility tombol-3d {
+  --tebal: 4px;
+  border: 2.5px solid var(--color-tepi);
+  box-shadow: 0 var(--tebal) 0 var(--color-tepi);
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s,
+    filter 0.15s;
+
+  &:hover {
+    filter: brightness(1.05);
+  }
+
+  &:active {
+    translate: 0 var(--tebal);
+    box-shadow: 0 0 0 var(--color-tepi);
+  }
+
+  &:disabled {
+    translate: none;
+    border-color: transparent;
+    box-shadow: none;
+    filter: none;
+  }
+}
+
+/* Teks dan ikon di atas warna dunia selalu berwarna arang. */
+[data-dunia] {
+  --dunia: #56bdff;
+}
+
+[data-dunia="proposal"] {
+  --dunia: #b99dff;
+}
+
+[data-dunia="hasil"] {
+  --dunia: #ff94bc;
+}
+
+[data-dunia="tutup"] {
+  --dunia: #ffa24a;
+}
+
+[data-dunia="wisuda"] {
+  --dunia: #ffd43b;
+}
+
+[data-dunia="penyebaran"] {
+  --dunia: #7bd881;
+}
+
+.warna-dunia {
+  background-color: var(--dunia);
+  color: var(--color-arang);
+}
+
+/* Pos yang belum disentuh lebih pucat, tetapi tidak tampak terkunci. */
+.warna-dunia-pucat {
+  background-color: color-mix(in oklab, var(--dunia) 38%, #fff);
+  color: var(--color-arang);
+}
+
+/* ---------- Peta /alur ---------- */
+
+.peta {
+  --lebar: 4.5rem;
+  background-color: color-mix(in oklab, var(--dunia) 16%, var(--color-kartu));
+}
+
+@media (width >= 40rem) {
+  .peta {
+    --lebar: 7.5rem;
+  }
+}
+
+/* Ruang untuk menu bawah di HP; halaman /isi tidak memakainya. */
+@media (width < 48rem) {
+  body:has(.menu-bawah) {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* `--x` antara -1 dan 1: letak pos dan titik di jalur yang berliku. */
+.geser {
+  transform: translateX(calc(var(--x) * var(--lebar)));
+}
+
+.loncat {
+  animation: loncat 1.5s ease-in-out infinite;
+}
+
+@keyframes loncat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.denyut {
+  animation: denyut 2.1s ease-in-out infinite;
+}
+
+@keyframes denyut {
+  from,
+  to {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.1;
+    transform: scale(1.14);
+  }
+}
+
+.bintang-muncul {
+  animation: bintang-muncul 0.5s var(--ease-gigi) backwards;
+}
+
+@keyframes bintang-muncul {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-120deg);
+  }
+}
+
+.percik {
+  animation: percik 0.5s ease-out both;
+}
+
+@keyframes percik {
+  from {
+    opacity: 0.8;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+.confetti {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 0.6rem;
+  height: 0.9rem;
+  border: 1.5px solid var(--color-arang);
+  border-radius: 2px;
+  animation: confetti 1.5s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+}
+
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--ke-x), var(--ke-y)) rotate(var(--putar));
+  }
+}
+
+/* Panel pos: naik dari bawah di HP, dialog di tengah di layar lebar. */
+.panel[open] {
+  animation: panel-naik 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes panel-naik {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (width >= 40rem) {
+  .panel[open] {
+    animation-name: panel-tengah;
+  }
+}
+
+@keyframes panel-tengah {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+}
+
+@media (width < 40rem) {
+  html:has(.panel[open]) {
+    overflow: hidden;
+  }
 }
 
 /* ---------- Roda gigi di latar ---------- */
@@ -203,107 +413,6 @@ dialog[open] {
   animation: masuk 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
-/* ---------- Empat lembar di halaman pengenalan ---------- */
-
-/* Roda navy naik dari bawah sambil berputar, membawa lembar di depannya. */
-.roda-naik {
-  animation: roda-naik 1.3s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
-}
-
-@keyframes roda-naik {
-  from {
-    transform: translateY(18%) rotate(-28deg);
-  }
-}
-
-.kipas {
-  display: grid;
-  justify-items: center;
-}
-
-.kipas-kertas {
-  --geser: 0%;
-  --putar: 0deg;
-  --naik: 0px;
-  grid-area: 1 / 1;
-  align-self: start;
-  width: min(15rem, 48vw);
-  box-shadow: 0 18px 36px -14px rgb(11 24 57 / 0.5);
-  transform: translate(var(--geser), var(--naik)) rotate(var(--putar));
-  transform-origin: 50% 120%;
-  transition: transform 0.6s var(--ease-gigi);
-  animation: naik-kertas 0.9s 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-}
-
-.kipas-kertas[data-letak="kiri"] {
-  --geser: -62%;
-  --putar: -7deg;
-  --naik: 26px;
-}
-
-.kipas-kertas:is([data-letak="kanan"], [data-letak="kanan-luar"]) {
-  --geser: 62%;
-  --putar: 7deg;
-  --naik: 26px;
-}
-
-/* Di HP dan tablet hanya muat tiga lembar, jadi rekap saran menempati sisi kanan. */
-@media (width < 64rem) {
-  .kipas-kertas[data-letak="kanan"] {
-    display: none;
-  }
-}
-
-@media (width >= 64rem) {
-  .kipas-kertas[data-letak="kanan-luar"] {
-    --geser: 134%;
-    --putar: 15deg;
-    --naik: 86px;
-  }
-}
-
-.kipas:hover .kipas-kertas[data-letak="kiri"] {
-  --geser: -78%;
-  --putar: -10deg;
-}
-
-.kipas:hover .kipas-kertas:is([data-letak="kanan"], [data-letak="kanan-luar"]) {
-  --geser: 78%;
-  --putar: 10deg;
-}
-
-@media (width >= 64rem) {
-  .kipas:hover .kipas-kertas[data-letak="kanan-luar"] {
-    --geser: 156%;
-    --putar: 19deg;
-  }
-}
-
-.kipas:hover .kipas-kertas[data-letak="depan"] {
-  --naik: -10px;
-}
-
-.kertas-baru {
-  animation: kertas-baru 0.5s ease-out;
-}
-
-@keyframes kertas-baru {
-  from {
-    opacity: 0;
-  }
-}
-
-/* Garis di bawah nama versi yang sedang tampil, penuh saat waktunya berganti. */
-.sisa-waktu {
-  animation: sisa-waktu linear;
-}
-
-@keyframes sisa-waktu {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 /* ---------- Tanda tangan, paraf, dan stempel di lembar contoh ---------- */
 
 .tinta {
@@ -400,7 +509,7 @@ dialog[open] {
 /* Lingkaran penunjuk: warnanya bukan warna pena supaya tidak dikira bagian dari lembar. */
 .penanda ellipse {
   fill: none;
-  stroke: var(--color-oranye);
+  stroke: var(--color-penanda);
   stroke-width: 2.6;
   stroke-dasharray: 1 1;
 }
@@ -413,12 +522,12 @@ dialog[open] {
 }
 
 .penanda rect {
-  fill: var(--color-oranye);
+  fill: var(--color-penanda);
 }
 
 .penanda text {
   font-weight: 700;
-  fill: var(--color-navy);
+  fill: #12255a;
 }
 
 .tinta[data-keadaan="tulis"] .penanda ellipse {

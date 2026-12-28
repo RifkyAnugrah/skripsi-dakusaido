@@ -6,11 +6,10 @@ import { SkripTema } from "@/components/skrip-tema";
 import { WARNA_KEPALA } from "@/lib/tema";
 import "./globals.css";
 
-const archivo = localFont({
-  src: "./fonts/archivo.woff2",
-  variable: "--font-archivo",
+const geist = localFont({
+  src: "./fonts/geist.woff2",
+  variable: "--font-geist",
   weight: "100 900",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
 export const metadata: Metadata = {
@@ -28,12 +27,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${archivo.variable} scroll-pt-16 antialiased`} suppressHydrationWarning>
+    <html lang="id" className={`${geist.variable} scroll-pt-16 antialiased`} suppressHydrationWarning>
       <head>
         <SkripTema />
       </head>
       <body className="font-sans">
-        <Suspense fallback={<div className="h-15 border-b border-garis bg-kartu" />}>
+        <Suspense fallback={<div className="h-[67px] border-b-[3px] border-tepi bg-kartu" />}>
           <Menu />
         </Suspense>
         {children}

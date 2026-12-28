@@ -37,7 +37,7 @@ export function PilihLembar({
           {TAHAP.map((t, i) => (
             <label
               key={t.nama}
-              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-2 py-3 text-center text-sm font-semibold leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye sm:text-base"
+              className="relative z-1 grid cursor-pointer place-items-center rounded-lg px-2 py-3 text-center text-sm font-semibold leading-tight text-redup transition-colors duration-300 hover:text-tinta has-checked:text-atas-utama has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus sm:text-base"
             >
               <input
                 type="radio"
@@ -85,7 +85,7 @@ function KartuLembar({
 }) {
   const halaman = useMemo(() => (ukur ? susunLembar(lembar, DATA_KOSONG, ukur) : []), [lembar, ukur]);
   return (
-    <label className="group relative min-w-0 cursor-pointer overflow-hidden rounded-xl border border-garis bg-latar transition-colors duration-300 hover:border-redup has-checked:border-oranye has-checked:bg-oranye has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-oranye">
+    <label className="group relative min-w-0 cursor-pointer overflow-hidden rounded-xl border border-garis bg-latar transition-colors duration-300 hover:border-redup has-checked:border-biru has-checked:bg-biru has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-fokus">
       <input
         type="radio"
         name="lembar"
@@ -104,7 +104,7 @@ function KartuLembar({
           </span>
         </span>
       </span>
-      <span className="relative flex min-h-13 items-center justify-center border-t border-garis bg-kartu px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors duration-300 group-has-checked:border-oranye xl:text-base">
+      <span className="relative flex min-h-13 items-center justify-center border-t border-garis bg-kartu px-2 py-2 text-center text-sm font-semibold leading-tight transition-colors duration-300 group-has-checked:border-biru xl:text-base">
         {lembar.label}
       </span>
     </label>

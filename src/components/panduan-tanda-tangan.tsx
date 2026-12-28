@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONTOH, samarkanPejabat } from "@/lib/contoh";
 import { syaratParafSekjur, type Lembar } from "@/lib/lembar";
+import { sapaKamu } from "@/lib/sapaan";
 import { KERTAS, susunLembar, type Ukur } from "@/lib/tata-letak";
 import { tintaUntuk } from "@/lib/tinta";
 import { Pratinjau } from "./pratinjau";
@@ -32,7 +33,7 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
         onClick={() => setBuka(true)}
         aria-label="Lihat contoh tanda tangan, paraf, dan stempel di lembar ini"
         title="Lihat contoh tanda tangan, paraf, dan stempel"
-        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-utama text-lg font-bold text-atas-utama transition-colors hover:bg-utama-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye"
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-utama text-lg font-bold text-atas-utama transition-colors hover:bg-utama-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
       >
         ?
       </button>
@@ -46,7 +47,7 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
       >
         {buka && (
           <div className="p-4 sm:p-6">
-            <h2 id="judul-ttd" className="huruf-lebar text-xl font-bold text-balance">
+            <h2 id="judul-ttd" className="huruf-judul text-xl text-balance">
               Tanda tangan, paraf, dan stempel
             </h2>
             <p className="mt-1 text-redup">{lembar.namaBerkas}</p>
@@ -55,21 +56,21 @@ export function PanduanTandaTangan({ lembar, ukur }: { lembar: Lembar; ukur?: Uk
             ) : (
               <p className="py-10 text-center text-redup">Memuat contoh lembar…</p>
             )}
-            <p className="mt-5 rounded-xl bg-oranye-muda p-4 text-pretty">
-              {syaratParafSekjur(lembar)}
+            <p className="mt-5 rounded-xl bg-biru-muda p-4 text-pretty">
+              {sapaKamu(syaratParafSekjur(lembar) ?? "")}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2 *:min-h-12 *:cursor-pointer *:rounded-lg *:px-5 *:font-bold *:focus-visible:outline-3 *:focus-visible:outline-offset-2 *:focus-visible:outline-oranye">
+            <div className="mt-5 flex flex-wrap gap-2 *:min-h-12 *:cursor-pointer *:rounded-xl *:px-5 *:font-bold *:focus-visible:outline-3 *:focus-visible:outline-offset-2 *:focus-visible:outline-fokus">
               <button
                 type="button"
                 onClick={() => setPutaran((n) => n + 1)}
-                className="flex-auto border-2 border-tinta bg-kartu hover:bg-oranye-muda"
+                className="tombol-3d flex-auto bg-kartu"
               >
                 Ulangi animasi
               </button>
               <button
                 type="button"
                 onClick={tutup}
-                className="flex-auto bg-utama text-atas-utama hover:bg-utama-tua"
+                className="tombol-3d flex-auto bg-biru text-arang"
               >
                 Tutup
               </button>
@@ -106,15 +107,15 @@ function Peragaan({ lembar, ukur }: { lembar: Lembar; ukur: Ukur }) {
           <Tinta goresan={goresan} tunda={TUNDA} laju={LAJU} />
         </div>
       </div>
-      <h3 className="mt-5 font-bold">Yang perlu Anda minta</h3>
+      <h3 className="mt-5 font-bold">Yang perlu kamu minta</h3>
       <ul className="mt-2 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {penanda.map(([nama, selesai]) => (
           <li key={nama} className="flex items-center gap-2.5">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-oranye">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-biru">
               <svg
                 viewBox="0 0 24 24"
                 aria-hidden
-                className="centang size-6 rounded-full bg-oranye p-1 text-navy"
+                className="centang size-6 rounded-full bg-biru p-1 text-arang"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="3.5"

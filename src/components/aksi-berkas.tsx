@@ -20,7 +20,7 @@ function simpanKePerangkat(pdf: Blob, namaBerkas: string) {
 }
 
 const PDF_GAGAL =
-  "PDF gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isian Anda tetap tersimpan.";
+  "PDF gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isianmu tetap tersimpan.";
 
 /**
  * Tiga cara memakai PDF: disimpan, dikirim ke WhatsApp, atau dicetak.
@@ -33,6 +33,8 @@ export function useAksiBerkas(
 ) {
   const [gagal, setGagal] = useState("");
   const [tersimpan, setTersimpan] = useState(false);
+  /** Bertahan sampai lembarnya diganti, tidak seperti pesan singkat `tersimpan`. */
+  const [sudahDibuat, setSudahDibuat] = useState(false);
   const [panduanWa, setPanduanWa] = useState(false);
 
   useEffect(() => {
@@ -57,6 +59,7 @@ export function useAksiBerkas(
     if (!pdf) return;
     simpanKePerangkat(pdf, namaBerkas);
     setTersimpan(true);
+    setSudahDibuat(true);
   }
 
   async function kirimWa() {
@@ -67,6 +70,7 @@ export function useAksiBerkas(
         await navigator.share({
           files: [new File([pdf], namaBerkas, { type: "application/pdf" })],
         });
+        setSudahDibuat(true);
         return;
       } catch (e) {
         // Menu berbagi ditutup oleh pengguna: bukan kegagalan.
@@ -75,6 +79,7 @@ export function useAksiBerkas(
     }
     // WhatsApp Web tidak menerima lampiran dari situs lain, jadi PDF disimpan dulu.
     simpanKePerangkat(pdf, namaBerkas);
+    setSudahDibuat(true);
     setPanduanWa(true);
   }
 
@@ -97,15 +102,17 @@ export function useAksiBerkas(
     gagal,
     setGagal,
     tersimpan,
+    sudahDibuat,
+    setSudahDibuat,
     panduanWa,
     tutupPanduanWa: () => setPanduanWa(false),
   };
 }
 
 const gayaTombol =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 " +
-  "text-sm font-bold transition-[background-color,transform] not-disabled:active:scale-[0.97] sm:text-base " +
-  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye";
+  "tombol-3d inline-flex min-h-12 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 " +
+  "text-sm font-bold sm:text-base " +
+  "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus";
 
 /** Di HP ikon di atas teks, supaya ketiga tombol muat sampai layar 320 px. */
 const gayaBerjajar = `${gayaTombol} max-sm:flex-1 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2 max-sm:leading-none`;
@@ -130,7 +137,7 @@ export function TombolAksi({
         type="submit"
         form="formulir"
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-utama text-atas-utama hover:bg-utama-tua`}
+        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-biru text-arang`}
       >
         <IkonSimpan />
         Simpan PDF
@@ -139,7 +146,7 @@ export function TombolAksi({
         type="button"
         onClick={aksi.kirimWa}
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-wa text-white hover:bg-wa-tua`}
+        className={`${gayaBerjajar} ${gayaTerkunci} flex-1 bg-wa text-white`}
       >
         <IkonWa />
         Kirim ke WA
@@ -148,7 +155,7 @@ export function TombolAksi({
         type="button"
         onClick={aksi.cetak}
         {...kunci}
-        className={`${gayaBerjajar} ${gayaTerkunci} disabled:border-garis border-2 border-tinta bg-kartu hover:bg-oranye-muda`}
+        className={`${gayaBerjajar} ${gayaTerkunci} bg-kartu`}
       >
         <IkonCetak />
         Cetak
@@ -185,7 +192,7 @@ export function PanduanWa({
       className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl bg-kartu p-0 text-tinta backdrop:bg-black/50"
     >
       <div className="p-6">
-        <h2 id="judul-wa" className="huruf-lebar text-xl font-bold">
+        <h2 id="judul-wa" className="huruf-judul text-xl">
           PDF tersimpan, tinggal dilampirkan
         </h2>
         <ol className="mt-4 grid list-decimal gap-2.5 pl-5">
@@ -202,7 +209,7 @@ export function PanduanWa({
             href={`https://wa.me/?text=${encodeURIComponent(`${namaLembar} (PDF terlampir)`)}`}
             target="_blank"
             rel="noreferrer"
-            className={`${gayaTombol} flex-1 bg-wa text-white hover:bg-wa-tua`}
+            className={`${gayaTombol} flex-1 bg-wa text-white`}
           >
             <IkonWa />
             Buka WhatsApp
@@ -210,7 +217,7 @@ export function PanduanWa({
           <button
             type="button"
             onClick={onTutup}
-            className={`${gayaTombol} border-2 border-tinta bg-kartu hover:bg-oranye-muda`}
+            className={`${gayaTombol} bg-kartu`}
           >
             Tutup
           </button>

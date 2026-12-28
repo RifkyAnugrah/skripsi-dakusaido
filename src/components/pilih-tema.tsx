@@ -80,7 +80,7 @@ const TEMA: { kode: Tema; label: string; ikon: ReactNode }[] = [
   },
 ];
 
-/** Pilihan tema; diletakkan di pojok kanan atas induknya yang berposisi relatif. */
+/** Pilihan tema di kepala semua halaman. */
 export function PilihTema() {
   const tema = useSyncExternalStore(dengarkan, baca, () => "perangkat" as const);
 
@@ -95,14 +95,14 @@ export function PilihTema() {
   }, [tema]);
 
   return (
-    <fieldset className="absolute top-3 right-3 z-1 sm:top-4 sm:right-5">
+    <fieldset className="shrink-0">
       <legend className="sr-only">Tema tampilan</legend>
-      <div className="flex rounded-full bg-lapis p-1 text-sm font-semibold">
+      <div className="flex rounded-2xl border-[2.5px] border-tepi bg-latar p-0.5">
         {TEMA.map((t) => (
           <label
             key={t.kode}
             title={t.label}
-            className="group flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-lapis has-checked:bg-kartu has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-tinta lg:has-checked:px-3"
+            className="flex h-11 w-10 cursor-pointer items-center justify-center rounded-xl sm:w-11 transition-colors hover:bg-lapis has-checked:bg-biru has-checked:text-arang has-focus-visible:outline-3 has-focus-visible:outline-offset-1 has-focus-visible:outline-tinta"
           >
             <input
               type="radio"
@@ -112,7 +112,7 @@ export function PilihTema() {
               onChange={() => ubahTema(t.kode)}
             />
             {t.ikon}
-            <span className="sr-only lg:group-has-checked:not-sr-only">{t.label}</span>
+            <span className="sr-only">{t.label}</span>
           </label>
         ))}
       </div>

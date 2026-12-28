@@ -51,7 +51,7 @@ export function PeragaanTandaTangan({
           <button
             type="button"
             onClick={() => setPutaran((n) => n + 1)}
-            className="cursor-pointer rounded-md py-2 font-semibold text-tautan underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye"
+            className="min-h-11 cursor-pointer rounded-md py-2 font-semibold text-tautan underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
           >
             Ulangi animasi
           </button>

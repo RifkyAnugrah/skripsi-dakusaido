@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BULAN, JUDUL_MAKS, type Kolom } from "@/lib/data";
 import { cariLembar, type KodeLembar, type Lembar } from "@/lib/lembar";
 import { buatPdf, muatAset, type Aset } from "@/lib/pdf";
@@ -11,13 +10,13 @@ import { kosongkanData, ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import { jumlahWajib, NAMA_PERAN, nipTercetak, peranTercetak, periksa, periksaDosen } from "@/lib/periksa";
 import { susunLembar } from "@/lib/tata-letak";
 import { PanduanWa, TombolAksi, useAksiBerkas } from "./aksi-berkas";
+import { KembaliKePeta, TandaiSelesai } from "./dari-peta";
 import { HakCipta } from "./hak-cipta";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen, TautanDataDosen } from "./isian-dosen";
 import { LogoGabungan, LogoKecil, RodaLatar } from "./logo";
 import { PenjelasanLembar } from "./penjelasan-lembar";
 import { PilihLembar } from "./pilih-lembar";
-import { PilihTema } from "./pilih-tema";
 import { TumpukanKertas } from "./tumpukan-kertas";
 
 /** Bulan dan tahun tercetak di baris yang sama dengan tanggal. */
@@ -73,7 +72,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   }, []);
 
   function pilihLembar(baru: KodeLembar) {
-    window.history.replaceState(null, "", `/isi/${baru}`);
+    window.history.replaceState(null, "", `/isi/${baru}${window.location.search}`);
+    aksi.setSudahDibuat(false);
     setSudahDicek(false);
     aksi.setGagal("");
     setDepan(0);
@@ -161,15 +161,11 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
           putaran={-terisi}
           className="absolute top-26 left-1/2 -z-1 size-[46rem] -translate-x-1/2 -translate-y-1/2 text-roda-kepala sm:top-30 sm:size-[60rem]"
         />
-        <Link
-          href="/"
-          className="absolute top-3 left-4 z-1 rounded-md py-1.5 font-semibold underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-tinta sm:top-5 sm:left-6"
-        >
-          Beranda
-        </Link>
-        <PilihTema />
-        <LogoGabungan className="mt-10 w-full max-w-64 sm:max-w-sm md:mt-0" />
-        <h1 className="huruf-lebar masuk mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl">
+        <Suspense>
+          <KembaliKePeta />
+        </Suspense>
+        <LogoGabungan className="w-44 sm:w-60" />
+        <h1 className="huruf-judul masuk mt-4 text-3xl sm:text-5xl">
           Skripsi Dakusaido
         </h1>
       </header>
@@ -177,10 +173,10 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       {/* Versi ringkas kepala halaman; muncul setelah logo besar tergulir keluar layar. */}
       <div
         aria-hidden
-        className={`fixed inset-x-0 top-0 z-20 bg-navy text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
+        className={`fixed inset-x-0 top-0 z-20 bg-arang text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <LogoKecil className="h-7 sm:h-10" />
+          <LogoKecil className="h-8 sm:h-10" />
           <p className="min-w-0 flex-1 truncate font-bold">{lembar.namaBerkas}</p>
           <p className="shrink-0 text-sm font-semibold tabular-nums">
             {terisi} dari {wajib} terisi
@@ -188,7 +184,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         </div>
         <div className="h-1 bg-white/20">
           <div
-            className="h-full origin-left bg-oranye transition-transform duration-500 ease-out"
+            className="h-full origin-left bg-biru transition-transform duration-500 ease-out"
             style={{ transform: `scaleX(${terisi / wajib})` }}
           />
         </div>
@@ -198,7 +194,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         <form
           id="formulir"
           noValidate
-          className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 shadow-[0_18px_40px_-24px_rgb(11_24_57/0.5)] sm:p-7"
+          className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 border-2 border-tepi shadow-tebal sm:p-7"
           onFocus={(e) => saatFokus((e.target as HTMLElement).id)}
           onBlur={() => setAktif(undefined)}
           onSubmit={(e) => {
@@ -366,7 +362,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             <button
               type="button"
               onClick={kosongkan}
-              className="mt-1 cursor-pointer rounded-md py-2 font-semibold underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye"
+              className="mt-1 cursor-pointer rounded-md py-2 font-semibold underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
             >
               Kosongkan isian
             </button>
@@ -387,7 +383,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     type="button"
                     aria-pressed={depan === i}
                     onClick={() => tukar(i)}
-                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye aria-pressed:bg-utama aria-pressed:text-atas-utama"
+                    className="cursor-pointer rounded-md px-2.5 py-1.5 text-redup transition-colors hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus aria-pressed:bg-utama aria-pressed:text-atas-utama"
                   >
                     {t}
                   </button>
@@ -411,7 +407,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                 onPilih={menujuKolom}
               />
             ) : (
-              <div className="grid aspect-[595/842] place-items-center bg-white text-navy/75">
+              <div className="grid aspect-[595/842] place-items-center bg-white text-arang/75">
                 Memuat pratinjau…
               </div>
             )}
@@ -424,6 +420,11 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
             <div role="status" className="mb-2 text-sm font-medium empty:hidden">
               {aksi.tersimpan && "PDF tersimpan. Cek folder Unduhan (Download)."}
             </div>
+            {aksi.sudahDibuat && (
+              <Suspense>
+                <TandaiSelesai kode={kode} />
+              </Suspense>
+            )}
             <TombolAksi aksi={aksi} terkunci={!lengkap} idAlasan="kelengkapan" />
             <p id="kelengkapan" className="mt-2 text-center text-sm text-redup">
               {lengkap ? (
@@ -437,7 +438,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   <button
                     type="button"
                     onClick={tunjukkanYangKurang}
-                    className="cursor-pointer rounded py-1 font-semibold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye"
+                    className="cursor-pointer rounded py-1 font-semibold text-tautan underline underline-offset-3 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
                   >
                     Tunjukkan
                   </button>
@@ -449,7 +450,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
       </main>
 
       {/* Di HP, ruang bawahnya disediakan untuk tombol simpan yang menempel di layar. */}
-      <HakCipta className="pb-36 lg:pb-8" />
+      <HakCipta className={aksi.sudahDibuat ? "pb-80 lg:pb-8" : "pb-36 lg:pb-8"} />
 
       <PanduanWa
         buka={aksi.panduanWa}

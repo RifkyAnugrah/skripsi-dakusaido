@@ -14,7 +14,7 @@ export const CONTOH: DataBerkas = {
   nama: "Nama Mahasiswa",
   nim: "230209500000",
   prodi: "ptik",
-  judul: "Judul penelitian Anda tercetak di sini, rapi mengikuti format jurusan",
+  judul: "Judul penelitianmu tercetak di sini, rapi mengikuti format jurusan",
   pembimbing1Nama: "Nama Pembimbing I, S.Pd., M.T.",
   pembimbing1Nip: nipContoh(1),
   pembimbing2Nama: "Nama Pembimbing II, M.Kom.",

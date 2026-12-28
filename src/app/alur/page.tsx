@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { AlurSkripsi } from "@/components/alur-skripsi";
 import { HakCipta } from "@/components/hak-cipta";
+import { PetaAlur } from "@/components/peta-alur";
 
 export const metadata: Metadata = {
-  title: "Alur | Skripsi Dakusaido",
-  description: "Daftar tugas skripsi JTIK UNM dari pengajuan judul sampai pengambilan ijazah.",
+  title: "Peta | Skripsi Dakusaido",
+  description: "Peta tugas skripsi JTIK UNM dari pengajuan judul sampai pengambilan ijazah.",
 };
 
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <h1 className="huruf-lebar text-3xl font-extrabold tracking-tight sm:text-4xl">Alur skripsi</h1>
-        <p className="mt-3 text-pretty text-redup">
-          Centang tugas yang sudah selesai. Centang tersimpan di browser ini saja.
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <h1 className="huruf-judul text-4xl sm:text-5xl">Peta skripsi</h1>
+        <p className="mt-2 text-pretty">
+          Pilih pos, centang tugasnya, kumpulkan bintang. Urutannya bebas, sesuaikan dengan kondisimu.
         </p>
-        <p className="mt-5 mb-8 rounded-xl bg-oranye-muda p-4 text-pretty">
-          Syarat, biaya, dan tempat pengurusan bisa berubah. Pastikan lagi ke admin jurusan.
+        <p className="mt-2 mb-6 text-sm text-pretty text-redup">
+          Syarat bisa berubah, cek lagi ke admin jurusan. Centang tersimpan di browser ini saja.
         </p>
-        <AlurSkripsi />
+        <PetaAlur />
       </main>
       <HakCipta className="pb-8" />
     </>

@@ -1,27 +1,23 @@
 import Image from "next/image";
 import logoDakusaido from "@/gambar/logo-dakusaido.png";
 
-/** Tulisan logonya gelap, jadi kotaknya selalu putih, termasuk di mode gelap. */
+/** Logo besar di kepala halaman; `className` mengatur lebarnya. */
 export function LogoGabungan({ className = "" }: { className?: string }) {
   return (
-    <div className={`masuk-logo mx-auto w-fit rounded-2xl bg-white px-5 py-4 sm:px-8 sm:py-5 ${className}`}>
-      <Image
-        src={logoDakusaido}
-        alt="Logo Dakusaido"
-        loading="eager"
-        sizes="(min-width: 40rem) 28rem, 18rem"
-        className="h-auto w-full"
-      />
-    </div>
+    <Image
+      src={logoDakusaido}
+      alt="Logo Dakusaido"
+      loading="eager"
+      sizes="(min-width: 40rem) 20rem, 14rem"
+      className={`masuk-logo mx-auto h-auto ${className}`}
+    />
   );
 }
 
 /** Versi kecil untuk kepala halaman yang ringkas; `className` mengatur tingginya. */
 export function LogoKecil({ className = "" }: { className?: string }) {
   return (
-    <span className="shrink-0 rounded-lg bg-white px-1.5 py-1">
-      <Image src={logoDakusaido} alt="" loading="eager" sizes="7rem" className={`w-auto ${className}`} />
-    </span>
+    <Image src={logoDakusaido} alt="" loading="eager" sizes="7rem" className={`w-auto shrink-0 ${className}`} />
   );
 }
 

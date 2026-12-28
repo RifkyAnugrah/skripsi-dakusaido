@@ -27,7 +27,7 @@ Proyek ini berjalan di hosting yang mendukung Next.js, misalnya Vercel, tanpa da
 
 - `/` halaman selamat datang.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
-- `/alur` daftar tugas. Isinya ada di `src/lib/alur.ts`.
+- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.
 - `/pesan` penyusun pesan WhatsApp. Kalimatnya ada di `src/lib/pesan.ts`.
 - `/berkas` unduhan. Daftarnya ada di `src/lib/berkas.ts`, berkasnya di `public/berkas`.
@@ -80,7 +80,6 @@ Lembar konsultasi berisi satu halaman untuk tiap pembimbing, rekap saran satu ha
 | Ubah gambar tanda tangan dan paraf contoh di beranda dan tombol "?" | `src/lib/tinta.ts` |
 | Ubah gambar stempel contoh | `src/components/stempel.tsx` |
 | Ubah warna tema terang dan gelap | `src/app/globals.css` dan `src/lib/tema.ts` |
-| Ubah lama tampil versi Bersih, Sedang diisi, dan Telah diisi di beranda | `src/components/kipas-berkas.tsx` |
 | Ubah warna dan animasi halaman | `src/app/globals.css` |
 | Ganti logo halaman (bukan logo di lembar cetak) | `src/gambar`, dipakai di `src/components/logo.tsx` |
 

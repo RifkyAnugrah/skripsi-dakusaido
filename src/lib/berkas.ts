@@ -24,7 +24,7 @@ export const DAFTAR_BERKAS: Berkas[] = [
     kode: "formulir-pengajuan-judul",
     nama: "Formulir pengajuan judul",
     keterangan:
-      "Untuk mengajukan tiga pilihan judul beserta gambaran singkat dan kerangka pikirnya. Ganti contoh judul di dalamnya dengan milik Anda.",
+      "Untuk mengajukan tiga pilihan judul beserta gambaran singkat dan kerangka pikirnya. Ganti contoh judul di dalamnya dengan milikmu.",
     jenis: "Word",
     ukuran: "32 KB",
     lokasi: "/berkas/formulir-pengajuan-judul.docx",
@@ -33,7 +33,7 @@ export const DAFTAR_BERKAS: Berkas[] = [
     kode: "persetujuan-publikasi-skripsi",
     nama: "Persetujuan publikasi skripsi",
     keterangan:
-      "Pernyataan bahwa UNM boleh menyimpan dan memublikasikan skripsi Anda. Ditandatangani Anda dan kedua pembimbing.",
+      "Pernyataan bahwa UNM boleh menyimpan dan memublikasikan skripsimu. Ditandatangani kamu dan kedua pembimbing.",
     jenis: "Word",
     ukuran: "8 KB",
     lokasi: "/berkas/persetujuan-publikasi-skripsi.docx",

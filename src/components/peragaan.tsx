@@ -61,7 +61,7 @@ export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; chi
         <button
           type="button"
           onClick={() => setPilihan(!jalan)}
-          className="cursor-pointer rounded-md py-2 font-semibold text-tautan underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-oranye"
+          className="min-h-11 cursor-pointer rounded-md py-2 font-semibold text-tautan underline underline-offset-4 hover:text-tinta focus-visible:outline-3 focus-visible:outline-fokus"
         >
           {jalan ? "Jeda animasi" : "Putar animasi"}
         </button>
@@ -85,7 +85,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
   const { terisi, aktif, mencari } = adegan;
   const dosen = terisi.pembimbing1Nama ? CONTOH.pembimbing1Nama : "";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl bg-kartu p-4 shadow-[0_18px_40px_-24px_rgb(11_24_57/0.5)] sm:gap-5 sm:p-7">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-2xl bg-kartu p-4 border-2 border-tepi shadow-tebal sm:gap-5 sm:p-7">
       <div className="grid grid-cols-[8fr_7fr] gap-3 sm:grid-cols-[3fr_2fr] sm:gap-4">
         <KolomTiruan label="Nama lengkap" aktif={aktif === "nama"} mengetik>
           {potong(CONTOH.nama, terisi.nama)}
@@ -113,14 +113,14 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
           {dosen && `NIP ${formatNip(CONTOH.pembimbing1Nip)} terisi sendiri`}
         </p>
         {mencari !== undefined && mencari > 0.4 && (
-          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-lg border border-garis bg-kartu p-1.5 shadow-[0_18px_36px_-14px_rgb(11_24_57/0.5)]">
+          <div className="absolute inset-x-0 top-full z-1 -mt-5 rounded-lg border border-garis bg-kartu p-1.5 shadow-tebal">
             {[
               [CONTOH.pembimbing1Nama, CONTOH.pembimbing1Nip],
               [CONTOH.pembimbing2Nama, CONTOH.pembimbing2Nip],
             ].map(([nama, nip], i) => (
               <div
                 key={nip}
-                className={`rounded-md px-3 py-1.5 ${i === 0 && mencari > 0.6 ? "bg-oranye-muda" : ""}`}
+                className={`rounded-md px-3 py-1.5 ${i === 0 && mencari > 0.6 ? "bg-biru-muda" : ""}`}
               >
                 <p className="truncate font-semibold">{nama}</p>
                 <p className="text-sm tabular-nums text-redup">NIP {formatNip(nip)}</p>
@@ -157,7 +157,7 @@ function KolomTiruan({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
       <p className="text-sm font-semibold">{label}</p>
       <div
-        className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tinta ring-4 ring-oranye/40" : "border-garis"}`}
+        className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tinta ring-4 ring-biru/40" : "border-garis"}`}
       >
         <p className={`min-w-0 flex-1 ${tinggi ? "" : "truncate"}`}>
           {children}

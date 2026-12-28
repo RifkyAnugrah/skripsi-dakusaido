@@ -21,8 +21,7 @@ export function HakCipta({ className = "" }: { className?: string }) {
     <footer
       className={`border-t border-garis px-4 pt-8 text-center text-sm text-balance text-redup ${className}`}
     >
-      Hak cipta milik Jurusan Teknik Informatika dan Komputer, Fakultas Teknik, Universitas Negeri
-      Makassar © {tahun}
+      Dikembangkan oleh Admin Dakusaido © {tahun}
     </footer>
   );
 }

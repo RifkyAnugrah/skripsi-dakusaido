@@ -184,7 +184,7 @@ export function PesanDosen() {
           <IsianDosen key={peran} peran={peran} data={data} galat={{}} nipTercetak ubah={aturData} />
         </Bagian>
 
-        <Bagian judul="Data Anda">
+        <Bagian judul="Datamu">
           <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
             <Baris id="nama" label="Nama lengkap">
               <input
@@ -237,9 +237,9 @@ export function PesanDosen() {
       </form>
 
       <section className="min-w-0 content-start rounded-2xl bg-kartu p-4 sm:p-7 lg:sticky lg:top-6 lg:self-start">
-        <h2 className="huruf-lebar text-xl font-bold">Pesan Anda</h2>
+        <h2 className="huruf-judul text-xl">Pesanmu</h2>
         <p className="mt-1 text-sm text-redup">
-          Baca lagi sebelum dikirim. Teksnya bisa Anda ubah di sini.
+          Baca lagi sebelum dikirim. Teksnya bisa kamu ubah di sini.
         </p>
         <textarea
           aria-label="Isi pesan"
@@ -251,14 +251,14 @@ export function PesanDosen() {
           <button
             type="button"
             onClick={() => setSuntingan(undefined)}
-            className="mt-2 cursor-pointer rounded py-2 text-sm font-semibold text-tautan underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-oranye"
+            className="mt-2 cursor-pointer rounded py-2 text-sm font-semibold text-tautan underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-fokus"
           >
             Kembalikan teks otomatis
           </button>
         )}
 
         {menit > 0 && !jamKerja(kini) && (
-          <p className="mt-4 rounded-xl bg-oranye-muda p-4 text-sm text-pretty">
+          <p className="mt-4 rounded-xl bg-biru-muda p-4 text-sm text-pretty">
             Sekarang di luar jam kerja (Senin–Jumat, 08.00–17.00 WITA). Bila tidak mendesak, kirim
             pada jam kerja berikutnya.
           </p>
@@ -269,7 +269,7 @@ export function PesanDosen() {
             href={tautanWa(pesan)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 font-bold text-white hover:bg-wa-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wa"
+            className="tombol-3d mt-4 flex min-h-13 items-center justify-center gap-2 rounded-xl bg-wa px-5 font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-wa"
           >
             <IkonWa /> Buka di WhatsApp
           </a>

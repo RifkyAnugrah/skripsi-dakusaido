@@ -38,7 +38,7 @@ export function DaftarBerkas() {
               href={b.lokasi}
               download
               aria-label={`Unduh ${b.nama}`}
-              className="mt-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-oranye px-4 text-sm font-bold text-navy hover:bg-oranye-tua focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-oranye-tua"
+              className="tombol-3d mt-auto inline-flex min-h-11 items-center gap-2 rounded-xl bg-biru px-4 text-sm font-bold text-arang focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-fokus"
             >
               <IkonSimpan /> Unduh
             </a>
