@@ -34,7 +34,7 @@ export function KembaliKePeta() {
   const tugas = useTugasAsal();
   if (!tugas) return null;
   return (
-    <div className="mx-auto mb-5 max-w-7xl text-left">
+    <div className="mx-auto mb-5 max-w-7xl text-left lg:m-0 lg:shrink-0">
       <Link href={`/alur#${posMilik(tugas.id)}`} className={`${gayaTombol} bg-kartu text-tinta`}>
         <PanahKiri /> Kembali ke peta
       </Link>

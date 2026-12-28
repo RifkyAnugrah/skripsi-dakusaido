@@ -26,9 +26,9 @@ export function DaftarBerkas() {
       <p role="status" className="mt-3 text-sm text-redup">
         {hasil.length > 0 ? `${hasil.length} berkas` : "Berkas tidak ditemukan. Coba kata lain."}
       </p>
-      <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {hasil.map((b) => (
-          <li key={b.kode} className="flex min-w-0 flex-col items-start rounded-2xl bg-kartu p-4 sm:p-6">
+          <li key={b.kode} className="flex min-w-0 flex-col items-start rounded-2xl bg-kartu p-4 sm:p-6 lg:stiker">
             <h2 className="text-lg font-bold">{b.nama}</h2>
             <p className="mt-1 text-sm text-redup">
               {b.jenis} · {b.ukuran}

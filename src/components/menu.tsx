@@ -45,7 +45,7 @@ export function Menu() {
 
   return (
     <header className="border-b-[3px] border-tepi bg-kartu">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center lg:max-w-322 justify-between gap-2 px-3 sm:px-6">
         <Link href="/" aria-label="Beranda" className={`shrink-0 rounded-lg py-1 ${fokus}`}>
           <LogoKecil className="h-10" />
         </Link>

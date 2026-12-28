@@ -65,7 +65,7 @@ export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <header className="bg-kepala px-4 pt-8 pb-12 text-center lg:pt-10">
+      <header className="bg-kepala px-4 pt-8 pb-12 text-center lg:px-6 lg:pt-10">
         <LogoGabungan className="w-56 sm:w-80" />
         <h1 className="huruf-judul masuk mx-auto mt-5 max-w-4xl text-balance text-[2rem] leading-[1.08] sm:text-6xl">
           Skripsimu mulai dari sini
@@ -83,7 +83,7 @@ export default async function Beranda() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:max-w-322">
         <h2 className="huruf-judul mb-8 text-balance text-3xl sm:text-5xl">
           Berkas dibuatkan saat kamu sampai di posnya
         </h2>

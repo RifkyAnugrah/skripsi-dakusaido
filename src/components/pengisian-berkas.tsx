@@ -154,20 +154,23 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
     <>
       <header
         ref={kepala}
-        className="relative isolate overflow-hidden bg-kepala px-4 pt-7 pb-24 text-center sm:pt-9 sm:pb-28"
+        className="relative isolate overflow-hidden bg-kepala px-4 pt-7 pb-24 text-center sm:pt-9 sm:pb-28 lg:px-6 lg:pt-5 lg:pb-19"
       >
         <RodaLatar
           lubang={65}
           putaran={-terisi}
           className="absolute top-26 left-1/2 -z-1 size-[46rem] -translate-x-1/2 -translate-y-1/2 text-roda-kepala sm:top-30 sm:size-[60rem]"
         />
-        <Suspense>
-          <KembaliKePeta />
-        </Suspense>
-        <LogoGabungan className="w-44 sm:w-60" />
-        <h1 className="huruf-judul masuk mt-4 text-3xl sm:text-5xl">
-          Skripsi Dakusaido
-        </h1>
+        <div className="lg:mx-auto lg:flex lg:max-w-310 lg:items-center lg:gap-5">
+          <Suspense>
+            <KembaliKePeta />
+          </Suspense>
+          <LogoGabungan className="w-44 sm:w-60 lg:hidden" />
+          <h1 className="huruf-judul masuk mt-4 text-3xl sm:text-5xl lg:mt-0 lg:text-4xl">
+            <span className="lg:hidden">Skripsi Dakusaido</span>
+            <span className="max-lg:hidden">Buat lembar</span>
+          </h1>
+        </div>
       </header>
 
       {/* Versi ringkas kepala halaman; muncul setelah logo besar tergulir keluar layar. */}
@@ -175,7 +178,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         aria-hidden
         className={`fixed inset-x-0 top-0 z-20 bg-arang text-white shadow-md transition-transform duration-300 ${kepalaLewat ? "" : "-translate-y-[110%]"}`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl lg:max-w-322 items-center gap-3 px-4 sm:px-6">
           <LogoKecil className="h-8 sm:h-10" />
           <p className="min-w-0 flex-1 truncate font-bold">{lembar.namaBerkas}</p>
           <p className="shrink-0 text-sm font-semibold tabular-nums">
@@ -190,7 +193,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
         </div>
       </div>
 
-      <main className="relative mx-auto -mt-14 grid max-w-7xl gap-10 overflow-x-clip px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+      <main className="relative mx-auto -mt-14 grid max-w-7xl gap-10 overflow-x-clip lg:max-w-322 px-4 pb-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
         <form
           id="formulir"
           noValidate

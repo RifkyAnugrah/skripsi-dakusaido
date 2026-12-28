@@ -111,6 +111,12 @@ export function hitungBintang(tugas: Tugas[], centang: Centang): number {
   return Math.floor((selesai * 3) / tugas.length);
 }
 
+/** Bintang dari semua pos di semua tahap. */
+export const hitungSemuaBintang = (centang: Centang) => ({
+  bintang: SEMUA_POS.reduce((n, { pos }) => n + hitungBintang(pos.tugas, centang), 0),
+  maks: SEMUA_POS.length * 3,
+});
+
 export function hitungDunia(dunia: Dunia, centang: Centang) {
   return {
     ...hitungTahap(dunia, centang),

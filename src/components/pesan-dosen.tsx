@@ -85,7 +85,7 @@ export function PesanDosen() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <form
-        className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 sm:p-7"
+        className="grid min-w-0 content-start gap-10 rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker"
         onSubmit={(e) => e.preventDefault()}
       >
         <Bagian judul="Jenis pesan">
@@ -236,7 +236,7 @@ export function PesanDosen() {
         </Bagian>
       </form>
 
-      <section className="min-w-0 content-start rounded-2xl bg-kartu p-4 sm:p-7 lg:sticky lg:top-6 lg:self-start">
+      <section className="min-w-0 content-start rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker lg:sticky lg:top-6 lg:self-start">
         <h2 className="huruf-judul text-xl">Pesanmu</h2>
         <p className="mt-1 text-sm text-redup">
           Baca lagi sebelum dikirim. Teksnya bisa kamu ubah di sini.

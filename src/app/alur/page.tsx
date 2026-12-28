@@ -10,15 +10,17 @@ export const metadata: Metadata = {
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <h1 className="huruf-judul text-4xl sm:text-5xl">Peta skripsi</h1>
-        <p className="mt-2 text-pretty">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12 lg:max-w-322 lg:py-5">
+        <div className="relative">
+        <h1 className="huruf-judul text-4xl sm:text-5xl lg:text-3xl">Peta skripsi</h1>
+        <p className="mt-2 text-pretty lg:mt-1 lg:max-w-3xl lg:text-sm">
           Pilih pos, centang tugasnya, kumpulkan bintang. Urutannya bebas, sesuaikan dengan kondisimu.
         </p>
-        <p className="mt-2 mb-6 text-sm text-pretty text-redup">
+        <p className="mt-2 mb-6 text-sm text-pretty text-redup lg:mt-0 lg:mb-4 lg:max-w-3xl">
           Syarat bisa berubah, cek lagi ke admin jurusan. Centang tersimpan di browser ini saja.
         </p>
-        <PetaAlur />
+          <PetaAlur />
+        </div>
       </main>
       <HakCipta className="pb-8" />
     </>

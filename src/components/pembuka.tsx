@@ -43,7 +43,7 @@ const IKON_DUNIA: Record<string, IkonPos> = {
 export function CuplikanPeta() {
   const centang = useCentang();
   return (
-    <nav aria-label="Enam tahap di peta" className="stiker mx-auto max-w-5xl rounded-3xl bg-latar px-2 pt-6 pb-5 sm:px-6">
+    <nav aria-label="Enam tahap di peta" className="stiker mx-auto max-w-5xl lg:max-w-310 rounded-3xl bg-latar px-2 pt-6 pb-5 sm:px-6">
       <ol className="grid grid-cols-3 gap-y-5 lg:grid-cols-6">
         {DUNIA.map((d, i) => {
           const { tuntas, persen } = hitungTahap(d, centang);

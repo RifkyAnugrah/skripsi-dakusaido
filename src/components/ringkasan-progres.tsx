@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { DUNIA } from "@/lib/alur";
-import { hitungDunia, hitungSemua, hitungTahap, useCentang } from "@/lib/progres";
+import { DUNIA, posMilik } from "@/lib/alur";
+import { hitungDunia, hitungSemua, hitungSemuaBintang, hitungTahap, useCentang } from "@/lib/progres";
 import { BatangProgres } from "./batang-progres";
 import { IkonPanah } from "./ikon";
 import { IkonCentang, SatuBintang } from "./ikon-peta";
@@ -10,6 +10,7 @@ import { IkonCentang, SatuBintang } from "./ikon-peta";
 export function RingkasanProgres() {
   const centang = useCentang();
   const semua = hitungSemua(centang);
+  const { bintang, maks } = hitungSemuaBintang(centang);
   const kini = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
   const berikutnya = kini?.tugas.filter((t) => !centang[t.id]).slice(0, 3) ?? [];
 
@@ -24,6 +25,15 @@ export function RingkasanProgres() {
         <p className="mt-4 text-redup">
           {semua.selesai} dari {semua.jumlah} tugas dan {semua.tahapTuntas} dari {DUNIA.length} tahap selesai
         </p>
+        <div className="mt-6 flex items-center gap-4 border-t-2 border-garis pt-6 max-lg:hidden">
+          <SatuBintang className="size-16" />
+          <p>
+            <span className="huruf-judul block text-4xl tabular-nums">
+              {bintang}/{maks}
+            </span>
+            <span className="text-redup">bintang terkumpul</span>
+          </p>
+        </div>
       </section>
 
       <section data-dunia={kini?.kode ?? "penyebaran"} className="stiker warna-dunia rounded-kartu p-5 sm:p-6">
@@ -34,8 +44,13 @@ export function RingkasanProgres() {
             <p className="mt-5 font-bold">Kerjakan berikutnya</p>
             <ul className="mt-2 grid gap-2">
               {berikutnya.map((t) => (
-                <li key={t.id} className="rounded-xl border-2 border-tepi bg-white px-4 py-2.5 font-semibold">
-                  {t.judul}
+                <li key={t.id}>
+                  <Link
+                    href={`/alur#${posMilik(t.id)}`}
+                    className="block rounded-xl border-2 border-tepi bg-white px-4 py-2.5 font-semibold hover:underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-arang"
+                  >
+                    {t.judul}
+                  </Link>
                 </li>
               ))}
             </ul>

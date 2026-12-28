@@ -10,13 +10,13 @@ export const metadata: Metadata = {
 export default function Halaman() {
   return (
     <>
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:max-w-322 lg:py-10">
         <h1 className="huruf-judul text-3xl sm:text-4xl">Pesan ke dosen</h1>
         <p className="mt-3 mb-8 text-pretty text-redup">
           Pilih keperluannya, lalu buka pesannya di WhatsApp. Datamu sama dengan yang dipakai di lembar.
         </p>
         <PesanDosen />
-        <section className="mt-6 rounded-2xl bg-kartu p-4 sm:p-7">
+        <section className="mt-6 rounded-2xl bg-kartu p-4 sm:p-7 lg:stiker">
           <h2 className="huruf-judul text-xl">Tips menghubungi dosen</h2>
           <ul className="mt-3 list-disc space-y-1 pl-5 text-pretty">
             <li>Kirim pesan satu kali saja.</li>
