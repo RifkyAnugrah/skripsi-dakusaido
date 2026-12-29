@@ -30,6 +30,7 @@ export function Baris({
   beres = false,
   petunjuk,
   galat,
+  peringatan,
   catatan,
   children,
 }: {
@@ -41,6 +42,8 @@ export function Baris({
   /** Tampil di antara label dan isiannya. */
   petunjuk?: string;
   galat?: string;
+  /** Perlu dilihat lagi, tetapi tidak menghalangi lembarnya disimpan. */
+  peringatan?: string;
   catatan?: string;
   children: ReactNode;
 }) {
@@ -56,9 +59,9 @@ export function Baris({
         </p>
       )}
       {children}
-      {(galat || catatan) && (
-        <p id={`${id}-pesan`} className={`text-sm ${galat ? "text-galat" : "text-redup"}`}>
-          {galat ?? catatan}
+      {(galat || peringatan || catatan) && (
+        <p id={`${id}-pesan`} className={`text-sm ${galat || peringatan ? "text-galat" : "text-redup"}`}>
+          {galat ?? peringatan ?? catatan}
         </p>
       )}
     </div>

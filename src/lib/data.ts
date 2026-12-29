@@ -6,6 +6,8 @@ export type DataBerkas = {
   prodi: KodeProdi | "";
   /** Prodi yang pimpinannya menandatangani; kosong berarti sama dengan `prodi`. */
   ketuaProdi: KodeProdi | "";
+  /** Kode lembar tempat `ketuaProdi` dipilih; di lembar lain pilihannya tidak berlaku. */
+  ketuaProdiLembar: string;
   judul: string;
   judul1: string;
   judul2: string;
@@ -51,6 +53,7 @@ export const DATA_KOSONG: DataBerkas = {
   nim: "",
   prodi: "",
   ketuaProdi: "",
+  ketuaProdiLembar: "",
   judul: "",
   judul1: "",
   judul2: "",

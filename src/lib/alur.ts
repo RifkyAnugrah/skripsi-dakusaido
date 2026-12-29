@@ -34,8 +34,8 @@ export const ALUR: Tahap[] = [
     keterangan: "Dari mencari judul sampai SK pembimbing terbit.",
     tugas: [
       { id: "judul-formulir", judul: "Isi formulir pengajuan judul", lembar: ["permohonan-judul"], unduh: "formulir-pengajuan-judul" },
-      { id: "judul-konsultasi", judul: "Konsultasikan judul ke Pembimbing Akademik" },
-      { id: "judul-acc", judul: "Judul disetujui Pembimbing Akademik" },
+      { id: "judul-konsultasi", judul: "Konsultasikan judul ke Penasihat Akademik" },
+      { id: "judul-acc", judul: "Judul disetujui Penasihat Akademik" },
       {
         id: "judul-akun-simpel",
         judul: "Minta akun SIMPEL JTIK",
@@ -68,7 +68,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-krs",
         judul: "Cetak KRS yang memuat skripsi",
-        catatan: "Harus sudah ditandatangani Pembimbing Akademik.",
+        catatan: "Harus sudah ditandatangani Penasihat Akademik.",
       },
       { id: "proposal-cetak-sk", judul: "Cetak SK Pembimbing" },
       {
@@ -136,7 +136,7 @@ export const ALUR: Tahap[] = [
         id: "proposal-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
         pesan: "seminar",
-        catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
+        catatan: "Paling lambat 3 hari sebelum seminar, lalu ingatkan lagi pada harinya.",
       },
       { id: "proposal-cetak-berita-acara", judul: "Cetak berita acara seminar proposal" },
       {
@@ -441,7 +441,7 @@ export const ALUR: Tahap[] = [
         id: "hasil-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
         pesan: "seminar",
-        catatan: "Paling lambat dua hari sebelum seminar, lalu ingatkan lagi pada harinya.",
+        catatan: "Paling lambat 3 hari sebelum seminar, lalu ingatkan lagi pada harinya.",
       },
       { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil" },
       { id: "hasil-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-hasil"] },
@@ -517,7 +517,7 @@ export const ALUR: Tahap[] = [
         id: "tutup-hubungi-dosen",
         judul: "Kabari pembimbing dan penguji",
         pesan: "seminar",
-        catatan: "Paling lambat dua hari sebelum ujian, lalu ingatkan lagi pada harinya.",
+        catatan: "Paling lambat 3 hari sebelum ujian, lalu ingatkan lagi pada harinya.",
       },
       {
         id: "tutup-perlengkapan",

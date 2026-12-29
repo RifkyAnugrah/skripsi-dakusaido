@@ -78,7 +78,7 @@ export function ItemTugas({
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {tugas.lembar?.map((kode) => (
               <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
-                {unduhan ? "Isi formulir" : "Buat lembarnya"}
+                Isi di web
                 {tugas.lembar!.length > 1 && `: ${cariLembar(kode)?.label.toLowerCase()}`} <IkonPanah />
               </TautanTombol>
             ))}
@@ -95,9 +95,9 @@ export function ItemTugas({
             {tugas.isiLembar && (
               <TautanTombol
                 href={`/isi/${tugas.isiLembar}?tugas=${tugas.id}`}
-                aria-label={`Isi lembar ${cariLembar(tugas.isiLembar)?.namaBerkas.replace(/^Lembar /, "")}`}
+                aria-label={`Isi di web: ${cariLembar(tugas.isiLembar)?.namaBerkas.replace(/^Lembar /, "")}`}
               >
-                Isi lembar
+                Isi di web
               </TautanTombol>
             )}
             {tugas.pesan && (

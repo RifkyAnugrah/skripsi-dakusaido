@@ -55,7 +55,7 @@ const elemenKolom = (id: string) =>
 const menujuKolom = (id: string) => menujuElemen(elemenKolom(id));
 
 export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
-  const data = useDataBerkas();
+  const tersimpan = useDataBerkas();
   const gambar = useGambarKerangka();
   const [aset, setAset] = useState<Aset>();
   const [sudahDicek, setSudahDicek] = useState(false);
@@ -74,6 +74,17 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
   // Alamat halaman menentukan lembar yang tampil, sehingga tiap lembar punya tautan sendiri.
   const lembar = cariLembar(usePathname().split("/").pop()) ?? lembarAwal;
   const kode = lembar.kode;
+  // Ketua prodi yang diganti manual hanya berlaku di lembar tempat ia dipilih.
+  const ketuaLembarLain = !!tersimpan.ketuaProdi && tersimpan.ketuaProdiLembar !== kode;
+  const data = useMemo(
+    () => (ketuaLembarLain ? { ...tersimpan, ketuaProdi: "" as const } : tersimpan),
+    [tersimpan, ketuaLembarLain],
+  );
+  const ketuaTidakSesuai = !!data.prodi && !!data.ketuaProdi && data.ketuaProdi !== data.prodi;
+
+  useEffect(() => {
+    if (ketuaLembarLain) ubahData({ ketuaProdi: "", ketuaProdiLembar: "" });
+  }, [ketuaLembarLain]);
 
   useEffect(() => {
     document.title = lembar.namaBerkas;
@@ -326,7 +337,8 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
               <Baris
                 id="ketuaProdi"
                 label="Ketua prodi"
-                beres={aktif !== "ketuaProdi" && !!prodiPenandatangan(data)}
+                beres={aktif !== "ketuaProdi" && !ketuaTidakSesuai && !!prodiPenandatangan(data)}
+                peringatan={ketuaTidakSesuai ? "Ketua Prodi tidak sesuai dengan Program Studi." : undefined}
                 catatan="Mengikuti program studi. Ganti hanya bila yang menandatangani berbeda."
               >
                 <Pilihan
@@ -335,7 +347,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                   opsi={PILIHAN_KETUA_PRODI}
                   placeholder="Pilih ketua prodi"
                   idPesan="ketuaProdi-pesan"
-                  onPilih={(ketuaProdi) => ubahData({ ketuaProdi })}
+                  onPilih={(ketuaProdi) => ubahData({ ketuaProdi, ketuaProdiLembar: kode })}
                 />
               </Baris>
             )}

@@ -15,7 +15,7 @@ export const NAMA_PERAN_UTAMA: Record<PeranUtama, string> = {
 
 export const NAMA_PERAN: Record<Peran, string> = {
   ...NAMA_PERAN_UTAMA,
-  penasehat: "Dosen Penasehat Akademik",
+  penasehat: "Dosen Penasihat Akademik",
   sistem1: "Validator I",
   sistem2: "Validator II",
   media1: "Validator I",
