@@ -18,7 +18,11 @@ export type RincianPesan = {
 };
 
 type Tujuan = {
+  /** Sebutan di halaman web. */
   nama: string;
+  /** Di dalam pesan ditulis lengkap: sapaan, lalu nama panggilannya. */
+  sapaan: RincianPesan["sapaan"];
+  panggilan: string;
   /** Angka saja, diawali kode negara, untuk tautan WhatsApp. */
   nomor: string;
   tampil: string;
@@ -26,6 +30,8 @@ type Tujuan = {
 /** Yang mengecek plagiarisme naskah. Ganti di sini bila orang atau nomornya berubah. */
 export const PEMERIKSA_NASKAH: Tujuan = {
   nama: "Pak Miftach",
+  sapaan: "Bapak",
+  panggilan: "Miftach",
   nomor: "6285656227888",
   tampil: "+62 856-5622-7888",
 };
@@ -94,15 +100,18 @@ export const yangKosong = (pesan: string) => PENANDA.filter((p) => pesan.include
 /** Isian yang masih kosong tampil dalam kurung siku supaya terlihat harus dilengkapi. */
 export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan, jam: number): string {
   const isi = (teks: string, ganti: string) => rapikan(teks) || `[${ganti}]`;
+  const prodi = data.prodi ? PRODI[data.prodi].nama : "[program studi]";
   // Format pesannya sudah ditentukan, jadi tidak memakai salam dan penutup yang lain.
   if (jenis === "plagiarisme") {
+    const { sapaan, panggilan } = PEMERIKSA_NASKAH;
+    const judul = rapikan(data.judul);
     return [
-      `Assalamu’alaikum warahmatullahi wabarakatuh ${PEMERIKSA_NASKAH.nama}.`,
-      `Perkenalkan saya ${isi(data.nama, "nama")} dengan NIM ${isi(data.nim, "NIM")}.`,
-      "Sebelumnya saya ingin cek plagiarisme skripsi saya, Bapak🙏🏻",
+      "Assalamu'alaikum warahmatullahi wabarakatuh.",
+      `Mohon maaf mengganggu waktunya, ${sapaan} ${panggilan}. Perkenalkan, saya ${isi(data.nama, "nama")}, NIM ${isi(data.nim, "NIM")}, mahasiswa Program Studi ${prodi}.`,
+      `Saya bermaksud memohon bantuan ${sapaan} untuk melakukan cek plagiarisme naskah skripsi saya${judul && ` yang berjudul "${judul}"`}. Apabila ${sapaan} berkenan, mohon arahan mengenai waktu dan cara pengiriman naskahnya.`,
+      `Atas perhatian dan bantuan ${sapaan}, saya ucapkan terima kasih.\nWassalamu'alaikum warahmatullahi wabarakatuh.`,
     ].join("\n\n");
   }
-  const prodi = data.prodi ? PRODI[data.prodi].nama : "[program studi]";
   const { sapaan } = r;
   const peran = NAMA_PERAN_PESAN[r.peran];
   const jadwal = [

@@ -42,3 +42,6 @@ next-env.d.ts
 
 # pengaturan alat di komputer sendiri
 /.claude/
+
+# Format resmi dari jurusan, hanya untuk rujukan
+/referensi-format/
