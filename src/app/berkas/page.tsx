@@ -18,6 +18,15 @@ export default function Halaman() {
         <KepalaHalaman judul="Berkas pelengkap" ikon="map">
           Pastikan ke admin jurusan bahwa formatnya masih berlaku.
         </KepalaHalaman>
+        <Kartu className="mb-5 p-4 sm:p-6">
+          <h2 className="font-extrabold">Format proposal &amp; skripsi</h2>
+          <p className="mt-1 text-sm text-pretty text-redup">
+            Kerangka Word bab dan subbab sesuai jenis penelitianmu, dengan margin, huruf, dan nomor halaman menurut panduan.
+          </p>
+          <TautanTombol href="/format" jenis="utama" className="mt-3">
+            Buat format Word <IkonPanah />
+          </TautanTombol>
+        </Kartu>
         <DaftarBerkas />
         <Kartu className="mt-5 p-4 sm:p-6">
           <h2 className="font-extrabold">Lembar konsultasi dan pengesahan</h2>

@@ -18,6 +18,8 @@ export type Tugas = {
   /** Berkas dari halaman /berkas yang dipakai di tugas ini. */
   unduh?: KodeBerkas;
   tautan?: { label: string; url: string };
+  /** Tautan ke halaman Format untuk fase penulisan ini. */
+  format?: "proposal" | "skripsi";
 };
 
 export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
@@ -64,7 +66,7 @@ export const ALUR: Tahap[] = [
     nama: "Seminar Proposal",
     keterangan: "Menyusun Bab I–III, bimbingan, lalu seminar.",
     tugas: [
-      { id: "proposal-naskah", judul: "Susun Bab I sampai Bab III" },
+      { id: "proposal-naskah", judul: "Susun Bab I sampai Bab III", format: "proposal" },
       {
         id: "proposal-krs",
         judul: "Cetak KRS yang memuat skripsi",
@@ -237,7 +239,7 @@ export const ALUR: Tahap[] = [
         ],
         tautan: { label: "Buka situs izin penelitian", url: "https://izin-penelitian.sulselprov.go.id/" },
       },
-      { id: "hasil-naskah", judul: "Lakukan penelitian dan susun Bab IV–V" },
+      { id: "hasil-naskah", judul: "Lakukan penelitian dan susun Bab IV–V", format: "skripsi" },
       {
         id: "hasil-selesai-meneliti",
         judul: "Urus surat keterangan selesai meneliti",

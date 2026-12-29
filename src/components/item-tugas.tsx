@@ -74,7 +74,7 @@ export function ItemTugas({
             )}
           </details>
         )}
-        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan) && (
+        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan || tugas.format) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {tugas.lembar?.map((kode) => (
               <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
@@ -98,6 +98,11 @@ export function ItemTugas({
                 aria-label={`Isi di web: ${cariLembar(tugas.isiLembar)?.namaBerkas.replace(/^Lembar /, "")}`}
               >
                 Isi di web
+              </TautanTombol>
+            )}
+            {tugas.format && (
+              <TautanTombol href={`/format?fase=${tugas.format}`} jenis={selesai ? "kedua" : "utama"}>
+                Buat format Word <IkonPanah />
               </TautanTombol>
             )}
             {tugas.pesan && (
