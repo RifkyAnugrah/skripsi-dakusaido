@@ -5,7 +5,7 @@ import Link from "next/link";
 import { IkonPanah } from "@/components/ikon";
 import { DaftarMuncul } from "@/components/daftar-muncul";
 import { HakCipta } from "@/components/hak-cipta";
-import { CuplikanPeta, LangkahBerikut } from "@/components/pembuka";
+import { CuplikanPeta, PanelProgres } from "@/components/pembuka";
 import { PilihTahap } from "@/components/pilih-tahap";
 import { PeragaanPengisian } from "@/components/peragaan";
 import { PeragaanTandaTangan } from "@/components/tanda-tangan";
@@ -80,24 +80,30 @@ export default async function Beranda() {
   const { peragaan, ditandatangani } = await contohLembar();
   return (
     <>
-      <main className="mx-auto max-w-5xl px-4 pt-5 pb-10 lg:p-8">
-        <LangkahBerikut />
-        <h1 className="huruf-judul max-w-2xl text-2xl leading-tight text-balance lg:text-[1.75rem]">
-          Buat lembar konsultasi dan pengesahan skripsi yang siap cetak
-        </h1>
-        <TautanTombol href="/isi" jenis="utama" ukuran="md" className="mt-5">
-          Buat lembar <IkonPanah />
-        </TautanTombol>
-
-        <section className="mt-8 lg:mt-10">
-          <h2 className="font-extrabold">Peta skripsi</h2>
-          <div className="mt-3">
-            <CuplikanPeta />
+      <main className="mx-auto max-w-336 px-4 pt-5 pb-10 lg:p-8">
+        {/* Di layar sempit kedua kolom melebur jadi satu, dan urutannya diatur lewat `order` di panelnya. */}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+          <div className="max-lg:contents lg:grid lg:gap-10">
+            <div>
+              <h1 className="huruf-judul max-w-2xl text-2xl leading-tight text-balance lg:text-[1.75rem]">
+                Buat lembar konsultasi dan pengesahan skripsi yang siap cetak
+              </h1>
+              <TautanTombol href="/isi" jenis="utama" ukuran="md" className="mt-5">
+                Buat lembar <IkonPanah />
+              </TautanTombol>
+            </div>
+            <section className="min-w-0">
+              <h2 className="font-extrabold">Peta skripsi</h2>
+              <div className="mt-3">
+                <CuplikanPeta />
+              </div>
+              <div className="mt-1 -ml-2 text-sm">
+                <PilihTahap />
+              </div>
+            </section>
           </div>
-          <div className="mt-1 -ml-2 text-sm">
-            <PilihTahap />
-          </div>
-        </section>
+          <PanelProgres />
+        </div>
 
         <div className="mt-8 grid gap-8 border-t border-garis pt-8 md:grid-cols-2 md:gap-10">
           <section>
