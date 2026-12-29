@@ -45,7 +45,9 @@ Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas 
 
 - `/` beranda: tombol ke `/isi`, langkah berikutnya bagi yang sudah punya progres, dan cuplikan peta.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
-- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`.
+- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu jadwal semester di atasnya memakai tanggal di `src/lib/kalender.ts`.
+- Kalender bimbingan di `/alur` menampilkan hari yang bisa dipakai bimbingan dan liburnya. Saat libur, `/alur` dan `/pesan` menampilkan "Hari ini kampus libur" beserta hari bimbingan berikutnya. Hari liburnya dari kalender umum "Hari libur di Indonesia" milik Google, diambil server sekali sehari tanpa kunci API (`src/lib/libur.ts`), ditambah `LIBUR_KAMPUS` di `src/lib/kalender.ts`.
+- `/kalender.ics` jadwal semester dan libur kampus untuk tombol "Sambungkan via Google Calendar?". Di komputer pengguna berlangganan semuanya; di HP tanggalnya ditambahkan satu per satu, karena Google tidak menerima langganan dari HP.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.
 - `/privasi` data apa yang disimpan dan di mana.
 - `/pesan` penyusun pesan WhatsApp. Kalimatnya ada di `src/lib/pesan.ts`. Nomor WhatsApp pemeriksa plagiarisme ada di `PEMERIKSA_NASKAH` pada berkas yang sama.
@@ -110,8 +112,13 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ganti ketua jurusan atau pimpinan prodi | `src/lib/pejabat.ts` |
 | Ganti sebutan jabatan pimpinan prodi di satu lembar | `jabatanProdi` di `src/lib/lembar.ts` |
 | Tambah atau perbaiki dosen di daftar, ganti tautan data dosen | `src/lib/dosen.ts` |
+| Tambah semester atau libur kampus, ubah tanggal bimbingan, batas lulus, dan jadwal UKT | `src/lib/kalender.ts` |
 | Ubah teks beranda | `src/app/page.tsx` |
 | Ubah contoh data dan urutan animasi pengisian | `src/lib/contoh.ts` |
+| Ubah animasi cara mengajukan di SIAKAD | `src/components/adegan-siakad.tsx` |
+| Ubah animasi cara membuat surat bebas lab | `src/components/adegan-bebas-lab.tsx` |
+| Ubah animasi cara mengurus bebas pustaka JTIK | `src/components/adegan-pustaka-jtik.tsx` |
+| Ubah animasi cara mengurus bebas pustaka UNM | `src/components/adegan-pustaka-unm.tsx` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |

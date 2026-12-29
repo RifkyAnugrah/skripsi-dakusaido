@@ -18,9 +18,14 @@ export type Tugas = {
   /** Berkas dari halaman /berkas yang dipakai di tugas ini. */
   unduh?: KodeBerkas;
   tautan?: { label: string; url: string };
+  /** Animasi cara mengerjakannya, dibuka lewat tombol "Lihat caranya". */
+  peragaan?: KodePeragaan;
   /** Tautan ke halaman Format untuk fase penulisan ini. */
   format?: "proposal" | "skripsi";
 };
+
+/** Situs kampus yang cara memakainya diperagakan. */
+export type KodePeragaan = "siakad" | "bebas-lab" | "pustaka-jtik" | "pustaka-unm";
 
 export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
 
@@ -341,6 +346,15 @@ export const ALUR: Tahap[] = [
         id: "hasil-bebas-lab",
         judul: "Urus bebas laboratorium JTIK",
         catatan: "Kalau situsnya error, datang langsung ke lab dan minta stempel ke Kak Syuqron.",
+        langkah: [
+          "Daftar di SIM Lab JTIK memakai email yang aktif. Kalau sudah punya akun, langsung masuk.",
+          "Masukkan kode 6 angka yang dikirim ke email. Kodenya berlaku 10 menit.",
+          "Masuk memakai NIM dan password.",
+          "Buka menu Bebas Lab dan tekan Cek. Kalau tidak ada pinjaman, tekan Generate.",
+          "Isi alamat dan kontak, lalu tekan Finalisasi. Setelah itu kamu tidak bisa meminjam alat atau bahan lab lagi.",
+          "Tekan Lihat Surat, lalu unduh atau cetak suratnya.",
+        ],
+        peragaan: "bebas-lab",
         tautan: { label: "Buka SIM Lab JTIK", url: "https://sim.lab-jtik.id/" },
       },
       {
@@ -354,11 +368,21 @@ export const ALUR: Tahap[] = [
         id: "hasil-pustaka-jtik",
         judul: "Urus bebas pustaka JTIK",
         catatan: "Ajukan dulu di situs Pustaka JTIK. Setelah suratnya terbit, baru datang ke perpustakaan JTIK.",
+        langkah: [
+          "Daftar di Pustaka JTIK, atau langsung masuk kalau NIM-mu sudah terdaftar.",
+          "Buka menu di kanan atas, lalu pilih Surat Bebas Perpustakaan.",
+          "Isi judul buku yang akan diserahkan, alamat, dan nomor HP.",
+          "Unggah foto cover buku itu sebagai bukti pendukung, lalu kirim. Harus JPG atau PNG, maksimal 5 MB.",
+          "Tunggu persetujuannya. Statusnya Pending setelah diajukan, dan berubah menjadi Selesai kalau sudah disetujui.",
+          "Unduh dan cetak suratnya, lalu bawa ke perpustakaan JTIK.",
+        ],
         berkas: [
+          "Foto cover buku yang akan diserahkan (JPG atau PNG)",
           "Surat dari situs Pustaka JTIK",
           "Lembar pengesahan hasil penelitian yang sudah ditandatangani minimal 1 pembimbing",
           "Buku TIK yang sudah disiapkan",
         ],
+        peragaan: "pustaka-jtik",
         tautan: { label: "Buka Pustaka JTIK", url: "https://pustaka-jtik.lab-jtik.id/" },
       },
       {
@@ -369,8 +393,15 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-pustaka-unm",
         judul: "Ajukan bebas pustaka UNM",
-        catatan: "Masuk dengan akun SIA. Prosesnya sekitar 1–2 hari kerja.",
-        langkah: ["Buka menu Bebas Pustaka.", "Pilih pengajuan surat keterangan.", "Isi formulir, lalu ajukan."],
+        catatan: "Masuk dengan akun SIA. Prosesnya sekitar 1–2 hari kerja, dan suratnya berlaku 3 bulan.",
+        langkah: [
+          "Tekan ikon orang di kanan atas, pilih Login, lalu masuk sebagai Mahasiswa.",
+          "Buka menu Bebas Pustaka, lalu tekan Pengajuan Suket Bebas Pustaka.",
+          "Isi alamat dan nomor HP, unggah Surat Pengantar (PDF), lalu tekan Ajukan.",
+          "Tunggu persetujuannya. Statusnya Pending setelah diajukan, dan berubah menjadi Completed kalau sudah disetujui.",
+          "Tekan Print untuk mencetak suratnya.",
+        ],
+        peragaan: "pustaka-unm",
         tautan: PUSTAKA,
       },
       { id: "hasil-cetak-pustaka", judul: "Cetak bebas pustaka UNM (3 rangkap)" },
@@ -379,19 +410,23 @@ export const ALUR: Tahap[] = [
         judul: "Ajukan permohonan tugas akhir di SIAKAD",
         catatan: "Siapkan semua berkasnya dalam bentuk JPG, PNG, GIF, atau PDF, maksimal 4 MB.",
         langkah: [
-          "Masuk ke SIAKAD, lalu buka Permohonan Surat Tugas Akhir.",
+          "Masuk ke SIAKAD dengan akun Google yang terdaftar di SIA.",
+          "Buka Layanan Saya, lalu Permohonan Surat Tugas Akhir.",
           "Isi formulir dan unggah semua berkas wajib.",
-          "Tanda tangan di kotak yang tersedia, lalu ajukan.",
+          "Tanda tangan di kotak yang tersedia.",
+          "Periksa lagi, lalu ajukan. Permohonan hanya bisa diajukan satu kali; bila ada yang salah, hubungi operator kemahasiswaan.",
+          "Tunggu sampai Surat Terbit, lalu tekan Buka Surat untuk mencetaknya.",
         ],
         berkas: [
           "KTP",
           "Ijazah SMA",
-          "Transkrip nilai",
+          "Transkrip nilai dari operator prodi (Sitrans)",
           "Bukti UKT atau surat keterangan penerima beasiswa",
           "Bebas perpustakaan fakultas",
           "Bebas perpustakaan universitas",
           "Akta kelahiran",
         ],
+        peragaan: "siakad",
         tautan: SIAKAD,
       },
       { id: "hasil-cetak-simawa", judul: "Cetak permohonan ujian dari SIAKAD (3 rangkap)" },

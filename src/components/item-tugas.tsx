@@ -7,6 +7,7 @@ import { tautanPesan } from "@/lib/pesan-tugas";
 import { IkonPanah, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { IkonCentang } from "./ikon-peta";
+import { PeragaanSitus } from "./peragaan-situs";
 import { gayaTombol, TautanTombol } from "./tombol";
 
 /** Satu tugas di dalam pos, beserta catatan, langkah, berkas, dan tombolnya. */
@@ -74,7 +75,7 @@ export function ItemTugas({
             )}
           </details>
         )}
-        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan || tugas.format) && (
+        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan || tugas.format || tugas.peragaan) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {tugas.lembar?.map((kode) => (
               <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
@@ -110,6 +111,7 @@ export function ItemTugas({
                 <IkonWa /> Buat pesan
               </TautanTombol>
             )}
+            {tugas.peragaan && <PeragaanSitus kode={tugas.peragaan} utama={!selesai} />}
             {tugas.tautan && (
               <a
                 href={tugas.tautan.url}

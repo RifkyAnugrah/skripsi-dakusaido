@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DUNIA, SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
+import type { Libur } from "@/lib/kalender";
 import {
   batalkanTandaan,
   hitungTahap,
+  sudahLulus,
   tutupTandaan,
   ubahCentang,
   useCentang,
@@ -14,6 +16,9 @@ import {
 import { putarRoda } from "@/lib/gerak";
 import { IkonLatar } from "./ikon-latar";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta, TigaBintang } from "./ikon-peta";
+import { JadwalSemester } from "./jadwal-semester";
+import { KabarLibur } from "./kabar-libur";
+import { KalenderBimbingan } from "./kalender-bimbingan";
 import { DialogPos, IsiPos, type Rayakan } from "./panel-pos";
 import { KartuLanjutkan, RodaDashboard } from "./ringkasan-progres";
 import { TandaWajib } from "./tanda-wajib";
@@ -54,7 +59,7 @@ function tulisAlamat(kode: string) {
   if (window.location.pathname === "/alur") window.history.replaceState(null, "", `#${kode}`);
 }
 
-export function PetaAlur() {
+export function PetaAlur({ libur }: { libur: Libur[] }) {
   const centang = useCentang();
   const tandaan = useTandaan();
   const kini = DUNIA.find((d) => !hitungTahap(d, centang).tuntas);
@@ -182,9 +187,16 @@ export function PetaAlur() {
 
   return (
     <>
+      <KabarLibur libur={libur} className="mb-4" />
       <KartuLanjutkan>
         <RodaDashboard posSelesai={!!rayakan || baruSelesai} />
       </KartuLanjutkan>
+      {!sudahLulus(centang) && (
+        <>
+          <KalenderBimbingan libur={libur} />
+          <JadwalSemester />
+        </>
+      )}
       <div role="status">
         {tandaan.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

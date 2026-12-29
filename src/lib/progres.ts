@@ -197,6 +197,11 @@ export function hitungTahap(tahap: Pick<Tahap, "tugas">, centang: Centang) {
   return { selesai, jumlah, persen: persen(selesai, jumlah), tuntas: selesai === jumlah };
 }
 
+const UJIAN_TUTUP = ALUR.find((t) => t.kode === "tutup");
+
+/** Setelah Ujian Tutup selesai, jadwal bimbingan tidak perlu ditampilkan lagi. */
+export const sudahLulus = (centang: Centang) => !!UJIAN_TUTUP && hitungTahap(UJIAN_TUTUP, centang).tuntas;
+
 export function hitungSemua(centang: Centang) {
   const selesai = SEMUA_TUGAS.filter((t) => centang[t.id]).length;
   return {
