@@ -53,7 +53,7 @@ export type LembarPengesahan = Dasar & {
   jarakTanggal: number;
 };
 
-/** Tiga judul di halaman pertama, lalu satu halaman untuk tiap judul. */
+/** Tiga judul di halaman pertama, lalu dua halaman untuk tiap judul: latar belakang dan kerangka pikir. */
 export type LembarPermohonan = Dasar & {
   jenis: "permohonan";
   judulLembar: string;

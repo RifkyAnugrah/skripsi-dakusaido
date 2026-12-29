@@ -400,7 +400,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     beres={beres(`latar${n}`)}
                     petunjuk={PETUNJUK_LATAR}
                     galat={galat[`latar${n}`]}
-                    catatan={dirapatkan(n) ? "Teksnya panjang, jadi spasinya dirapatkan dari 1,5 supaya gambar tetap muat di halaman yang sama." : undefined}
+                    catatan={dirapatkan(n) ? "Teksnya panjang, jadi spasinya dirapatkan dari 1,5 supaya tetap muat satu halaman." : undefined}
                   >
                     <textarea
                       id={`latar${n}`}
@@ -543,7 +543,7 @@ export function PengisianBerkas({ lembarAwal }: { lembarAwal: Lembar }) {
                     aria-label={`Halaman ${i + 1}`}
                     aria-pressed={halamanDepan === i}
                     onClick={() => tukar(i)}
-                    className={`w-11 font-extrabold tabular-nums ${gayaSegmen}`}
+                    className={`max-w-11 min-w-0 flex-1 px-0! font-extrabold tabular-nums ${gayaSegmen}`}
                   >
                     {halamanDepan === i && <PenandaSegmen />}
                     {i + 1}

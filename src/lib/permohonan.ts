@@ -10,8 +10,13 @@ const TENGAH = (TEPI.kiri + TEPI.kanan) / 2;
 const SPASI = 13.8;
 const UKURAN = 12;
 const BATAS_BAWAH = 806;
-/** Tinggi terkecil untuk gambar kerangka pikir; di bawah ini tulisan di dalamnya sulit dibaca. */
-const RUANG_GAMBAR = 170;
+/** Batas untuk latar belakang; di Word ruang tulisnya sedikit lebih pendek daripada di PDF. */
+const BATAS_LATAR = 744;
+/** Baris pertama di bawah kop pada halaman setiap judul. */
+const BARIS_AWAL = 184;
+/** Tempat gambar kerangka pikir, di bawah subjudulnya. */
+const ATAS_GAMBAR = BARIS_AWAL + SPASI;
+export const TINGGI_GAMBAR = BATAS_BAWAH - ATAS_GAMBAR;
 
 export const prodiTercetakPermohonan = (d: DataBerkas) => (d.prodi ? `${PRODI[d.prodi].nama} - (S1)` : "");
 
@@ -25,13 +30,16 @@ export const pisahMiring = (teks: string): [teks: string, miring: boolean][] =>
     .map((t, i): [string, boolean] => (i % 2 ? [t.slice(1, -1), true] : [t, false]))
     .filter(([t]) => t);
 
-/** Halaman pertama berisi identitas dan ketiga judul, lalu satu halaman untuk tiap judul. */
+/** Halaman pertama berisi identitas dan ketiga judul, lalu tiap judul mendapat halaman latar belakang dan halaman kerangka pikir. */
 export const susunPermohonan = (
   lembar: LembarPermohonan,
   d: DataBerkas,
   gambar: (Gambar | undefined)[],
   ukur: Ukur,
-): Halaman[] => [halamanDepan(lembar, d, ukur), ...URUTAN_JUDUL.map((n) => halamanJudul(d, n, gambar[n - 1], ukur))];
+): Halaman[] => [
+  halamanDepan(lembar, d, ukur),
+  ...URUTAN_JUDUL.flatMap((n) => [susunUraian(d, n, ukur).isi, halamanKerangka(n, gambar[n - 1], ukur)]),
+];
 
 /** Kop di Format Permohonan Judul sedikit berbeda ukurannya dari kop lembar lain. */
 function kop(k: Kanvas) {
@@ -150,14 +158,11 @@ function gambarDepan(
   return { isi: k.isi, bawah: y };
 }
 
-/**
- * Uraian satu judul. Spasinya 1,5, dan baru dirapatkan bila gambar kerangka pikir
- * tidak lagi mendapat ruang yang cukup di halaman yang sama.
- */
+/** Halaman judul dan latar belakangnya. Spasinya 1,5, dan baru dirapatkan bila tidak muat satu halaman. */
 export function susunUraian(d: DataBerkas, n: UrutanJudul, ukur: Ukur) {
   let hasil = gambarUraian(d, n, ukur, 1.5);
   for (const spasi of [1.4, 1.3, 1.2, 1.1, 1]) {
-    if (hasil.ruang >= RUANG_GAMBAR) break;
+    if (hasil.bawah <= BATAS_LATAR) break;
     hasil = gambarUraian(d, n, ukur, spasi);
   }
   return hasil;
@@ -165,52 +170,47 @@ export function susunUraian(d: DataBerkas, n: UrutanJudul, ukur: Ukur) {
 
 function gambarUraian(d: DataBerkas, n: UrutanJudul, ukur: Ukur, kelipatan: number) {
   const k = kanvas(ukur);
-  const lebar = TEPI.kanan - TEPI.kiri;
   const spasi = SPASI * kelipatan;
   kop(k);
 
-  let y = 184;
+  let y = BARIS_AWAL;
   const judul = bungkus(d[`judul${n}`], 400, UKURAN, true, ukur);
   k.area(`judul${n}`, TENGAH - (judul.length ? 200 : 45), y, judul.length ? 400 : 0, UKURAN, Math.max(judul.length - 1, 0) * SPASI);
   judul.forEach((t, i) => k.tengah(TENGAH, y + i * SPASI, t, UKURAN, true));
   y += Math.max(judul.length - 1, 0) * SPASI + 2 * SPASI;
 
   const isi = d[`latar${n}`].split("\n").filter(Boolean);
-  // Lebih dari delapan paragraf disambung, supaya gambar kerangka pikir selalu mendapat tempat.
-  const alinea = isi.length > 8 ? [...isi.slice(0, 7), isi.slice(7).join(" ")] : isi;
+  // Lebih dari dua belas paragraf disambung, supaya tetap satu halaman.
+  const alinea = isi.length > 12 ? [...isi.slice(0, 11), isi.slice(11).join(" ")] : isi;
   const awal = y;
   for (const t of alinea) {
     const potongan = pisahMiring(t).map(([p, miring]): [string, boolean, boolean] => [p, false, miring]);
     y = paragraf(k, ukur, { y, spasi, tepi: TEPI, ukuran: UKURAN, jorok: 36, potongan }) + spasi;
   }
-  if (!alinea.length) y += spasi;
-  k.area(`latar${n}`, TEPI.kiri, awal, alinea.length ? lebar : 0, UKURAN, y - spasi - awal);
-  y += SPASI / 2;
-
-  k.tengah(TENGAH, y, "KERANGKA PIKIR", UKURAN, true);
-  const atas = y + SPASI;
-  return { isi: k.isi, atas, ruang: BATAS_BAWAH - atas, kelipatan };
+  const bawah = Math.max(y - spasi, awal);
+  k.area(`latar${n}`, TEPI.kiri, awal, alinea.length ? TEPI.kanan - TEPI.kiri : 0, UKURAN, bawah - awal);
+  return { isi: k.isi, alinea, bawah, kelipatan };
 }
 
-function halamanJudul(d: DataBerkas, n: UrutanJudul, gambar: Gambar | undefined, ukur: Ukur): Halaman {
-  const { isi, atas, ruang } = susunUraian(d, n, ukur);
+function halamanKerangka(n: UrutanJudul, gambar: Gambar | undefined, ukur: Ukur): Halaman {
   const k = kanvas(ukur);
-  k.isi.push(...isi);
   const lebar = TEPI.kanan - TEPI.kiri;
+  kop(k);
+  k.tengah(TENGAH, BARIS_AWAL, "KERANGKA PIKIR", UKURAN, true);
   if (gambar) {
     // Selebar halaman, atau sampai batas bawah halaman bila gambarnya tinggi.
-    const skala = Math.min(lebar / gambar.lebar, ruang / gambar.tinggi);
+    const skala = Math.min(lebar / gambar.lebar, TINGGI_GAMBAR / gambar.tinggi);
     const [w, t] = [gambar.lebar * skala, gambar.tinggi * skala];
-    k.isi.push({ k: "gambar", x: TENGAH - w / 2, y: atas, lebar: w, tinggi: t, gambar });
-    k.isi.push({ k: "area", kolom: `gambar${n}`, x: TENGAH - w / 2, y: atas, lebar: w, tinggi: t });
+    k.isi.push({ k: "gambar", x: TENGAH - w / 2, y: ATAS_GAMBAR, lebar: w, tinggi: t, gambar });
+    k.isi.push({ k: "area", kolom: `gambar${n}`, x: TENGAH - w / 2, y: ATAS_GAMBAR, lebar: w, tinggi: t });
   } else {
     const [x1, x2] = [TEPI.kiri, TEPI.kanan];
-    k.isi.push({ k: "area", kolom: `gambar${n}`, x: x1, y: atas, lebar, tinggi: ruang });
-    k.garis(x1, atas, x2, atas, 0.6);
+    k.isi.push({ k: "area", kolom: `gambar${n}`, x: x1, y: ATAS_GAMBAR, lebar, tinggi: TINGGI_GAMBAR });
+    k.garis(x1, ATAS_GAMBAR, x2, ATAS_GAMBAR, 0.6);
     k.garis(x1, BATAS_BAWAH, x2, BATAS_BAWAH, 0.6);
-    k.garis(x1, atas, x1, BATAS_BAWAH, 0.6);
-    k.garis(x2, atas, x2, BATAS_BAWAH, 0.6);
-    k.tengah(TENGAH, atas + ruang / 2 + 4, "Tempel gambar kerangka pikir");
+    k.garis(x1, ATAS_GAMBAR, x1, BATAS_BAWAH, 0.6);
+    k.garis(x2, ATAS_GAMBAR, x2, BATAS_BAWAH, 0.6);
+    k.tengah(TENGAH, ATAS_GAMBAR + TINGGI_GAMBAR / 2 + 4, "Tempel gambar kerangka pikir");
   }
   return k.isi;
 }

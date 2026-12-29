@@ -94,7 +94,7 @@ export const BULAN = [
 ];
 
 export const JUDUL_MAKS = 400;
-/** Selebihnya tidak menyisakan ruang untuk gambar kerangka pikir di halaman yang sama. */
+/** Kira-kira sebanyak ini yang muat di satu halaman dengan spasi 1,5. */
 export const LATAR_MAKS = 2000;
 
 /** Tiga judul yang diajukan di lembar permohonan. */

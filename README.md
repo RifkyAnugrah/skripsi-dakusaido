@@ -87,7 +87,7 @@ Lembar konsultasi berisi satu halaman untuk tiap pembimbing, rekap saran satu ha
 
 ### Permohonan judul dan persetujuan publikasi
 
-- `/isi/permohonan-judul`: 4 halaman, yaitu identitas beserta tiga judul, lalu satu halaman untuk tiap judul. Susunannya di `src/lib/permohonan.ts`, templat Word-nya `public/templat/permohonan-judul.docx`. Ketiga judul, latar belakang singkat, dan gambar kerangka pikirnya wajib diisi. Gambar kerangka pikir diolah di browser dan disimpan di IndexedDB (`src/lib/gambar-kerangka.ts`).
+- `/isi/permohonan-judul`: 7 halaman, yaitu identitas beserta tiga judul, lalu halaman latar belakang dan halaman kerangka pikir untuk tiap judul. Susunannya di `src/lib/permohonan.ts`, templat Word-nya `public/templat/permohonan-judul.docx`. Ketiga judul, latar belakang singkat, dan gambar kerangka pikirnya wajib diisi. Gambar kerangka pikir diolah di browser dan disimpan di IndexedDB (`src/lib/gambar-kerangka.ts`).
 - `/isi/persetujuan-publikasi`: 1 halaman tanpa kop. Kalimatnya disalin dari format resmi di `src/lib/publikasi.ts`.
 
 ### Lembar validasi

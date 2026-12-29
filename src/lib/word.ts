@@ -2,7 +2,7 @@ import { formatNip, pisahParagraf, rapikan, URUTAN_JUDUL, type DataBerkas } from
 import type { Gambar, Ukur } from "./kanvas";
 import type { LembarPermohonan, LembarValidasi } from "./lembar";
 import { JURUSAN, prodiPenandatangan } from "./pejabat";
-import { jabatanKetuaProdi, pisahMiring, prodiTercetakPermohonan, susunUraian } from "./permohonan";
+import { jabatanKetuaProdi, pisahMiring, prodiTercetakPermohonan, susunUraian, TINGGI_GAMBAR } from "./permohonan";
 import { isianValidasi } from "./validasi";
 
 export const JENIS_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -94,10 +94,9 @@ const TEPI_ALINEA = '<w:ind w:left="-567" w:right="969"';
 /** Latar belakang bisa beberapa paragraf dan gambar butuh markah sendiri, jadi satu paragraf templat diganti utuh. */
 function isiHalamanJudul(dokumen: string, d: DataBerkas, ukur: Ukur, gambar: (Gambar | undefined)[]) {
   for (const n of URUTAN_JUDUL) {
-    const alinea = pisahParagraf(d[`latar${n}`]);
-    // Ukuran halamannya sama dengan PDF, jadi spasi dan sisa ruangnya diambil dari sana.
-    const { ruang, kelipatan } = susunUraian(
-      { ...d, [`judul${n}`]: rapikan(d[`judul${n}`]), [`latar${n}`]: alinea.join("\n") },
+    // Ukuran halamannya sama dengan PDF, jadi pembagian paragraf dan spasinya diambil dari sana.
+    const { alinea, kelipatan } = susunUraian(
+      { ...d, [`judul${n}`]: rapikan(d[`judul${n}`]), [`latar${n}`]: pisahParagraf(d[`latar${n}`]).join("\n") },
       n,
       ukur,
     );
@@ -111,7 +110,7 @@ function isiHalamanJudul(dokumen: string, d: DataBerkas, ukur: Ukur, gambar: (Ga
       .join("");
     const g = gambar[n - 1];
     dokumen = gantiParagraf(dokumen, `LATAR_${n}`, latar);
-    dokumen = gantiParagraf(dokumen, `GAMBAR_${n}`, g ? markahGambar(g, n, ruang - SELISIH_BAWAH) : "");
+    dokumen = gantiParagraf(dokumen, `GAMBAR_${n}`, g ? markahGambar(g, n, TINGGI_GAMBAR - SELISIH_BAWAH) : "");
   }
   return dokumen;
 }
