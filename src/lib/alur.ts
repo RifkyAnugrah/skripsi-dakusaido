@@ -100,11 +100,6 @@ export const ALUR: Tahap[] = [
       },
       { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
       {
-        id: "proposal-plagiarisme",
-        judul: "Cek plagiarisme proposal, maksimal 20%",
-        catatan: "Daftar pustaka tidak ikut dihitung. Simpan hasil ceknya sebagai bukti.",
-      },
-      {
         id: "proposal-ikut-seminar",
         judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
         catatan: "Ajukan pertanyaan dan simpan tangkapan layar saat angkat tangan sebagai bukti.",
@@ -779,12 +774,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "proposal-bimbingan-1",
         "proposal-acc-1",
       ],
-    },
-    {
-      kode: "proposal-cek-plagiarisme",
-      nama: "Cek Plagiarisme",
-      ikon: "periksa",
-      tugas: ["proposal-plagiarisme"],
     },
     {
       kode: "proposal-pendaftaran",
