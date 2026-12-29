@@ -1,3 +1,5 @@
+import type { KodeLembar } from "./lembar";
+
 export type KodeBerkas =
   | "formulir-pengajuan-judul"
   | "persetujuan-publikasi-skripsi"
@@ -13,6 +15,8 @@ export type Berkas = {
   ukuran: string;
   /** Alamat berkas di folder `public`. */
   lokasi: string;
+  /** Lembar yang sama di web ini, bila bisa diisi langsung. */
+  lembar?: KodeLembar;
 };
 
 /**
@@ -28,6 +32,7 @@ export const DAFTAR_BERKAS: Berkas[] = [
     jenis: "Word",
     ukuran: "32 KB",
     lokasi: "/berkas/formulir-pengajuan-judul.docx",
+    lembar: "permohonan-judul",
   },
   {
     kode: "persetujuan-publikasi-skripsi",
@@ -37,6 +42,7 @@ export const DAFTAR_BERKAS: Berkas[] = [
     jenis: "Word",
     ukuran: "8 KB",
     lokasi: "/berkas/persetujuan-publikasi-skripsi.docx",
+    lembar: "persetujuan-publikasi",
   },
   {
     kode: "panduan-tugas-akhir",

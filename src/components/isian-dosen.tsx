@@ -4,6 +4,8 @@ import { useState } from "react";
 import { catatanNip, formatNip, rapikan, type DataBerkas, type Galat, type Kolom } from "@/lib/data";
 import { dosenAsal, masihSama, pemilikNip, TAUTAN_DATA_DOSEN } from "@/lib/dosen";
 import { NAMA_PERAN, peranLain, type Peran } from "@/lib/periksa";
+import { PenandaSegmen, WadahGeser } from "./geser";
+import { IkonCentang } from "./ikon-peta";
 import { Baris, gayaIsian, gayaSegmen, gayaWadahSegmen } from "./isian";
 import { PilihDosen } from "./pilih-dosen";
 import { Tombol } from "./tombol";
@@ -24,12 +26,15 @@ export function IsianDosen({
   data,
   galat,
   nipTercetak,
+  beres = () => false,
   ubah,
 }: {
   peran: Peran;
   data: DataBerkas;
   galat: Galat;
   nipTercetak: boolean;
+  /** Benar bila kolomnya sudah terisi benar dan sedang tidak diketik. */
+  beres?: (kolom: Kolom) => boolean;
   ubah: (sebagian: Partial<DataBerkas>) => void;
 }) {
   const label = NAMA_PERAN[peran];
@@ -95,10 +100,14 @@ export function IsianDosen({
   return (
     <div role="group" aria-labelledby={`${kolomNama}-judul`} className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 id={`${kolomNama}-judul`} className="font-extrabold">
+        <h3 id={`${kolomNama}-judul`} className="relative font-extrabold">
           {label}
+          {cara === "cari" && !mengubah && beres(kolomNama) && beres(kolomNip) && (
+            <IkonCentang gambar className="absolute top-1 left-full ml-0.5 size-3.5 text-tautan" />
+          )}
         </h3>
-        <div
+        <WadahGeser
+          kunci={cara}
           role="radiogroup"
           aria-label={`Cara mengisi ${label}`}
           className={`flex ${gayaWadahSegmen}`}
@@ -115,10 +124,11 @@ export function IsianDosen({
                 checked={cara === kode}
                 onChange={() => gantiCara(kode)}
               />
+              {cara === kode && <PenandaSegmen />}
               {teks}
             </label>
           ))}
-        </div>
+        </WadahGeser>
       </div>
 
       {cara === "cari" ? (
@@ -201,7 +211,7 @@ export function IsianDosen({
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-[3fr_2fr]">
-          <Baris id={kolomNama} label="Nama lengkap dengan gelar" galat={galat[kolomNama]}>
+          <Baris id={kolomNama} label="Nama lengkap dengan gelar" beres={beres(kolomNama)} galat={galat[kolomNama]}>
             <input
               id={kolomNama}
               className={gayaIsian}
@@ -215,7 +225,7 @@ export function IsianDosen({
               onChange={(e) => tulisNama(e.target.value)}
             />
           </Baris>
-          <Baris id={kolomNip} label="NIP" galat={galat[kolomNip]} catatan={catatanManual}>
+          <Baris id={kolomNip} label="NIP" beres={beres(kolomNip)} galat={galat[kolomNip]} catatan={catatanManual}>
             <input
               id={kolomNip}
               className={`${gayaIsian} tabular-nums`}

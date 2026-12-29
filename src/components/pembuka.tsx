@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { DUNIA } from "@/lib/alur";
 import { hitungSemua, hitungTahap, useCentang } from "@/lib/progres";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
@@ -52,7 +53,11 @@ export function CuplikanPeta() {
                   className={`absolute top-5 left-full flex -translate-x-1/2 gap-1.5 ${i === 2 ? "max-lg:hidden" : ""}`}
                 >
                   {[1, 2].map((n) => (
-                    <span key={n} className={`size-2 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`} />
+                    <span
+                      key={n}
+                      style={{ "--urut": i * 2 + n } as CSSProperties}
+                      className={`titik-muncul size-2 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`}
+                    />
                   ))}
                 </span>
               )}
@@ -60,16 +65,19 @@ export function CuplikanPeta() {
                 href={`/alur#${d.kode}`}
                 className="group flex flex-col items-center gap-2.5 rounded-2xl px-1 pb-1 text-center focus-visible:outline-3 focus-visible:outline-fokus"
               >
+                <span className="relative">
+                {d === kini && <span aria-hidden className="denyut absolute -inset-1 rounded-full bg-utama" />}
                 <span
-                  className={`timbul grid size-12 place-items-center rounded-full [--tebal:4px] ${
+                  className={`timbul relative grid size-12 place-items-center rounded-full [--tebal:4px] ${
                     tuntas ? "pos-selesai" : d === kini ? "pos-berikut" : "pos-lain"
                   }`}
                 >
                   {tuntas ? (
-                    <IkonCentang className="size-6" />
+                    <IkonCentang gambar className="size-6" />
                   ) : (
                     <IkonPosPeta nama={IKON_TAHAP[d.kode]} aktif={d === kini} className="size-6" />
                   )}
+                </span>
                 </span>
                 <span className="text-sm leading-tight font-extrabold group-hover:underline">
                   {d.nomor}. {d.nama}

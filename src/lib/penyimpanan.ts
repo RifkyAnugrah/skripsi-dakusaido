@@ -27,6 +27,7 @@ function baca(): DataBerkas {
       if (typeof simpanan?.[k] === "string") Object.assign(isi, { [k]: simpanan[k] });
     }
     if (!["ptik", "tekom"].includes(isi.prodi)) isi.prodi = "";
+    if (!["ptik", "tekom"].includes(isi.ketuaProdi)) isi.ketuaProdi = "";
   } catch {
     // Penyimpanan diblokir atau rusak: mulai dari formulir kosong.
   }

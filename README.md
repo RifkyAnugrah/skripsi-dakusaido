@@ -1,6 +1,6 @@
 # Skripsi Dakusaido
 
-Formulir untuk mengisi lembar konsultasi, pengesahan, rekap saran, dan validasi skripsi JTIK UNM. Hasilnya PDF A4 siap cetak; lembar validasi bisa juga disimpan sebagai Word.
+Formulir untuk mengisi permohonan judul, lembar konsultasi, pengesahan, rekap saran, validasi, dan persetujuan publikasi skripsi JTIK UNM. Hasilnya PDF A4 siap cetak; permohonan judul dan lembar validasi bisa juga disimpan sebagai Word.
 
 Proyek ini dikembangkan dari [Sistem Administrasi Skripsi JTIK](https://github.com/SyeimamSayyid/Sistem-Adminsitarsi-Skripsi-Jtik) karya SyeimamSayyid. Fitur yang ditambahkan di sini:
 
@@ -71,7 +71,7 @@ NIP wajib diisi untuk semua dosen, termasuk di rekap saran yang tidak mencetakny
 - **Simpan PDF** mengunduh berkas ke HP atau laptop.
 - **Kirim ke WA** di HP membuka menu berbagi dengan PDF sudah terlampir. Di laptop, WhatsApp Web tidak menerima lampiran dari situs lain, jadi PDF disimpan dulu lalu muncul panduan melampirkannya.
 - **Cetak** membuka PDF di tab baru.
-- **Simpan Word** hanya ada di lembar validasi, supaya isi lembarnya bisa disesuaikan.
+- **Simpan Word** hanya ada di permohonan judul dan lembar validasi, supaya isi lembarnya bisa disesuaikan.
 
 Menu berbagi di HP hanya tersedia bila situs dibuka lewat HTTPS. Lewat alamat `http://` biasa, HP memakai cara yang sama dengan laptop.
 
@@ -84,6 +84,11 @@ Menu berbagi di HP hanya tersedia bila situs dibuka lewat HTTPS. Lewat alamat `h
 | Skripsi | 2 halaman | 1 halaman | 2 halaman (Seminar Tutup) | – |
 
 Lembar konsultasi berisi satu halaman untuk tiap pembimbing, rekap saran satu halaman untuk tiap penguji. Susunan bab di rekap saran diatur lewat `bagian` di `src/lib/lembar.ts`.
+
+### Permohonan judul dan persetujuan publikasi
+
+- `/isi/permohonan-judul`: 4 halaman, yaitu identitas beserta tiga judul, lalu satu halaman untuk tiap judul. Susunannya di `src/lib/permohonan.ts`, templat Word-nya `public/templat/permohonan-judul.docx`. Ketiga judul, latar belakang singkat, dan gambar kerangka pikirnya wajib diisi. Gambar kerangka pikir diolah di browser dan disimpan di IndexedDB (`src/lib/gambar-kerangka.ts`).
+- `/isi/persetujuan-publikasi`: 1 halaman tanpa kop. Kalimatnya disalin dari format resmi di `src/lib/publikasi.ts`.
 
 ### Lembar validasi
 
@@ -102,14 +107,16 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 
 | Kebutuhan | Berkas |
 | --- | --- |
-| Ganti ketua jurusan atau koordinator prodi | `src/lib/pejabat.ts` |
+| Ganti ketua jurusan atau pimpinan prodi | `src/lib/pejabat.ts` |
+| Ganti sebutan jabatan pimpinan prodi di satu lembar | `jabatanProdi` di `src/lib/lembar.ts` |
 | Tambah atau perbaiki dosen di daftar, ganti tautan data dosen | `src/lib/dosen.ts` |
 | Ubah teks beranda | `src/app/page.tsx` |
 | Ubah contoh data dan urutan animasi pengisian | `src/lib/contoh.ts` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |
-| Ubah posisi teks, kop, atau tabel | `src/lib/tata-letak.ts` |
+| Ubah posisi teks atau tabel | `src/lib/tata-letak.ts` |
+| Ubah kop | `src/lib/bagian-lembar.ts` |
 | Ubah isi lembar validasi | `src/lib/validasi.ts` dan `public/templat` |
 | Ubah gambar tanda tangan dan paraf contoh di beranda dan tombol "?" | `src/lib/tinta.ts` |
 | Ubah gambar stempel contoh | `src/components/stempel.tsx` |

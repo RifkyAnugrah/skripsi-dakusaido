@@ -7,7 +7,7 @@ import { IkonGoyang } from "./ikon-goyang";
 import { IkonLatar, type NamaHias } from "./ikon-latar";
 import { Baris, gayaIsian } from "./isian";
 import { gayaKartu } from "./kartu";
-import { gayaTombol } from "./tombol";
+import { gayaTombol, TautanTombol } from "./tombol";
 
 const HIAS: Record<KodeBerkas, NamaHias> = {
   "formulir-pengajuan-judul": "pensil",
@@ -47,15 +47,22 @@ export function DaftarBerkas() {
               {b.jenis} · {b.ukuran}
             </p>
             <p className="mt-2 mb-4 text-sm text-pretty">{b.keterangan}</p>
-            <a
-              href={b.lokasi}
-              download
-              onClick={goyangkanSekali}
-              aria-label={`Unduh ${b.nama}`}
-              className={`${gayaTombol({ jenis: "utama" })} mt-auto`}
-            >
-              <IkonGoyang nama="unduh" ukuran={20} /> Unduh
-            </a>
+            <div className="mt-auto flex flex-wrap gap-2">
+              <a
+                href={b.lokasi}
+                download
+                onClick={goyangkanSekali}
+                aria-label={`Unduh ${b.nama}`}
+                className={gayaTombol({ jenis: "utama" })}
+              >
+                <IkonGoyang nama="unduh" ukuran={20} /> Unduh
+              </a>
+              {b.lembar && (
+                <TautanTombol href={`/isi/${b.lembar}`} aria-label={`Isi di web: ${b.nama}`}>
+                  Isi di web
+                </TautanTombol>
+              )}
+            </div>
           </li>
         ))}
       </ul>

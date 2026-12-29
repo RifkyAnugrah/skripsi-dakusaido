@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { JUDUL_MAKS } from "@/lib/data";
-import { menujuElemen } from "@/lib/gerak";
+import { tunjukkanElemen } from "@/lib/gerak";
 import { PILIHAN_PRODI } from "@/lib/pejabat";
 import { ubahData, useDataBerkas } from "@/lib/penyimpanan";
 import {
@@ -20,11 +20,13 @@ import {
   type RincianPesan,
 } from "@/lib/pesan";
 import { rincianDariAlamat } from "@/lib/pesan-tugas";
-import { IkonWa } from "./ikon";
+import { mainkan } from "@/lib/mainkan";
+import { IkonKirimWa } from "./ikon";
 import { Bagian, Baris, gayaIsian } from "./isian";
 import { IsianDosen } from "./isian-dosen";
 import { Kartu } from "./kartu";
 import { Pilihan } from "./pilihan";
+import { SorotPesan } from "./sorot-pesan";
 import { gayaTombol, Tombol } from "./tombol";
 
 const PILIHAN_JENIS = JENIS_PESAN.map((j) => [j.kode, j.nama] as const);
@@ -73,6 +75,7 @@ export function PesanDosen() {
   const [rincian, setRincian] = useState(AWAL);
   // Teks yang disunting pengguna; kosong berarti memakai teks otomatis.
   const [suntingan, setSuntingan] = useState<string>();
+  const lapisan = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Tautan dari peta seperti /pesan?peran=pembimbing2#bimbingan langsung memilih dosen dan jenis pesannya.
@@ -113,7 +116,7 @@ export function PesanDosen() {
     const isian = ISIAN_PENANDA.find(([penanda]) => kosong.includes(penanda));
     // Datanya mungkin sedang diringkas di HP.
     flushSync(() => setUbahDatamu(true));
-    if (isian) menujuElemen(document.getElementById(isian[1]));
+    if (isian) tunjukkanElemen(document.getElementById(isian[1]));
   }
 
   return (
@@ -258,12 +261,23 @@ export function PesanDosen() {
 
       <Kartu className="min-w-0 content-start p-4 sm:p-6 lg:sticky lg:top-22 lg:self-start">
         <h2 className="font-extrabold">Pesanmu</h2>
-        <textarea
-          aria-label="Isi pesan"
-          className={`${gayaIsian} mt-4 min-h-96 resize-y leading-relaxed`}
-          value={pesan}
-          onChange={(e) => setSuntingan(e.target.value)}
-        />
+        <div className="relative mt-4 grid">
+          {/* Ukuran dan jarak hurufnya harus sama dengan kotak pesan di atasnya. */}
+          <div
+            ref={lapisan}
+            aria-hidden
+            className={`${gayaIsian} absolute inset-0 overflow-hidden leading-relaxed wrap-break-word whitespace-pre-wrap text-transparent! [scrollbar-gutter:stable]`}
+          >
+            <SorotPesan pesan={pesan} kunci={`${jenis}-${menit > 0}`} disunting={suntingan !== undefined} />
+          </div>
+          <textarea
+            aria-label="Isi pesan"
+            className={`${gayaIsian} relative min-h-96 resize-y bg-transparent! leading-relaxed [scrollbar-gutter:stable]`}
+            value={pesan}
+            onScroll={(e) => lapisan.current?.scrollTo(0, e.currentTarget.scrollTop)}
+            onChange={(e) => setSuntingan(e.target.value)}
+          />
+        </div>
         {suntingan !== undefined && (
           <button
             type="button"
@@ -285,19 +299,24 @@ export function PesanDosen() {
             href={tautanWa(pesan, tujuan?.nomor)}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => mainkan(e.currentTarget, "kirim")}
             className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} mt-4 w-full`}
           >
-            <IkonWa /> Kirim ke WA
+            <IkonKirimWa /> Kirim ke WA
           </a>
         ) : (
           <>
-            <Tombol jenis="utama" ukuran="md" disabled aria-describedby="kelengkapan" className="mt-4 w-full">
-              <IkonWa /> Kirim ke WA
+            <Tombol jenis="utama" ukuran="md" terkunci aria-describedby="kelengkapan" className="mt-4 w-full">
+              <IkonKirimWa /> Kirim ke WA
             </Tombol>
             <p id="kelengkapan" className="mt-3 text-center text-sm text-pretty text-redup">
               {kosong.length > 0 ? (
                 <>
-                  Lengkapi {kosong.length} isian lagi: {kosong.join(", ")}.{" "}
+                  Lengkapi{" "}
+                  <span key={kosong.length} className="angka-ganti tabular-nums">
+                    {kosong.length}
+                  </span>{" "}
+                  isian lagi: {kosong.join(", ")}.{" "}
                   <button
                     type="button"
                     onClick={tunjukkanYangKurang}

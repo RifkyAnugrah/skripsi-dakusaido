@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { DUNIA, type Dunia } from "@/lib/alur";
 import { tandaiSemua, useCentang } from "@/lib/progres";
 import { IKON_TAHAP, IkonPosPeta } from "./ikon-peta";
@@ -50,7 +50,7 @@ export function PilihTahap() {
             <TombolTutup saatTutup={() => setTerbuka(false)} />
           </div>
           {tujuan ? (
-            <>
+            <div className="muncul">
               <p className="mt-3">
                 Kamu memilih <strong>{tujuan.nama}</strong>. Tugas yang akan ditandai:
               </p>
@@ -87,11 +87,11 @@ export function PilihTahap() {
                   Pilih tahap lain
                 </button>
               </div>
-            </>
+            </div>
           ) : (
             <ul className="mt-4 grid gap-3">
-              {DUNIA.map((d) => (
-                <li key={d.kode}>
+              {DUNIA.map((d, i) => (
+                <li key={d.kode} className="muncul-urut" style={{ "--urut": i } as CSSProperties}>
                   <Tombol ukuran="md" onClick={() => pilih(d)} className="w-full justify-start! gap-3! px-3!">
                     <IkonPosPeta nama={IKON_TAHAP[d.kode]} className="size-6 shrink-0" />
                     {d.nomor}. {d.nama}

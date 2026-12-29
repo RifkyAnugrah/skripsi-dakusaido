@@ -6,7 +6,7 @@ import { hitungSemua, hitungTahap, useCentang, type Centang } from "@/lib/progre
 import { BarProgres } from "./bar-progres";
 import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
 import { RodaProgres } from "./roda-progres";
-import { gayaTombol } from "./tombol";
+import { gayaTombol, TautanTombol } from "./tombol";
 
 /**
  * Dua roda yang mengait di pojok kartu; ikonnya tahap dan langkah dari tugas di kartu itu.
@@ -52,6 +52,9 @@ export function KartuLanjutkan({ children }: { children: ReactNode }) {
   const centang = useCentang();
   const { selesai, persen } = hitungSemua(centang);
   const { tugas, kode, pos } = tugasBerikut(centang);
+  // Tugas pertama cukup diisi di web, jadi tombolnya langsung ke formulirnya.
+  const formulir = tugas === DUNIA[0].tugas[0] ? tugas.lembar?.[0] : undefined;
+  const gayaBuka = "col-start-2 row-start-2 lg:row-start-1";
   return (
     <section
       aria-labelledby="judul-lanjutkan"
@@ -69,11 +72,16 @@ export function KartuLanjutkan({ children }: { children: ReactNode }) {
         </p>
         {pos && <p className="mt-1 truncate text-sm text-redup max-lg:hidden">{pos.nama}</p>}
       </div>
-      {kode && (
+      {formulir && (
+        <TautanTombol href={`/isi/${formulir}?tugas=${tugas!.id}`} jenis="utama" ukuran="md" className={gayaBuka}>
+          Buka
+        </TautanTombol>
+      )}
+      {kode && !formulir && (
         // Tautan biasa, supaya peta di halaman yang sama ikut membuka posnya.
         <a
           href={`#${kode}`}
-          className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} col-start-2 row-start-2 lg:row-start-1`}
+          className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} ${gayaBuka}`}
         >
           Buka
         </a>

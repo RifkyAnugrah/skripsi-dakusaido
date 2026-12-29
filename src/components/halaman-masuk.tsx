@@ -73,7 +73,7 @@ export function HalamanMasuk() {
       </div>
       <Tombol
         jenis="utama"
-        ukuran="lg"
+        ukuran="md"
         onClick={saatMasuk}
         disabled={memuat || !LOGIN_TERSEDIA}
         aria-busy={memuat}

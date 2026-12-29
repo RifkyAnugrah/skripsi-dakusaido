@@ -11,6 +11,8 @@ export type Tugas = {
   berkas?: string[];
   /** Lembar di web ini yang bisa langsung diisi untuk tugas tersebut. */
   lembar?: KodeLembar[];
+  /** Lembar yang dipakai di tugas ini, tetapi dibuatnya di tugas lain. Tampil sebagai tombol kecil. */
+  isiLembar?: KodeLembar;
   /** Jenis pesan WhatsApp ke dosen yang cocok untuk tugas ini. */
   pesan?: JenisPesan;
   /** Berkas dari halaman /berkas yang dipakai di tugas ini. */
@@ -31,7 +33,7 @@ export const ALUR: Tahap[] = [
     nama: "Pengajuan Judul",
     keterangan: "Dari mencari judul sampai SK pembimbing terbit.",
     tugas: [
-      { id: "judul-formulir", judul: "Isi formulir pengajuan judul", unduh: "formulir-pengajuan-judul" },
+      { id: "judul-formulir", judul: "Isi formulir pengajuan judul", lembar: ["permohonan-judul"], unduh: "formulir-pengajuan-judul" },
       { id: "judul-konsultasi", judul: "Konsultasikan judul ke Pembimbing Akademik" },
       { id: "judul-acc", judul: "Judul disetujui Pembimbing Akademik" },
       {
@@ -83,6 +85,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-bimbingan-2",
         judul: "Bimbingan dengan Pembimbing II",
+        isiLembar: "konsultasi-proposal",
         pesan: "bimbingan",
         catatan: "Minta tanda tangan pengesahan saat proposal sudah disetujui.",
         berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal"],
@@ -91,10 +94,16 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-bimbingan-1",
         judul: "Bimbingan dengan Pembimbing I",
+        isiLembar: "konsultasi-proposal",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal", "KRS"],
       },
       { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
+      {
+        id: "proposal-plagiarisme",
+        judul: "Cek plagiarisme proposal, maksimal 20%",
+        catatan: "Daftar pustaka tidak ikut dihitung. Simpan hasil ceknya sebagai bukti.",
+      },
       {
         id: "proposal-ikut-seminar",
         judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
@@ -104,6 +113,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-daftar",
         judul: "Daftar seminar proposal",
+        isiLembar: "pengesahan-proposal",
         langkah: [
           "Di MY SAMS, pilih Daftar Seminar Proposal.",
           "Tulis nama, NIM, judul, serta nama pembimbing dan penguji.",
@@ -165,6 +175,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-bimbingan-penguji",
         judul: "Bimbingan revisi dengan Penguji I dan II",
+        isiLembar: "revisi-proposal",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi proposal"],
       },
@@ -178,17 +189,18 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-lembar-validator",
         judul: "Usulkan validator ke sekretaris jurusan",
-        catatan: "Sebutkan dosen yang sudah bersedia. Lembar validator juga diurus di sini.",
+        catatan:
+          "Temui langsung dan sebutkan dosen yang sudah bersedia. Simpan berkas yang diberikan Sekjur, karena diunggah saat mengajukan permintaan validator.",
       },
       {
         id: "hasil-minta-validator",
         judul: "Ajukan permintaan validator instrumen",
         langkah: [
-          "Di MY SAMS, pilih layanan Permintaan Validator.",
-          "Tulis bahwa validator diperlukan untuk instrumen.",
+          "Di MY SAMS, pilih Ajukan Layanan Baru.",
+          "Cari Permintaan Validator, lalu tulis bahwa validator diperlukan untuk instrumen.",
           "Unggah berkas wajib dalam satu PDF.",
         ],
-        berkas: ["Lembar validator", "Lembar pengesahan revisi proposal"],
+        berkas: ["Berkas dari sekretaris jurusan", "Lembar pengesahan revisi proposal"],
         tautan: MY_SAMS,
       },
       {
@@ -201,10 +213,16 @@ export const ALUR: Tahap[] = [
         id: "hasil-izin",
         judul: "Urus surat izin penelitian",
         langkah: [
-          "Di MY SAMS, pilih Surat Izin Penelitian.",
-          "Tulis nama, NIM, serta tempat dan alamat penelitian.",
-          "Unggah lembar pengesahan revisi proposal.",
+          "Di MY SAMS, pilih Ajukan Layanan Baru.",
+          "Cari Surat Izin Penelitian, lalu tulis nama, NIM, serta tempat dan alamat penelitian.",
+          "Unggah lembar pengesahan revisi proposal yang sudah ditandatangani.",
         ],
+        tautan: MY_SAMS,
+      },
+      {
+        id: "hasil-izin-balasan",
+        judul: "Unduh berkas balasan dari MY SAMS",
+        catatan: "Tunggu sampai pengajuanmu dibalas. Berkas balasannya diunggah saat mengurus izin penelitian provinsi.",
         tautan: MY_SAMS,
       },
       {
@@ -215,7 +233,7 @@ export const ALUR: Tahap[] = [
         langkah: [
           "Daftar atau masuk, lalu lengkapi data diri.",
           "Buat permohonan izin dan isi data penelitian.",
-          "Unggah surat izin dari kampus dan proposal, lalu kirim.",
+          "Unggah berkas balasan dari MY SAMS dan proposal, lalu kirim.",
         ],
         tautan: { label: "Buka situs izin penelitian", url: "https://izin-penelitian.sulselprov.go.id/" },
       },
@@ -246,6 +264,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-bimbingan-pembimbing",
         judul: "Bimbingan hasil dengan Pembimbing I dan II",
+        isiLembar: "konsultasi-hasil",
         pesan: "bimbingan",
         berkas: [
           "Naskah",
@@ -399,6 +418,7 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-daftar",
         judul: "Daftar seminar hasil",
+        isiLembar: "pengesahan-hasil",
         langkah: [
           "Di MY SAMS, pilih Daftar Seminar Hasil.",
           "Tulis nama, NIM, dan judul.",
@@ -458,6 +478,7 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-bimbingan-penguji",
         judul: "Bimbingan revisi dengan Penguji I dan II",
+        isiLembar: "revisi-hasil",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi hasil"],
       },
@@ -465,6 +486,7 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-bimbingan-pembimbing",
         judul: "Bimbingan akhir dengan Pembimbing I dan II",
+        isiLembar: "konsultasi-skripsi",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi hasil", "Lembar pengesahan skripsi"],
       },
@@ -473,6 +495,7 @@ export const ALUR: Tahap[] = [
       {
         id: "tutup-daftar",
         judul: "Daftar ujian tutup",
+        isiLembar: "pengesahan-skripsi",
         catatan:
           "Bila diminta mengajukan ulang, gabungkan lembar persetujuan hari ujian yang dikirim admin ke PDF sebelumnya, lalu daftar lagi.",
         langkah: [
@@ -598,6 +621,7 @@ export const ALUR: Tahap[] = [
       {
         id: "sebar-jilid",
         judul: "Cetak dan jilid skripsi hardcover",
+        isiLembar: "persetujuan-publikasi",
         catatan:
           "Lembar pengesahan di semua rangkap harus asli. Lembar pernyataan keaslian yang asli dipakai untuk perpustakaan fakultas.",
       },
@@ -614,12 +638,14 @@ export const ALUR: Tahap[] = [
       {
         id: "sebar-eskripsi",
         judul: "Unggah file ke E-Skripsi JTIK",
+        isiLembar: "persetujuan-publikasi",
         catatan: "Nama berkas: NIM_NamaLengkap.pdf",
         tautan: { label: "Buka E-Skripsi", url: "https://e-skripsi.jtik.ft.unm.ac.id/" },
       },
       {
         id: "sebar-pustaka-unm",
         judul: "Unggah file ke perpustakaan UNM",
+        isiLembar: "persetujuan-publikasi",
         langkah: ["Masuk dengan akun SIA.", "Buka menu Karya Ilmiah, lalu unggah.", "Lengkapi formulir dan kirim."],
         tautan: PUSTAKA,
       },
@@ -681,6 +707,8 @@ type KelompokPos = {
   acara?: string;
   /** Berkas yang wajib dimiliki lebih dulu. Posnya diberi tanda di peta, dan isinya muncul saat tandanya ditekan. */
   wajib?: string;
+  /** Berkas dari halaman /berkas untuk pos ini, bukan untuk satu tugas tertentu. */
+  unduh?: KodeBerkas;
   /** Langkah singkat sebelum mulai, tampil di atas daftar tugas. Bukan tugas, jadi tidak dihitung. */
   panduan?: string[];
   /** Id tugas di `ALUR`. Tiap tugas harus masuk tepat satu pos. */
@@ -702,7 +730,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "Cari masalah nyata di topik itu, misalnya di sekolah, kampus, atau tempat magang.",
         "Baca beberapa penelitian serupa. Catat apa yang belum mereka bahas.",
         "Cek apakah datanya bisa kamu dapat dan waktunya cukup.",
-        "Siapkan 2–3 pilihan judul, lalu isi formulirnya.",
+        "Siapkan 3 pilihan judul, lalu isi formulirnya.",
       ],
       tugas: [
         "judul-formulir",
@@ -753,6 +781,12 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       ],
     },
     {
+      kode: "proposal-cek-plagiarisme",
+      nama: "Cek Plagiarisme",
+      ikon: "periksa",
+      tugas: ["proposal-plagiarisme"],
+    },
+    {
       kode: "proposal-pendaftaran",
       nama: "Daftar Seminar",
       ikon: "daftar",
@@ -768,6 +802,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       nama: "Hari Seminar",
       ikon: "panggung",
       acara: "Seminar Proposal",
+      unduh: "background-seminar-proposal",
       tugas: [
         "proposal-hubungi-dosen",
         "proposal-cetak-berita-acara",
@@ -790,14 +825,23 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
     },
     {
       kode: "hasil-instrumen",
-      nama: "Instrumen & Izin",
+      nama: "Validasi Instrumen",
       ikon: "stempel",
       tugas: [
         "hasil-izin-validator",
         "hasil-lembar-validator",
         "hasil-minta-validator",
         "hasil-validasi",
+      ],
+    },
+    {
+      kode: "hasil-izin-penelitian",
+      nama: "Izin Penelitian",
+      ikon: "unggah",
+      tugas: [
         "hasil-izin",
+        "hasil-izin-balasan",
+        "hasil-izin-provinsi",
       ],
     },
     {
@@ -805,7 +849,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       nama: "Penelitian",
       ikon: "telusur",
       tugas: [
-        "hasil-izin-provinsi",
         "hasil-naskah",
         "hasil-selesai-meneliti",
       ],
@@ -892,6 +935,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       nama: "Hari Seminar",
       ikon: "panggung",
       acara: "Seminar Hasil",
+      unduh: "background-seminar-hasil",
       tugas: [
         "hasil-hubungi-dosen",
         "hasil-cetak-berita-acara",

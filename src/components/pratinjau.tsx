@@ -1,5 +1,5 @@
 import { memo } from "react";
-import type { Galat, Kolom } from "@/lib/data";
+import type { Galat, KolomLembar } from "@/lib/data";
 import { KERTAS, type Halaman } from "@/lib/tata-letak";
 
 /** Menggambar halaman yang sama persis dengan isi PDF, ditambah sorotan isian. */
@@ -14,11 +14,11 @@ export const Pratinjau = memo(function Pratinjau({
   halaman: Halaman;
   /** Dikosongkan untuk gambar hiasan. */
   keterangan?: string;
-  aktif?: Kolom;
+  aktif?: KolomLembar;
   galat?: Galat;
   /** Sorotan isian tetap tampil walaupun lembarnya hanya peragaan. */
   peraga?: boolean;
-  onPilih?: (kolom: Kolom) => void;
+  onPilih?: (kolom: KolomLembar) => void;
 }) {
   return (
     <svg
@@ -48,7 +48,7 @@ export const Pratinjau = memo(function Pratinjau({
       {halaman.map((e, i) => {
         if (e.k === "teks") {
           return (
-            <text key={i} x={e.x} y={e.y} fontSize={e.ukuran} fontWeight={e.tebal ? 700 : 400}>
+            <text key={i} x={e.x} y={e.y} fontSize={e.ukuran} fontWeight={e.tebal ? 700 : 400} fontStyle={e.miring ? "italic" : undefined}>
               {e.teks}
             </text>
           );
@@ -70,6 +70,9 @@ export const Pratinjau = memo(function Pratinjau({
           return (
             <image key={i} href="/logo-unm.jpg" x={e.x} y={e.y} width={e.sisi} height={e.sisi} />
           );
+        }
+        if (e.k === "gambar") {
+          return <image key={i} href={e.gambar.url} x={e.x} y={e.y} width={e.lebar} height={e.tinggi} />;
         }
         return null;
       })}

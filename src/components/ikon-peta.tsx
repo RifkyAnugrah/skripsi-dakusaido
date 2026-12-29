@@ -82,7 +82,7 @@ export type IkonMenu = "profil" | Extract<NamaIkon, "peta" | "lembar" | "pesan" 
 
 export const IkonMenuUtama = ({ nama, aktif, ukuran }: { nama: IkonMenu; aktif: boolean; ukuran: number }) =>
   nama === "profil" ? (
-    <svg {...garisIkon} width={ukuran} height={ukuran} className={`shrink-0 ${aktif ? "goyang" : ""}`}>
+    <svg {...garisIkon} width={ukuran} height={ukuran} className={`shrink-0 ${aktif ? "goyang" : "ikon-profil"}`}>
       {aktif && <circle cx="12" cy="8" r="4" fill="currentColor" fillOpacity={0.25} stroke="none" />}
       <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4.5 20.5c.8-3.6 3.7-5.5 7.5-5.5s6.7 1.9 7.5 5.5" />
     </svg>

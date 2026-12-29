@@ -130,7 +130,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
         )}
       </div>
       <div
-        className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl font-extrabold transition-colors duration-500 ${selesai ? "bg-utama text-atas-utama shadow-[0_4px_0_var(--color-utama-bibir)]" : "bg-kunci text-redup"}`}
+        className={`flex min-h-12 items-center justify-center gap-2 rounded-xl font-bold transition-colors duration-500 ${selesai ? "bg-aksi text-white" : "bg-kunci text-redup"}`}
       >
         <IkonGoyang nama="unduh" ukuran={20} /> Simpan PDF
       </div>

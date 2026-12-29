@@ -13,7 +13,7 @@ const tautan = "text-tautan underline underline-offset-4 focus-visible:outline-3
 const BAGIAN: [string, ReactNode][] = [
   [
     "Yang tetap di browsermu",
-    "Nama, NIM, judul, nama dosen, dan isian lembar lainnya hanya tersimpan di browser yang kamu pakai. PDF juga dibuat di sana. Semua itu tidak dikirim ke server kami, baik kamu masuk dengan Google maupun tidak.",
+    "Nama, NIM, judul, nama dosen, gambar kerangka pikir, dan isian lembar lainnya hanya tersimpan di browser yang kamu pakai. PDF juga dibuat di sana. Semua itu tidak dikirim ke server kami, baik kamu masuk dengan Google maupun tidak.",
   ],
   [
     "Tanpa akun",

@@ -227,7 +227,7 @@ export function PetaAlur() {
               <span className="min-w-0">
                 <span className="flex items-center gap-1 text-xs font-bold">
                   Tahap {d.nomor}
-                  {tuntas && <IkonCentang className="size-3.5 text-tautan" />}
+                  {tuntas && <IkonCentang gambar className="size-3.5 text-tautan" />}
                 </span>
                 <span className="block text-sm leading-tight font-extrabold text-tinta max-lg:whitespace-nowrap">
                   {d.nama}
@@ -368,7 +368,10 @@ function PosDiPeta({
   const { baris, kolom, mundur } = petak(urutan);
   const adaLanjutan = urutan < jumlahPos - 1;
   const diBelokan = adaLanjutan && petak(urutan + 1).baris !== baris;
-  const titik = `size-2.5 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`;
+  const titik = `titik-muncul size-2.5 rounded-full ${tuntas ? "bg-utama" : "bg-jalur"}`;
+
+  /** Titik jalur muncul berurutan dari pos pertama. */
+  const urut = (n: number) => ({ "--urut": urutan * 1.5 + n * 0.4 }) as CSSProperties;
 
   return (
     <li className="relative" style={{ "--k": kolom + 1, "--b": baris + 1 } as CSSProperties}>
@@ -386,7 +389,7 @@ function PosDiPeta({
               }`}
             >
               {[0, 1, 2, 3, 4].map((i) => (
-                <span key={i} className={`${titik} ${i > 2 ? "max-xl:hidden" : ""}`} />
+                <span key={i} style={urut(mundur ? 4 - i : i)} className={`${titik} ${i > 2 ? "max-xl:hidden" : ""}`} />
               ))}
             </div>
           ) : (
@@ -397,11 +400,11 @@ function PosDiPeta({
                   : "left-[calc(50%+var(--cincin)/2+var(--jarak)+0.375rem)]"
               }`}
             >
-              {BELOKAN.map(([samping, atas]) => (
+              {BELOKAN.map(([samping, atas], i) => (
                 <span
                   key={atas}
                   className={`${titik} absolute -translate-1/2`}
-                  style={{ left: `${samping}%`, top: `${atas}%` }}
+                  style={{ ...urut(i), left: `${samping}%`, top: `${atas}%` }}
                 />
               ))}
             </div>
@@ -481,7 +484,7 @@ function PosDiPeta({
       {adaLanjutan && (
         <div aria-hidden className="mt-1.5 mb-1 grid justify-items-center gap-1.5 lg:hidden">
           {[1 / 3, 2 / 3].map((bagian, i) => (
-            <span key={bagian} style={geser(Number((x + (nanti - x) * bagian).toFixed(3)))} className={`geser ${titik} ${i === 1 && sebelumMulai ? "invisible" : ""}`} />
+            <span key={bagian} style={{ ...urut(i * 2), ...geser(Number((x + (nanti - x) * bagian).toFixed(3))) }} className={`geser ${titik} ${i === 1 && sebelumMulai ? "invisible" : ""}`} />
           ))}
         </div>
       )}

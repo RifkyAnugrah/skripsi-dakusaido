@@ -1,4 +1,4 @@
-import type { Galat, Kolom } from "@/lib/data";
+import type { Galat, KolomLembar } from "@/lib/data";
 import type { Halaman } from "@/lib/tata-letak";
 import { Pratinjau } from "./pratinjau";
 
@@ -8,6 +8,7 @@ export function TumpukanKertas({
   nama,
   depan,
   sudahDitukar,
+  berganti,
   aktif,
   galat,
   onTukar,
@@ -17,13 +18,15 @@ export function TumpukanKertas({
   nama: string;
   depan: number;
   sudahDitukar: boolean;
-  aktif?: Kolom;
+  /** Menggantikan lembar lain, jadi cukup memudar tanpa bergeser. */
+  berganti: boolean;
+  aktif?: KolomLembar;
   galat: Galat;
   onTukar: (i: number) => void;
-  onPilih: (kolom: Kolom) => void;
+  onPilih: (kolom: KolomLembar) => void;
 }) {
   return (
-    <div className="masuk-kertas grid">
+    <div className={`${berganti ? "muncul" : "masuk-kertas"} grid`}>
       {halaman.map((h, i) => {
         const diDepan = i === depan;
         return (

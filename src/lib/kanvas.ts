@@ -1,4 +1,4 @@
-import type { Kolom } from "./data";
+import type { KolomLembar } from "./data";
 
 /**
  * Menyusun isi lembar menjadi daftar elemen berkoordinat (satuan pt, y dari atas).
@@ -6,14 +6,25 @@ import type { Kolom } from "./data";
  * Angka posisi diukur dari template Word JTIK.
  */
 export type Elemen =
-  | { k: "teks"; x: number; y: number; teks: string; ukuran: number; tebal: boolean }
+  | { k: "teks"; x: number; y: number; teks: string; ukuran: number; tebal: boolean; miring?: boolean }
   | { k: "garis"; x1: number; y1: number; x2: number; y2: number; lebar: number }
   | { k: "logo"; x: number; y: number; sisi: number }
+  | { k: "gambar"; x: number; y: number; lebar: number; tinggi: number; gambar: Gambar }
   /** Letak sebuah isian di kertas, untuk disorot di pratinjau. Tidak ikut tercetak. */
-  | { k: "area"; kolom: Kolom; x: number; y: number; lebar: number; tinggi: number };
+  | { k: "area"; kolom: KolomLembar; x: number; y: number; lebar: number; tinggi: number };
 
 export type Halaman = Elemen[];
-export type Ukur = (teks: string, ukuran: number, tebal: boolean) => number;
+export type Ukur = (teks: string, ukuran: number, tebal: boolean, miring?: boolean) => number;
+
+/** Gambar yang diunggah pengguna, ukurannya dalam piksel. */
+export type Gambar = {
+  jenis: "png" | "jpg";
+  byte: Uint8Array;
+  /** Alamat untuk pratinjau. */
+  url: string;
+  lebar: number;
+  tinggi: number;
+};
 
 /** Kertas A4 dalam pt. */
 export const KERTAS = { lebar: 595.28, tinggi: 841.89 };
@@ -21,15 +32,15 @@ export const KERTAS = { lebar: 595.28, tinggi: 841.89 };
 /** Kumpulan alat gambar untuk satu halaman. */
 export function kanvas(ukur: Ukur) {
   const isi: Halaman = [];
-  const teks = (x: number, y: number, t: string, ukuran = 12, tebal = false) => {
-    if (t) isi.push({ k: "teks", x, y, teks: t, ukuran, tebal });
+  const teks = (x: number, y: number, t: string, ukuran = 12, tebal = false, miring?: boolean) => {
+    if (t) isi.push({ k: "teks", x, y, teks: t, ukuran, tebal, ...(miring && { miring }) });
   };
   const tengah = (cx: number, y: number, t: string, ukuran = 12, tebal = false) =>
     teks(cx - ukur(t, ukuran, tebal) / 2, y, t, ukuran, tebal);
   const garis = (x1: number, y1: number, x2: number, y2: number, lebar: number) =>
     isi.push({ k: "garis", x1, y1, x2, y2, lebar });
   /** `y` adalah garis dasar baris pertama; isian kosong tetap mendapat area selebar 90 pt. */
-  const area = (kolom: Kolom, x: number, y: number, lebar: number, ukuran = 12, tambahan = 0) =>
+  const area = (kolom: KolomLembar, x: number, y: number, lebar: number, ukuran = 12, tambahan = 0) =>
     isi.push({
       k: "area",
       kolom,

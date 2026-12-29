@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 const KURANGI_GERAK = "(prefers-reduced-motion: reduce)";
 
+export const gerakDikurangi = () => window.matchMedia(KURANGI_GERAK).matches;
+
 /** Benar bila pengguna meminta gerakan dikurangi, dan sebelum halaman aktif di browser. */
 export function useKurangiGerak(): boolean {
   return useSyncExternalStore(
@@ -10,7 +12,7 @@ export function useKurangiGerak(): boolean {
       kueri.addEventListener("change", f);
       return () => kueri.removeEventListener("change", f);
     },
-    () => window.matchMedia(KURANGI_GERAK).matches,
+    gerakDikurangi,
     () => true,
   );
 }
@@ -32,11 +34,21 @@ export function putarRoda() {
   jedaRoda = setTimeout(() => delete document.documentElement.dataset.rodaMaju, 700);
 }
 
-/** Memfokuskan isian dan menggulirnya ke tengah layar. */
-export function menujuElemen(elemen: HTMLElement | null) {
+/** Memfokuskan elemen dan menggulirnya sampai terlihat. */
+export function menujuElemen(elemen: HTMLElement | null, letak: ScrollLogicalPosition = "center") {
   elemen?.focus({ preventScroll: true });
   elemen?.scrollIntoView({
-    block: "center",
-    behavior: window.matchMedia(KURANGI_GERAK).matches ? "auto" : "smooth",
+    block: letak,
+    behavior: gerakDikurangi() ? "auto" : "smooth",
   });
+}
+
+/** Menuju isian yang kurang, lalu memberinya kilasan warna setelah gulirnya sampai. */
+export function tunjukkanElemen(elemen: HTMLElement | null) {
+  menujuElemen(elemen);
+  if (gerakDikurangi()) return;
+  elemen?.animate(
+    [{ backgroundColor: "color-mix(in srgb, var(--color-utama) 30%, var(--color-kartu))" }, {}],
+    { duration: 700, delay: 250, easing: "ease-out" },
+  );
 }

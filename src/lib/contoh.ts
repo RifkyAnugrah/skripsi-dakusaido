@@ -1,4 +1,4 @@
-import { DATA_KOSONG, formatNip, type DataBerkas, type Kolom } from "./data";
+import { DATA_KOSONG, formatNip, type DataBerkas, type Kolom, type KolomLembar } from "./data";
 import { KETUA_JURUSAN, PRODI } from "./pejabat";
 import type { Halaman } from "./tata-letak";
 
@@ -26,21 +26,21 @@ export const CONTOH: DataBerkas = {
 };
 
 const NIP_KETUA = `NIP. ${formatNip(nipContoh(5))}`;
-const NIP_KOORDINATOR = `NIP. ${formatNip(nipContoh(6))}`;
+const NIP_PIMPINAN = `NIP. ${formatNip(nipContoh(6))}`;
 
-export const PEJABAT_CONTOH = { ketua: "Nama Ketua Jurusan", koordinator: "Nama Koordinator Prodi" };
+export const PEJABAT_CONTOH = { ketua: "Nama Ketua Jurusan", pimpinan: "Nama Ketua Prodi" };
 
 /**
  * Lembar contoh di beranda diberi tanda tangan karangan, jadi nama dan NIP pejabat
  * yang sebenarnya diganti dulu supaya tidak tampak seperti tanda tangan mereka.
  */
 export function samarkanPejabat(halaman: Halaman): Halaman {
-  const { koordinator } = PRODI.ptik;
+  const { pimpinan } = PRODI.ptik;
   const pengganti = new Map([
     [KETUA_JURUSAN.nama, PEJABAT_CONTOH.ketua],
     [`NIP. ${formatNip(KETUA_JURUSAN.nip)}`, NIP_KETUA],
-    [koordinator.nama, PEJABAT_CONTOH.koordinator],
-    [`NIP. ${formatNip(koordinator.nip)}`, NIP_KOORDINATOR],
+    [pimpinan.nama, PEJABAT_CONTOH.pimpinan],
+    [`NIP. ${formatNip(pimpinan.nip)}`, NIP_PIMPINAN],
   ]);
   return halaman.map((e) =>
     e.k === "teks" ? { ...e, teks: pengganti.get(e.teks) ?? e.teks } : e,
@@ -69,7 +69,7 @@ export const LAMA_MENGETIK = jumlahkan(LANGKAH.filter((l) => l.cara !== "cari"))
 
 export type Adegan = {
   /** Bagian yang sudah terisi, 0 sampai 1. */
-  terisi: Partial<Record<Kolom, number>>;
+  terisi: Partial<Record<KolomLembar, number>>;
   aktif?: Kolom;
   /** Kemajuan mencari dosen, 0 sampai 1; kosong bila sedang tidak mencari. */
   mencari?: number;
@@ -83,6 +83,8 @@ export function adeganPada(waktu: number): Adegan {
     const p = Math.min(Math.max((waktu - mulai) / lama, 0), 1);
     const isi = cara === "ketik" ? p : p >= (cara === "pilih" ? 0.6 : 0.85) ? 1 : 0;
     adegan.terisi[kolom] = isi;
+    // Pimpinan prodi ikut terisi begitu prodinya dipilih.
+    if (kolom === "prodi") adegan.terisi.ketuaProdi = isi;
     if (cara === "cari") {
       // Animasi hanya mencari satu dosen; dosen lain di lembar ikut terisi bersamanya.
       for (const p of ["pembimbing1", "pembimbing2", "penguji1", "penguji2"] as const) {
@@ -124,9 +126,9 @@ export function lembarSebagian(halaman: Halaman, terisi: Adegan["terisi"]): Hala
       return a && (terisi[a.kolom] ?? 0) < 1 ? [] : [e];
     }
     if (e.k !== "teks") return [e];
-    // Jabatan dan NIP koordinator mengikuti program studi, walaupun bukan isian sendiri.
+    // Jabatan dan NIP pimpinan prodi mengikuti program studi, walaupun bukan isian sendiri.
     if (e.teks === PRODI.ptik.namaTandaTangan) return terisi.prodi ? [e] : [];
-    if (e.teks === NIP_KOORDINATOR) return [terisi.prodi ? e : { ...e, teks: "NIP. " }];
+    if (e.teks === NIP_PIMPINAN) return [terisi.prodi ? e : { ...e, teks: "NIP. " }];
     const a = areaDi(e.x, e.y);
     if (!a) return [e];
     const n = sisa.get(a) ?? 0;

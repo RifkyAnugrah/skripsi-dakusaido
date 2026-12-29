@@ -12,6 +12,12 @@
   font-weight: 700;
 }
 
+@font-face {
+  font-family: "Tinos Lembar";
+  src: url("/fonts/Tinos-Italic.ttf") format("truetype");
+  font-style: italic;
+}
+
 /* Gelap bila dipilih pengguna, atau bila perangkatnya gelap dan pengguna tidak memilih tema. */
 @custom-variant dark {
   &:where([data-tema="gelap"], [data-tema="gelap"] *) {
@@ -23,6 +29,9 @@
     }
   }
 }
+
+/* Tombol yang tidak bisa dipakai, termasuk yang tetap bisa ditekan untuk diberi tahu alasannya. */
+@custom-variant kunci (&:is(:disabled, [aria-disabled="true"]));
 
 /* Nada hitam dan putih yang lembut, ditambah biru dari logo. Merah hanya untuk galat. */
 @theme {
@@ -44,6 +53,9 @@
   --color-utama: #40b6fe;
   --color-utama-bibir: #1a86c7;
   --color-atas-utama: #14181e;
+  /* Tombol aksi utama; teksnya putih (kontras 5,4 banding 1). */
+  --color-aksi: #1f6fa8;
+  --color-aksi-sorot: #195d8e;
   /* Biru untuk teks dan ikon; lebih tua di latar terang supaya terbaca. */
   --color-tautan: #0b66a0;
   --color-fokus: #0b66a0;
@@ -91,14 +103,16 @@ body {
 
 /* ---------- Tombol ---------- */
 
-/* Efek timbul: hanya untuk tombol utama, pos di peta, dan tombol bulat Peta. */
+/* Efek timbul: hanya untuk pos di peta dan tombol bulat Peta. */
 @utility timbul {
   --tebal: 4px;
   --bibir: var(--color-utama-bibir);
   box-shadow: 0 var(--tebal) 0 var(--bibir);
   transition:
     translate 0.1s,
-    box-shadow 0.1s;
+    box-shadow 0.1s,
+    background-color 0.25s,
+    color 0.25s;
 
   &:active {
     translate: 0 var(--tebal);
@@ -230,6 +244,7 @@ body {
 }
 
 .denyut {
+  opacity: 0.25;
   animation: denyut 2.1s ease-in-out infinite;
 }
 
@@ -808,6 +823,187 @@ body {
 @keyframes naik-kertas {
   from {
     transform: translateY(105%);
+  }
+}
+
+/* ---------- Tanda halus atas tindakan pengguna ---------- */
+
+.muncul,
+main {
+  animation: muncul 0.22s ease-out backwards;
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
+}
+
+/* `--urut` letaknya di deretan. */
+.muncul-urut,
+.daftar-muncul > li {
+  animation: muncul-urut 0.28s ease-out calc(var(--urut) * 50ms) backwards;
+}
+
+@keyframes muncul-urut {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.daftar-muncul[data-keadaan="tunggu"] > li {
+  opacity: 0;
+  animation: none;
+}
+
+.daftar-muncul[data-keadaan="selesai"] > li {
+  animation: none;
+}
+
+.titik-muncul {
+  animation: titik-muncul 0.2s ease-out calc(var(--urut) * 55ms) backwards;
+}
+
+@keyframes titik-muncul {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+.angka-ganti {
+  display: inline-block;
+  animation: angka-ganti 0.2s ease-out;
+}
+
+@keyframes angka-ganti {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+
+/* Tombol aksi saat semua isian lengkap. */
+.menyala {
+  animation: menyala 0.3s ease-out;
+}
+
+@keyframes menyala {
+  from {
+    opacity: 0.4;
+  }
+}
+
+.panah-maju {
+  transition: translate 0.2s ease-out;
+}
+
+:is(a, button):active .panah-maju {
+  translate: 3px;
+}
+
+@media (hover: hover) {
+  :is(a, button):hover .panah-maju {
+    translate: 3px;
+  }
+
+  a:hover > .logo-kecil {
+    animation: goyang-kecil 0.3s ease-in-out;
+  }
+
+  button:hover > .ikon-profil {
+    animation: goyang-kecil 0.3s ease-in-out;
+  }
+}
+
+@keyframes goyang-kecil {
+  30% {
+    transform: rotate(-4deg);
+  }
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+.unduh-turun {
+  animation: unduh-turun 0.3s ease-in-out;
+}
+
+@keyframes unduh-turun {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.pesawat {
+  opacity: 0;
+}
+
+[data-gerak="kirim"] .pesawat {
+  animation: pesawat 0.4s ease-in;
+}
+
+[data-gerak="kirim"] .pesawat + svg {
+  animation: menepi 0.4s;
+}
+
+@keyframes pesawat {
+  from,
+  25% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(12px, -12px);
+  }
+}
+
+@keyframes menepi {
+  from,
+  70% {
+    opacity: 0;
+  }
+}
+
+[data-gerak="cetak"] svg {
+  animation: cetak 0.3s ease-in-out;
+}
+
+@keyframes cetak {
+  35% {
+    transform: translateY(-2px);
+  }
+  70% {
+    transform: translateY(2px);
+  }
+}
+
+[data-gerak="tolak"] {
+  animation: tolak 0.3s ease-in-out;
+}
+
+@keyframes tolak {
+  25% {
+    transform: translateX(-3px);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+.sorot-pesan {
+  border-radius: 4px;
+  background: transparent;
+  color: transparent;
+  animation: sorot-pesan 0.9s ease-out;
+}
+
+@keyframes sorot-pesan {
+  from,
+  40% {
+    background: rgb(64 182 254 / 0.35);
   }
 }
 

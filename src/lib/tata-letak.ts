@@ -1,20 +1,25 @@
-import { formatNip, formatTanggal, rapikan, type DataBerkas, type Kolom } from "./data";
-import { bungkus, kanvas, ukuranMuat, type Halaman, type Kanvas, type Ukur } from "./kanvas";
+import { BATAS_KANAN, kopSurat, paragraf, pecahNama, susunJudul } from "./bagian-lembar";
+import { formatNip, formatTanggal, pisahParagraf, rapikan, type DataBerkas, type Kolom } from "./data";
+import { kanvas, ukuranMuat, type Gambar, type Halaman, type Ukur } from "./kanvas";
 import type { Lembar, LembarKonsultasi, LembarPengesahan, LembarRekap } from "./lembar";
-import { JURUSAN, KETUA_JURUSAN, PRODI } from "./pejabat";
+import { JURUSAN, KETUA_JURUSAN, PRODI, prodiPenandatangan } from "./pejabat";
+import { susunPermohonan } from "./permohonan";
+import { susunPublikasi } from "./publikasi";
 import { susunValidasi } from "./validasi";
 
 export { KERTAS, bungkus, type Elemen, type Halaman, type Ukur } from "./kanvas";
 
-const BATAS_KANAN = 572.2;
 const BATAS_BAWAH = 812;
 
 /** Halaman dikelompokkan per dosen, karena tiap dosen menerima bagiannya sendiri. */
-export function susunPerDosen(lembar: Lembar, data: DataBerkas, ukur: Ukur): Halaman[][] {
+export function susunPerDosen(lembar: Lembar, data: DataBerkas, ukur: Ukur, gambar: (Gambar | undefined)[] = []): Halaman[][] {
   const d = { ...data };
   for (const kolom of Object.keys(d) as (keyof DataBerkas)[]) {
-    if (kolom !== "prodi") d[kolom] = rapikan(d[kolom]);
+    if (kolom.startsWith("latar")) Object.assign(d, { [kolom]: pisahParagraf(d[kolom]).join("\n") });
+    else if (kolom !== "prodi" && kolom !== "ketuaProdi") d[kolom] = rapikan(d[kolom]);
   }
+  if (lembar.jenis === "permohonan") return [susunPermohonan(lembar, d, gambar, ukur)];
+  if (lembar.jenis === "publikasi") return [[susunPublikasi(d, ukur)]];
   if (lembar.jenis === "konsultasi") {
     return [
       [halamanKonsultasi(lembar, d, "Pembimbing I", ["pembimbing1Nama", "pembimbing1Nip"], ukur)],
@@ -31,48 +36,9 @@ export function susunPerDosen(lembar: Lembar, data: DataBerkas, ukur: Ukur): Hal
   return [[halamanPengesahan(lembar, d, ukur)]];
 }
 
-export const susunLembar = (lembar: Lembar, data: DataBerkas, ukur: Ukur): Halaman[] =>
-  susunPerDosen(lembar, data, ukur).flat();
-
-function kopSurat(k: Kanvas) {
-  const cx = 326.8;
-  k.isi.push({ k: "logo", x: 32.5, y: 23.6, sisi: 79.7 });
-  k.tengah(cx, 35.4, "KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI", 12);
-  k.tengah(334, 51.2, "UNIVERSITAS NEGERI MAKASSAR", 12);
-  k.tengah(cx, 66.8, "FAKULTAS TEKNIK", 12);
-  k.tengah(cx, 82.8, "JURUSAN TEKNIK INFORMATIKA DAN KOMPUTER", 12, true);
-  k.tengah(cx, 97.8, "Alamat: JL. Daeng Tata Raya Parangtambung Makassar \u2013 90224", 11);
-  k.tengah(
-    323.2,
-    111.6,
-    "Telp. 0411-864935, Fax. 0411 \u2013 861507, HP. 0812-8320-0063, Email: jtik@unm.ac.id | Laman tik.ft.unm.ac.id",
-    9.9,
-  );
-  k.garis(28.5, 115.7, BATAS_KANAN, 115.7, 0.7);
-  k.garis(28.5, 117.5, BATAS_KANAN, 117.5, 1.9);
-}
-
-/**
- * Nama panjang dipecah sebelum gelar belakang, sama seperti di template.
- * Kelebihan sampai 3% tidak dipecah; cukup dikecilkan sedikit oleh ukuranMuat.
- */
-function pecahNama(nama: string, lebar: number, ukuran: number, ukur: Ukur): string[] {
-  if (ukur(nama, ukuran, true) <= lebar * 1.03) return nama ? [nama] : [];
-  const koma = nama.indexOf(",");
-  if (koma > 0) return [nama.slice(0, koma + 1), nama.slice(koma + 1).trim()].filter(Boolean);
-  return bungkus(nama, lebar, ukuran, true, ukur);
-}
-
-/** Judul panjang dikecilkan bertahap supaya tidak memakan ruang tanda tangan. */
-function susunJudul(judul: string, lebar: number, ukuranAwal: number, ukur: Ukur) {
-  let ukuran = ukuranAwal;
-  let baris = bungkus(judul, lebar, ukuran, false, ukur);
-  while (baris.length > 5 && ukuran > 10) {
-    ukuran -= 0.5;
-    baris = bungkus(judul, lebar, ukuran, false, ukur);
-  }
-  return { ukuran, baris, spasi: ukuran * 1.18 };
-}
+/** `gambar` berisi kerangka pikir judul 1 sampai 3; hanya dipakai lembar permohonan. */
+export const susunLembar = (lembar: Lembar, data: DataBerkas, ukur: Ukur, gambar?: (Gambar | undefined)[]): Halaman[] =>
+  susunPerDosen(lembar, data, ukur, gambar).flat();
 
 function halamanKonsultasi(
   lembar: LembarKonsultasi,
@@ -225,6 +191,7 @@ function gambarPengesahan(lembar: LembarPengesahan, d: DataBerkas, ukur: Ukur, r
   const tepi = { kiri: 41.2, kanan: 535 };
   const ukuran = 12.5;
   const prodi = d.prodi ? PRODI[d.prodi] : undefined;
+  const penandatangan = prodiPenandatangan(d);
 
   kopSurat(k);
   // Lembar skripsi hanya punya satu baris judul, sehingga isinya naik satu baris.
@@ -272,7 +239,7 @@ function gambarPengesahan(lembar: LembarPengesahan, d: DataBerkas, ukur: Ukur, r
     spasi: 16.8,
     tepi,
     potongan: [
-      [lembar.pernyataan[0], false],
+      [`${lembar.pernyataan[0]} `, false],
       [lembar.pernyataan[1], true],
     ],
   });
@@ -339,57 +306,11 @@ function gambarPengesahan(lembar: LembarPengesahan, d: DataBerkas, ukur: Ukur, r
     66.2,
     { peran: ["Ketua Jurusan", JURUSAN], ...KETUA_JURUSAN },
     {
-      peran: ["Koordinator Program Studi", prodi?.namaTandaTangan ?? ""],
-      nama: prodi?.koordinator.nama ?? "",
-      nip: prodi?.koordinator.nip ?? "",
-      kolom: ["prodi"],
+      peran: [lembar.jabatanProdi, penandatangan?.namaTandaTangan ?? ""],
+      nama: penandatangan?.pimpinan.nama ?? "",
+      nip: penandatangan?.pimpinan.nip ?? "",
+      kolom: ["ketuaProdi"],
     },
   );
   return { isi: k.isi, bawah: y };
-}
-
-/** Paragraf rata kiri-kanan dengan baris pertama menjorok; mengembalikan y baris terakhir. */
-function paragraf(
-  k: Kanvas,
-  ukur: Ukur,
-  o: {
-    y: number;
-    spasi: number;
-    tepi: { kiri: number; kanan: number };
-    potongan: [teks: string, tebal: boolean][];
-  },
-): number {
-  const ukuran = 12.5;
-  const spasiKata = ukur(" ", ukuran, false);
-  // Seperti Word, spasi boleh sedikit dirapatkan supaya satu kata lagi muat di baris itu.
-  const spasiRapat = spasiKata * 0.8;
-  const kata = o.potongan.flatMap(([t, tebal]) =>
-    t.split(" ").map((s) => ({ t: s, tebal, w: ukur(s, ukuran, tebal) })),
-  );
-  const baris: { kiri: number; kata: typeof kata }[] = [{ kiri: o.tepi.kiri + 35.7, kata: [] }];
-  let lebar = 0;
-  for (const s of kata) {
-    let akhir = baris[baris.length - 1];
-    const tambah = (akhir.kata.length ? spasiRapat : 0) + s.w;
-    if (akhir.kata.length && lebar + tambah > o.tepi.kanan - akhir.kiri) {
-      akhir = { kiri: o.tepi.kiri, kata: [] };
-      baris.push(akhir);
-      lebar = 0;
-    }
-    lebar += (akhir.kata.length ? spasiRapat : 0) + s.w;
-    akhir.kata.push(s);
-  }
-  baris.forEach((b, i) => {
-    const total = b.kata.reduce((n, s) => n + s.w, 0);
-    const terakhir = i === baris.length - 1;
-    const celah = terakhir
-      ? spasiKata
-      : (o.tepi.kanan - b.kiri - total) / Math.max(b.kata.length - 1, 1);
-    let x = b.kiri;
-    for (const s of b.kata) {
-      k.teks(x, o.y + i * o.spasi, s.t, ukuran, s.tebal);
-      x += s.w + celah;
-    }
-  });
-  return o.y + (baris.length - 1) * o.spasi;
 }

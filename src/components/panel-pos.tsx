@@ -1,5 +1,7 @@
 import type { ReactNode, SyntheticEvent } from "react";
 import { SEMUA_POS, type Dunia, type Pos } from "@/lib/alur";
+import { cariBerkas } from "@/lib/berkas";
+import { goyangkanSekali } from "@/lib/gerak";
 import { useLayarLebar } from "@/lib/layar";
 import { hitungTahap, posBerikut, type Centang } from "@/lib/progres";
 import { Confetti } from "./confetti";
@@ -9,7 +11,7 @@ import { TigaBintang } from "./ikon-peta";
 import { ItemTugas } from "./item-tugas";
 import { Popup, TombolTutup } from "./popup";
 import { IkonWajib } from "./tanda-wajib";
-import { Tombol } from "./tombol";
+import { gayaTombol, Tombol } from "./tombol";
 import { Urungkan } from "./urungkan";
 
 /** Yang baru saja diselesaikan dan sedang dirayakan. */
@@ -58,6 +60,7 @@ export function IsiPos({
 }) {
   const lebar = useLayarLebar();
   const h = hitungTahap(pos, centang);
+  const unduhan = pos.unduh && cariBerkas(pos.unduh);
   const lanjutan = h.tuntas ? posBerikut(centang, pos.kode) : undefined;
 
   return (
@@ -149,6 +152,13 @@ export function IsiPos({
                 />
               ))}
             </ul>
+            {unduhan && (
+              <div className="border-t border-garis pt-4">
+                <a href={unduhan.lokasi} download onClick={goyangkanSekali} className={gayaTombol()}>
+                  <IkonGoyang nama="unduh" ukuran={20} /> Unduh {unduhan.nama.toLowerCase()}
+                </a>
+              </div>
+            )}
             {pos.panduan && lebar && (
               <details className="border-t border-garis pt-1">
                 <summary

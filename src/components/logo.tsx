@@ -17,6 +17,6 @@ export function LogoGabungan({ className = "" }: { className?: string }) {
 /** Versi kecil untuk kepala halaman yang ringkas; `className` mengatur tingginya. */
 export function LogoKecil({ className = "" }: { className?: string }) {
   return (
-    <Image src={logoDakusaido} alt="" loading="eager" sizes="7rem" className={`w-auto shrink-0 ${className}`} />
+    <Image src={logoDakusaido} alt="" loading="eager" sizes="7rem" className={`logo-kecil w-auto shrink-0 ${className}`} />
   );
 }

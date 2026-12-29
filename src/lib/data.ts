@@ -4,7 +4,18 @@ export type DataBerkas = {
   nama: string;
   nim: string;
   prodi: KodeProdi | "";
+  /** Prodi yang pimpinannya menandatangani; kosong berarti sama dengan `prodi`. */
+  ketuaProdi: KodeProdi | "";
   judul: string;
+  judul1: string;
+  judul2: string;
+  judul3: string;
+  /** Latar belakang singkat; baris kosong memisahkan paragraf, dan *teks* dicetak miring. */
+  latar1: string;
+  latar2: string;
+  latar3: string;
+  penasehatNama: string;
+  penasehatNip: string;
   pembimbing1Nama: string;
   pembimbing1Nip: string;
   pembimbing2Nama: string;
@@ -31,13 +42,24 @@ export type DataBerkas = {
 };
 
 export type Kolom = keyof DataBerkas;
-export type Galat = Partial<Record<Kolom, string>>;
+/** Gambar kerangka pikir disimpan terpisah dari isian lain, tetapi sama-sama wajib diisi. */
+export type KolomLembar = Kolom | `gambar${UrutanJudul}`;
+export type Galat = Partial<Record<KolomLembar, string>>;
 
 export const DATA_KOSONG: DataBerkas = {
   nama: "",
   nim: "",
   prodi: "",
+  ketuaProdi: "",
   judul: "",
+  judul1: "",
+  judul2: "",
+  judul3: "",
+  latar1: "",
+  latar2: "",
+  latar3: "",
+  penasehatNama: "",
+  penasehatNip: "",
   pembimbing1Nama: "",
   pembimbing1Nip: "",
   pembimbing2Nama: "",
@@ -69,8 +91,17 @@ export const BULAN = [
 ];
 
 export const JUDUL_MAKS = 400;
+/** Selebihnya tidak menyisakan ruang untuk gambar kerangka pikir di halaman yang sama. */
+export const LATAR_MAKS = 2000;
+
+/** Tiga judul yang diajukan di lembar permohonan. */
+export const URUTAN_JUDUL = [1, 2, 3] as const;
+export type UrutanJudul = (typeof URUTAN_JUDUL)[number];
 
 export const rapikan = (teks: string) => teks.replace(/\s+/g, " ").trim();
+
+/** Paragraf dipisahkan baris kosong; masing-masing sudah dirapikan. */
+export const pisahParagraf = (teks: string) => teks.split(/\n\s*\n/).map(rapikan).filter(Boolean);
 
 /** 18 angka dicetak dengan format baku "19621005 198702 1 001"; selain itu apa adanya. */
 export function formatNip(nip: string): string {

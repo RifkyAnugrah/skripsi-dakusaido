@@ -74,19 +74,32 @@ export function ItemTugas({
             )}
           </details>
         )}
-        {(unduhan || tugas.lembar || tugas.pesan || tugas.tautan) && (
+        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
-            {unduhan && (
-              <a href={unduhan.lokasi} download onClick={goyangkanSekali} className={gayaTombol({ jenis: selesai ? "kedua" : "utama" })}>
-                <IkonGoyang nama="unduh" ukuran={20} /> Unduh formulir
-              </a>
-            )}
             {tugas.lembar?.map((kode) => (
               <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
-                Buat lembarnya
+                {unduhan ? "Isi formulir" : "Buat lembarnya"}
                 {tugas.lembar!.length > 1 && `: ${cariLembar(kode)?.label.toLowerCase()}`} <IkonPanah />
               </TautanTombol>
             ))}
+            {unduhan && (
+              <a
+                href={unduhan.lokasi}
+                download
+                onClick={goyangkanSekali}
+                className={gayaTombol({ jenis: selesai || tugas.lembar ? "kedua" : "utama" })}
+              >
+                <IkonGoyang nama="unduh" ukuran={20} /> Unduh {unduhan.jenis === "Word" ? "Word" : "berkas"}
+              </a>
+            )}
+            {tugas.isiLembar && (
+              <TautanTombol
+                href={`/isi/${tugas.isiLembar}?tugas=${tugas.id}`}
+                aria-label={`Isi lembar ${cariLembar(tugas.isiLembar)?.namaBerkas.replace(/^Lembar /, "")}`}
+              >
+                Isi lembar
+              </TautanTombol>
+            )}
             {tugas.pesan && (
               <TautanTombol href={tautanPesan(tugas)}>
                 <IkonWa /> Buat pesan

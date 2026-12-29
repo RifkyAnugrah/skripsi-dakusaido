@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { gayaIsian } from "./isian";
 
 /** Dipakai juga oleh `PilihDosen`, supaya semua daftar pilihan tampil sama. */
@@ -40,8 +40,7 @@ export function Pilihan<N extends string>({
 }: {
   id: string;
   nilai: N | "";
-  /** Pilihan dengan `kelompok` yang sama harus berurutan. */
-  opsi: readonly (readonly [nilai: N, nama: string, kelompok?: string])[];
+  opsi: readonly (readonly [nilai: N, nama: string])[];
   placeholder?: string;
   salah?: boolean;
   /** Elemen yang menjelaskan galat atau catatannya. */
@@ -117,25 +116,6 @@ export function Pilihan<N extends string>({
     }
   }
 
-  const kelompok = [...new Set(opsi.map(([, , k]) => k))];
-  const isiKelompok = (milik?: string) =>
-    opsi.map(
-      ([n, nama, k], i) =>
-        k === milik && (
-          <div
-            key={n}
-            id={`${id}-opsi-${i}`}
-            role="option"
-            aria-selected={i === sorot}
-            data-terpilih={i === terpilih}
-            onClick={() => pilih(i)}
-            className={gayaOpsi}
-          >
-            {nama}
-          </div>
-        ),
-    );
-
   return (
     <div ref={wadah} className="relative min-w-0">
       <button
@@ -176,18 +156,19 @@ export function Pilihan<N extends string>({
           onMouseDown={(e) => e.preventDefault()}
           className={gayaDaftarPilihan}
         >
-          {kelompok.map((k, n) =>
-            k ? (
-              <div key={k} role="group" aria-labelledby={`${id}-kelompok-${n}`}>
-                <p id={`${id}-kelompok-${n}`} className="px-3 pt-3 pb-1 text-sm font-bold text-redup">
-                  {k}
-                </p>
-                {isiKelompok(k)}
-              </div>
-            ) : (
-              <Fragment key="">{isiKelompok(k)}</Fragment>
-            ),
-          )}
+          {opsi.map(([n, nama], i) => (
+            <div
+              key={n}
+              id={`${id}-opsi-${i}`}
+              role="option"
+              aria-selected={i === sorot}
+              data-terpilih={i === terpilih}
+              onClick={() => pilih(i)}
+              className={gayaOpsi}
+            >
+              {nama}
+            </div>
+          ))}
         </div>
       </div>
     </div>

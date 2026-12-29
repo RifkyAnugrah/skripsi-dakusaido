@@ -136,7 +136,7 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     tandaTangan("Penguji I", CONTOH.penguji1Nama, 2);
     tandaTangan("Penguji II", CONTOH.penguji2Nama, 3);
   }
-  tandaTangan("Koordinator prodi", PEJABAT_CONTOH.koordinator, 4);
+  tandaTangan("Ketua program studi", PEJABAT_CONTOH.pimpinan, 4);
   // Tempat paraf Sekjur tidak tertulis di lembar, jadi di animasi ditunjuk dengan lingkaran.
   const jabatan = teks.find((e) => e.teks === "Ketua Jurusan");
   if (jabatan) {

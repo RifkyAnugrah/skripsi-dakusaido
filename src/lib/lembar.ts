@@ -1,4 +1,5 @@
 export type KodeLembar =
+  | "permohonan-judul"
   | "konsultasi-proposal"
   | "pengesahan-proposal"
   | "rekap-proposal"
@@ -10,6 +11,7 @@ export type KodeLembar =
   | "konsultasi-skripsi"
   | "pengesahan-skripsi"
   | "rekap-tutup"
+  | "persetujuan-publikasi"
   | `validasi-${Instrumen}`
   | `penilaian-${Instrumen}`;
 
@@ -45,9 +47,21 @@ export type LembarPengesahan = Dasar & {
   /** Kalimat pernyataan; bagian kedua dicetak tebal seperti di template. */
   pernyataan: [biasa: string, tebal: string];
   penanggap: boolean;
+  /** Sebutan pimpinan prodi di lembar ini, mengikuti format resminya. Orangnya ada di `pejabat.ts`. */
+  jabatanProdi: string;
   /** Jarak dari pernyataan ke baris tanggal, mengikuti template masing-masing. */
   jarakTanggal: number;
 };
+
+/** Tiga judul di halaman pertama, lalu satu halaman untuk tiap judul. */
+export type LembarPermohonan = Dasar & {
+  jenis: "permohonan";
+  judulLembar: string;
+  jabatanProdi: string;
+};
+
+/** Isinya disalin dari format resmi, ada di `publikasi.ts`. */
+export type LembarPublikasi = Dasar & { jenis: "publikasi" };
 
 export type LembarRekap = Dasar & {
   jenis: "rekap";
@@ -67,7 +81,13 @@ export type LembarValidasi = Dasar & {
   validator: PeranValidator[];
 };
 
-export type Lembar = LembarKonsultasi | LembarPengesahan | LembarRekap | LembarValidasi;
+export type Lembar =
+  | LembarPermohonan
+  | LembarKonsultasi
+  | LembarPengesahan
+  | LembarRekap
+  | LembarValidasi
+  | LembarPublikasi;
 
 export const PENJELASAN_VALIDASI =
   "Validasi sistem, angket, atau media merupakan salah satu langkah wajib dalam skripsi. " +
@@ -87,7 +107,7 @@ function lembarValidasi(instrumen: Instrumen): LembarValidasi[] {
       label: "Lembar validasi",
       namaBerkas: `Lembar Validasi Instrumen ${cetak}`,
       kegunaan: `Validasi instrumen ${sebutan}, satu rangkap per validator`,
-      guna: `Tempat dosen validator menilai instrumen ${sebutan} Anda, satu rangkap untuk tiap validator.`,
+      guna: `Tempat dosen validator menilai instrumen ${sebutan} Anda.`,
       kapan: `Setelah instrumen selesai disusun, ${sebelum}.`,
       validator,
     },
@@ -108,7 +128,23 @@ function lembarValidasi(instrumen: Instrumen): LembarValidasi[] {
 
 export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
   {
-    nama: "Proposal",
+    nama: "Pengajuan judul",
+    lembar: [
+      {
+        kode: "permohonan-judul",
+        jenis: "permohonan",
+        label: "Permohonan judul",
+        namaBerkas: "Permohonan Judul Skripsi",
+        kegunaan: "Pengajuan tiga judul ke Penasihat Akademik",
+        guna: "Mengajukan tiga judul skripsi, masing-masing dengan latar belakang singkat dan kerangka pikirnya.",
+        kapan: "Saat mengajukan judul, sebelum SK pembimbing terbit.",
+        judulLembar: "PERMOHONAN JUDUL SKRIPSI",
+        jabatanProdi: "Ketua Prodi",
+      },
+    ],
+  },
+  {
+    nama: "Proposal penelitian",
     lembar: [
       {
         kode: "konsultasi-proposal",
@@ -134,6 +170,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
           "seminar proposal penelitian.",
         ],
         penanggap: false,
+        jabatanProdi: "Ketua Program Studi",
         jarakTanggal: 41.6,
       },
       {
@@ -161,6 +198,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
           "penelitian.",
         ],
         penanggap: true,
+        jabatanProdi: "Ketua Program Studi",
         jarakTanggal: 25.2,
       },
     ],
@@ -197,6 +235,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
           "seminar hasil penelitian.",
         ],
         penanggap: false,
+        jabatanProdi: "Ketua Program Studi",
         jarakTanggal: 41.6,
       },
       {
@@ -224,6 +263,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
           "Ujian Skripsi.",
         ],
         penanggap: true,
+        jabatanProdi: "Ketua Program Studi",
         jarakTanggal: 25.2,
       },
     ],
@@ -255,6 +295,7 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
           "Ujian Skripsi.",
         ],
         penanggap: false,
+        jabatanProdi: "Ketua Program Studi",
         jarakTanggal: 25.2,
       },
       {
@@ -267,6 +308,15 @@ export const TAHAP: { nama: string; lembar: Lembar[] }[] = [
         kapan: "Saat seminar tutup, lalu menjadi pegangan Anda selama perbaikan terakhir.",
         judulLembar: "LEMBAR REKAP SARAN/PERBAIKAN SEMINAR TUTUP",
         bagian: ["Sampul", "BAB I", "BAB II", "BAB III", "BAB IV", "BAB V", "Daftar Pustaka/Lampiran"],
+      },
+      {
+        kode: "persetujuan-publikasi",
+        jenis: "publikasi",
+        label: "Persetujuan publikasi",
+        namaBerkas: "Persetujuan Publikasi Skripsi",
+        kegunaan: "Izin bagi UNM untuk menyimpan dan memublikasikan skripsi",
+        guna: "Menyatakan UNM boleh menyimpan dan memublikasikan skripsi Anda untuk kepentingan akademik.",
+        kapan: "Setelah ujian skripsi, saat menyusun naskah akhir.",
       },
     ],
   },
@@ -289,8 +339,14 @@ export function setelahDicetak(lembar: Lembar): string {
   if (lembar.jenis === "validasi") {
     return "Berikan satu rangkap ke tiap validator bersama instrumennya. Skala 1 sampai 5, komentar, dan kesimpulan diisi validator, lalu ditandatangani.";
   }
+  if (lembar.jenis === "permohonan") {
+    return "Minta Penasihat Akademik menandatangani judul yang disetujui, lalu minta persetujuan Ketua Prodi.";
+  }
+  if (lembar.jenis === "publikasi") {
+    return "Tanda tangani di atas nama Anda, lalu minta tanda tangan Pembimbing I dan II.";
+  }
   const penguji = lembar.penanggap ? "Penguji I dan II, " : "";
-  return `Minta tanda tangan Pembimbing I dan II, ${penguji}koordinator prodi, dan ketua jurusan, beserta stempel jurusan dan paraf Sekjur (sekretaris jurusan).`;
+  return `Minta tanda tangan Pembimbing I dan II, ${penguji}ketua program studi, dan ketua jurusan, beserta stempel jurusan dan paraf Sekjur (sekretaris jurusan).`;
 }
 
 /** Yang harus dibawa saat meminta paraf Sekjur; hanya untuk lembar pengesahan. */

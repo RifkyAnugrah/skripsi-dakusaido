@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { IkonPanah } from "@/components/ikon";
+import { DaftarMuncul } from "@/components/daftar-muncul";
 import { HakCipta } from "@/components/hak-cipta";
 import { CuplikanPeta, LangkahBerikut } from "@/components/pembuka";
 import { PilihTahap } from "@/components/pilih-tahap";
@@ -17,7 +18,7 @@ import { tintaUntuk } from "@/lib/tinta";
 
 const YANG_MENANDATANGANI: [KodeLembar, string][] = [
   ["konsultasi-proposal", "Pembimbing memberi paraf setiap bimbingan, lalu tanda tangan di bawahnya."],
-  ["pengesahan-proposal", "Pembimbing I dan II, koordinator prodi, dan ketua jurusan, beserta paraf Sekjur dan stempel jurusan."],
+  ["pengesahan-proposal", "Pembimbing I dan II, ketua program studi, dan ketua jurusan, beserta paraf Sekjur dan stempel jurusan."],
   ["rekap-proposal", "Tiap penguji menulis saran perbaikan untuk setiap bab."],
   ["revisi-proposal", "Sama seperti pengesahan, ditambah tanda tangan Penguji I dan II."],
 ];
@@ -64,14 +65,15 @@ const HASIL = [
 ];
 
 const DaftarKeterangan = ({ isi }: { isi: string[][] }) => (
-  <ul className="mt-4 grid gap-3">
-    {isi.map(([judul, keterangan]) => (
-      <li key={judul}>
+  <DaftarMuncul
+    className="mt-4 grid gap-3"
+    isi={isi.map(([judul, keterangan]) => (
+      <div key={judul}>
         <p className="font-semibold">{judul}</p>
         {keterangan && <p className="text-sm text-redup">{keterangan}</p>}
-      </li>
+      </div>
     ))}
-  </ul>
+  />
 );
 
 export default async function Beranda() {
@@ -83,7 +85,7 @@ export default async function Beranda() {
         <h1 className="huruf-judul max-w-2xl text-2xl leading-tight text-balance lg:text-[1.75rem]">
           Buat lembar konsultasi dan pengesahan skripsi yang siap cetak
         </h1>
-        <TautanTombol href="/isi" jenis="utama" ukuran="lg" className="mt-5 max-sm:w-full">
+        <TautanTombol href="/isi" jenis="utama" ukuran="md" className="mt-5">
           Buat lembar <IkonPanah />
         </TautanTombol>
 

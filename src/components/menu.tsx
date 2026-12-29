@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { WadahGeser } from "./geser";
 import { IkonMenuUtama, type IkonMenu } from "./ikon-peta";
 import { LogoKecil } from "./logo";
 import { PopupProfil, SimpanProgres } from "./profil";
@@ -16,8 +17,13 @@ const BERKAS: Butir = { ke: "/berkas", nama: "Berkas", ikon: "map" };
 const fokus = "focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-fokus";
 
 const gayaAtas =
-  "flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border border-transparent px-3.5 text-sm font-bold text-redup transition-colors " +
-  `hover:text-tinta aria-[current]:border-utama/50 aria-[current]:bg-utama/15 aria-[current]:text-tautan ${fokus}`;
+  "relative flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border border-transparent px-3.5 text-sm font-bold text-redup transition-colors " +
+  `hover:text-tinta aria-[current]:text-tautan ${fokus}`;
+
+/** Latar menu yang sedang dibuka; bergeser saat pindah halaman. */
+const Penanda = () => (
+  <span aria-hidden data-penanda className="absolute -inset-px -z-1 rounded-2xl border border-utama/50 bg-utama/15" />
+);
 
 /** Labelnya di dasar kotak, supaya kelima label sejajar. */
 const gayaBawah = `group relative flex h-full w-full min-w-0 cursor-pointer flex-col items-center justify-end gap-1 rounded-2xl pb-2 text-xs leading-none font-bold text-redup aria-[current]:text-tautan ${fokus}`;
@@ -46,11 +52,12 @@ export function IsiMenu({ jalur }: { jalur: string }) {
   const bukaProfil = { type: "button", "aria-haspopup": "dialog", onClick: () => setProfil(true) } as const;
 
   const kapsul =
-    "grid place-items-center rounded-2xl border border-transparent px-2.5 py-1 group-aria-[current]:border-utama/50 group-aria-[current]:bg-utama/15 min-[22.5rem]:px-3";
+    "relative grid place-items-center rounded-2xl border border-transparent px-2.5 py-1 min-[22.5rem]:px-3";
   const bawah = (m: Butir) => (
     <li key={m.ke} className="h-full min-w-0">
       <Link href={m.ke} aria-current={aktif(m.ke)} className={gayaBawah}>
         <span className={kapsul}>
+          {aktif(m.ke) && <Penanda />}
           <IkonMenuUtama nama={m.ikon} aktif={!!aktif(m.ke)} ukuran={24} />
         </span>
         {m.nama}
@@ -68,10 +75,12 @@ export function IsiMenu({ jalur }: { jalur: string }) {
           <div className="flex items-center gap-3">
             {jalur === "/alur" && <SimpanProgres />}
             <nav aria-label="Menu utama" className="max-lg:hidden">
+              <WadahGeser kunci={jalur} className="isolate">
               <ul className="flex items-center gap-1">
                 {[PETA, LEMBAR, PESAN, BERKAS].map((m) => (
                   <li key={m.ke}>
                     <Link href={m.ke} aria-current={aktif(m.ke)} className={gayaAtas}>
+                      {aktif(m.ke) && <Penanda />}
                       <IkonMenuUtama nama={m.ikon} aktif={!!aktif(m.ke)} ukuran={22} />
                       {m.nama}
                     </Link>
@@ -84,18 +93,20 @@ export function IsiMenu({ jalur }: { jalur: string }) {
                   </button>
                 </li>
               </ul>
+              </WadahGeser>
             </nav>
           </div>
         </div>
       </header>
 
-      {/* Isi halaman memudar sebelum lewat di belakang menu. */}
-      <div aria-hidden className="alas-menu lg:hidden" />
+      {/* Isi halaman memudar sebelum lewat di belakang menu; di /isi tempatnya sudah tertutup bar tombol. */}
+      {!jalur.startsWith("/isi") && <div aria-hidden className="alas-menu lg:hidden" />}
       <nav
         aria-label="Menu utama"
         className="menu-bawah fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg lg:hidden"
       >
-        <ul className="grid h-17 grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-3xl border border-garis-tegas bg-kartu px-1.5">
+        <WadahGeser kunci={jalur}>
+        <ul className="isolate grid h-17 grid-cols-[1fr_1fr_auto_1fr_1fr] items-center rounded-3xl border border-garis-tegas bg-kartu px-1.5">
           {[LEMBAR, PESAN].map(bawah)}
           <li className="h-full w-19 px-1">
             <Link href={PETA.ke} aria-current={aktif(PETA.ke)} className={gayaBawah}>
@@ -117,6 +128,7 @@ export function IsiMenu({ jalur }: { jalur: string }) {
             </button>
           </li>
         </ul>
+        </WadahGeser>
       </nav>
 
       <PopupProfil terbuka={profil} saatTutup={() => setProfil(false)} />

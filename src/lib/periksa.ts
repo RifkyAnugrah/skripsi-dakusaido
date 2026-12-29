@@ -1,10 +1,10 @@
-import { rapikan, tanggalValid, type DataBerkas, type Galat, type Kolom } from "./data";
+import { rapikan, tanggalValid, URUTAN_JUDUL, type DataBerkas, type Galat, type Kolom, type KolomLembar } from "./data";
 import { angkaNip, masihSama, namaInti, pemilikNip } from "./dosen";
 import type { Lembar, PeranValidator } from "./lembar";
 import type { Pejabat } from "./pejabat";
 
 export type PeranUtama = "pembimbing1" | "pembimbing2" | "penguji1" | "penguji2";
-export type Peran = PeranUtama | PeranValidator;
+export type Peran = PeranUtama | PeranValidator | "penasehat";
 
 export const NAMA_PERAN_UTAMA: Record<PeranUtama, string> = {
   pembimbing1: "Pembimbing I",
@@ -15,6 +15,7 @@ export const NAMA_PERAN_UTAMA: Record<PeranUtama, string> = {
 
 export const NAMA_PERAN: Record<Peran, string> = {
   ...NAMA_PERAN_UTAMA,
+  penasehat: "Dosen Penasehat Akademik",
   sistem1: "Validator I",
   sistem2: "Validator II",
   media1: "Validator I",
@@ -24,12 +25,13 @@ export const NAMA_PERAN: Record<Peran, string> = {
 };
 
 const PERAN_UTAMA = Object.keys(NAMA_PERAN_UTAMA) as PeranUtama[];
-/** Satu dosen hanya boleh memegang satu peran di tiap kelompok; validator sistem boleh juga memvalidasi angket. */
-const KELOMPOK_PERAN: Peran[][] = [PERAN_UTAMA, ["sistem1", "sistem2"], ["media1", "media2"], ["angket1", "angket2"]];
+/** Satu dosen hanya boleh memegang satu peran di tiap kelompok; validator sistem boleh juga memvalidasi angket, dan Penasihat Akademik boleh menjadi pembimbing. */
+const KELOMPOK_PERAN: Peran[][] = [PERAN_UTAMA, ["penasehat"], ["sistem1", "sistem2"], ["media1", "media2"], ["angket1", "angket2"]];
 const sekelompok = (peran: Peran) => KELOMPOK_PERAN.find((k) => k.includes(peran)) ?? [];
 
 /** Dosen yang tercetak di lembar ini, sesuai urutan isiannya. */
 export function peranTercetak(lembar: Lembar): Peran[] {
+  if (lembar.jenis === "permohonan") return ["penasehat"];
   if (lembar.jenis === "rekap") return ["penguji1", "penguji2"];
   if (lembar.jenis === "validasi") return lembar.validator;
   if (lembar.jenis === "pengesahan" && lembar.penanggap) return PERAN_UTAMA;
@@ -48,8 +50,13 @@ const WAJIB_MAHASISWA: [Kolom, string][] = [
   ["nama", "Isi nama lengkap."],
   ["nim", "Isi NIM."],
   ["prodi", "Pilih program studi."],
-  ["judul", "Isi judul."],
 ];
+const WAJIB_JUDUL: [Kolom, string][] = [["judul", "Isi judul."]];
+/** Panduan UNM bab 3.1.1 meminta tiga judul. */
+const WAJIB_TIGA_JUDUL = URUTAN_JUDUL.flatMap((n): [Kolom, string][] => [
+  [`judul${n}`, `Isi judul ${n}.`],
+  [`latar${n}`, `Isi latar belakang singkat judul ${n}.`],
+]);
 
 function daftarWajib(lembar: Lembar): [Kolom, string][] {
   const dosen = peranTercetak(lembar).flatMap((p): [Kolom, string][] => [
@@ -58,13 +65,9 @@ function daftarWajib(lembar: Lembar): [Kolom, string][] {
   ]);
   return [
     ...WAJIB_MAHASISWA.filter(([kolom]) => kolom !== "prodi" || prodiTercetak(lembar)),
+    ...(lembar.jenis === "permohonan" ? WAJIB_TIGA_JUDUL : WAJIB_JUDUL),
     ...dosen,
   ];
-}
-
-/** Jumlah isian yang harus lengkap; tanggal, bulan, dan tahun dihitung satu. */
-export function jumlahWajib(lembar: Lembar): number {
-  return daftarWajib(lembar).length + (bertanggal(lembar) ? 1 : 0);
 }
 
 /** Orang yang sama walaupun gelarnya ditulis berbeda. */
@@ -110,13 +113,22 @@ export function periksaDosen(d: DataBerkas, lembar: Lembar): Galat {
   return galat;
 }
 
-/** Hanya memeriksa isian yang dipakai lembar ini. */
-export function periksa(d: DataBerkas, lembar: Lembar): Galat {
+/**
+ * Hanya memeriksa isian yang dipakai lembar ini. `gambar` berisi kerangka pikir judul 1 sampai 3,
+ * hanya dipakai lembar permohonan.
+ */
+export function periksa(d: DataBerkas, lembar: Lembar, gambar: readonly unknown[] = []): Galat {
   const galat = periksaDosen(d, lembar);
   for (const [kolom, pesan] of daftarWajib(lembar)) {
     // NIP yang hanya berisi tanda seperti "-" dianggap masih kosong.
     const terisi = kolom.endsWith("Nip") ? /\d/.test(d[kolom]) : rapikan(d[kolom]);
     if (!terisi) galat[kolom] = pesan;
+  }
+  if (lembar.jenis === "permohonan") {
+    for (const n of URUTAN_JUDUL) {
+      const kolom: KolomLembar = `gambar${n}`;
+      if (!gambar[n - 1]) galat[kolom] = `Unggah gambar kerangka pikir judul ${n}.`;
+    }
   }
   if (d.nim.trim() && !/^\d+$/.test(d.nim.trim())) galat.nim = "NIM hanya berisi angka.";
   if (bertanggal(lembar) && !tanggalValid(d)) {

@@ -1,0 +1,216 @@
+import { paragraf, pecahNama, susunJudul } from "./bagian-lembar";
+import { formatNip, URUTAN_JUDUL, type DataBerkas, type Kolom, type UrutanJudul } from "./data";
+import { bungkus, kanvas, ukuranMuat, type Gambar, type Halaman, type Kanvas, type Ukur } from "./kanvas";
+import type { LembarPermohonan } from "./lembar";
+import { JURUSAN, PRODI, prodiPenandatangan } from "./pejabat";
+
+/** Diukur dari Format Permohonan Judul JTIK. */
+const TEPI = { kiri: 43.7, kanan: 547 };
+const TENGAH = (TEPI.kiri + TEPI.kanan) / 2;
+const SPASI = 13.8;
+const UKURAN = 12;
+const BATAS_BAWAH = 806;
+/** Tinggi terkecil untuk gambar kerangka pikir; di bawah ini tulisan di dalamnya sulit dibaca. */
+const RUANG_GAMBAR = 170;
+
+export const prodiTercetakPermohonan = (d: DataBerkas) => (d.prodi ? `${PRODI[d.prodi].nama} - (S1)` : "");
+
+export const jabatanKetuaProdi = (lembar: LembarPermohonan, d: DataBerkas) =>
+  `${lembar.jabatanProdi} ${prodiPenandatangan(d)?.nama ?? ""}`.trim();
+
+/** Tulisan di antara dua bintang dicetak miring; bintang yang tidak berpasangan dibiarkan. */
+export const pisahMiring = (teks: string): [teks: string, miring: boolean][] =>
+  teks
+    .split(/(\*(?=[^\s*])[^*]*(?<=[^\s*])\*)/)
+    .map((t, i): [string, boolean] => (i % 2 ? [t.slice(1, -1), true] : [t, false]))
+    .filter(([t]) => t);
+
+/** Halaman pertama berisi identitas dan ketiga judul, lalu satu halaman untuk tiap judul. */
+export const susunPermohonan = (
+  lembar: LembarPermohonan,
+  d: DataBerkas,
+  gambar: (Gambar | undefined)[],
+  ukur: Ukur,
+): Halaman[] => [halamanDepan(lembar, d, ukur), ...URUTAN_JUDUL.map((n) => halamanJudul(d, n, gambar[n - 1], ukur))];
+
+/** Kop di Format Permohonan Judul sedikit berbeda ukurannya dari kop lembar lain. */
+function kop(k: Kanvas) {
+  const cx = 325.3;
+  k.isi.push({ k: "logo", x: 32.9, y: 37.1, sisi: 91.9 });
+  k.tengah(cx, 50.9, "KEMENTERIAN PENDIDIKAN TINGGI, SAINS,", 16);
+  k.tengah(cx, 69.2, "DAN TEKNOLOGI", 16);
+  k.tengah(cx, 85.9, "UNIVERSITAS NEGERI MAKASSAR", 14);
+  k.tengah(cx, 102, "FAKULTAS TEKNIK", 14);
+  k.tengah(cx, 118.1, "JURUSAN TEKNIK INFORMATIKA DAN KOMPUTER", 14, true);
+  k.tengah(cx, 132.2, "Alamat: JL. Daeng Tata Raya Parangtambung Makassar \u2013 90224", 12);
+  k.tengah(
+    322.3,
+    144.2,
+    "Telp. 0411-864935, Fax. 0411 \u2013 861507, HP. 0812-8320-0063, Email: jtik@unm.ac.id | Laman tik.ft.unm.ac.id",
+    10,
+  );
+  k.garis(29.4, 154.7, 571.9, 154.7, 3);
+}
+
+function halamanDepan(lembar: LembarPermohonan, d: DataBerkas, ukur: Ukur): Halaman {
+  // Ruang tanda tangan dirapatkan hanya bila ketiga judulnya sangat panjang.
+  const longgar = gambarDepan(lembar, d, ukur, { atas: 3, ttd: 4, antar: 4 });
+  if (longgar.bawah <= BATAS_BAWAH) return longgar.isi;
+  return gambarDepan(lembar, d, ukur, { atas: 2, ttd: 3.2, antar: 2 }).isi;
+}
+
+function gambarDepan(
+  lembar: LembarPermohonan,
+  d: DataBerkas,
+  ukur: Ukur,
+  /** Dalam jumlah baris. */
+  sela: { atas: number; ttd: number; antar: number },
+) {
+  const k = kanvas(ukur);
+  const X = { label: 67.5, titikDua: 217.5, nilai: 224, nomor: 90, judul: 108, kiri: 99, kanan: 397 };
+  kop(k);
+  k.tengah(TENGAH, 188, lembar.judulLembar, 16, true);
+  const lebarJudul = ukur(lembar.judulLembar, 16, true) / 2;
+  k.garis(TENGAH - lebarJudul, 190.8, TENGAH + lebarJudul, 190.8, 1.5);
+
+  k.teks(X.label, 236, "A. Identitas Mahasiswa", UKURAN, true);
+  const baris = (i: number, label: string, nilai: string, kolom?: Kolom) => {
+    const y = 236 + (i + 1) * SPASI;
+    const lebar = TEPI.kanan - X.nilai;
+    k.teks(X.label, y, `${i + 1}.`);
+    k.teks(X.label + 15, y, label);
+    k.teks(X.titikDua, y, ":");
+    k.teks(X.nilai, y, nilai, ukuranMuat(nilai, lebar, UKURAN, false, ukur));
+    if (kolom) k.area(kolom, X.nilai, y, Math.min(ukur(nilai, UKURAN, false), lebar));
+  };
+  baris(0, "Nama", d.nama, "nama");
+  baris(1, "NIM", d.nim, "nim");
+  baris(2, "Program Studi", prodiTercetakPermohonan(d), "prodi");
+  baris(3, "Jurusan", JURUSAN);
+
+  let y = 236 + 6 * SPASI;
+  k.teks(X.label, y, "B. Judul yang diajukan:", UKURAN, true);
+  for (const n of URUTAN_JUDUL) {
+    y += SPASI;
+    const lebar = TEPI.kanan - X.judul;
+    const judul = susunJudul(d[`judul${n}`], lebar, UKURAN, ukur);
+    const tambahan = Math.max(judul.baris.length - 1, 0) * judul.spasi;
+    k.teks(X.nomor, y, `${n}.`);
+    judul.baris.forEach((t, i) => k.teks(X.judul, y + i * judul.spasi, t, judul.ukuran));
+    k.area(`judul${n}`, X.judul, y, judul.baris.length ? lebar : 0, UKURAN, tambahan);
+    y += tambahan;
+  }
+
+  /** Nama tebal lalu nomornya, di bawah ruang tanda tangan; mengembalikan y baris terakhir. */
+  const penandatangan = (
+    yPeran: number,
+    peran: string,
+    nama: string,
+    nomor: string,
+    letak: { x: number; lebar: number },
+    kolom: [nama: Kolom, nomor?: Kolom],
+  ) => {
+    const tulis = (yy: number, t: string, kolomIsi?: Kolom, tebal = false) => {
+      const ukuran = ukuranMuat(t, letak.lebar, UKURAN, tebal, ukur);
+      const w = ukur(t, ukuran, tebal);
+      k.teks(letak.x, yy, t, ukuran, tebal);
+      if (kolomIsi) k.area(kolomIsi, letak.x, yy, w);
+    };
+    tulis(yPeran, peran);
+    let yy = yPeran + sela.ttd * SPASI;
+    const barisNama = pecahNama(nama, letak.lebar, UKURAN, ukur);
+    for (const t of barisNama.length ? barisNama : [""]) {
+      tulis(yy, t, kolom[0], true);
+      yy += SPASI;
+    }
+    tulis(yy, nomor, kolom[1]);
+    return yy;
+  };
+
+  y += sela.atas * SPASI;
+  y = Math.max(
+    penandatangan(y, "Dosen Penasehat Akademik,", d.penasehatNama, `NIP. ${formatNip(d.penasehatNip)}`, { x: X.kiri, lebar: 285 }, [
+      "penasehatNama",
+      "penasehatNip",
+    ]),
+    penandatangan(y, "Mahasiswa,", d.nama, `NIM. ${d.nim}`, { x: X.kanan, lebar: TEPI.kanan - X.kanan }, ["nama", "nim"]),
+  );
+
+  y += sela.antar * SPASI;
+  const pimpinan = prodiPenandatangan(d)?.pimpinan;
+  k.teks(X.kiri, y, "Mengetahui,");
+  y = penandatangan(
+    y + SPASI,
+    jabatanKetuaProdi(lembar, d),
+    pimpinan?.nama ?? "",
+    `NIP. ${formatNip(pimpinan?.nip ?? "")}`,
+    { x: X.kiri, lebar: TEPI.kanan - X.kiri },
+    ["ketuaProdi"],
+  );
+  return { isi: k.isi, bawah: y };
+}
+
+/**
+ * Uraian satu judul. Spasinya 1,5, dan baru dirapatkan bila gambar kerangka pikir
+ * tidak lagi mendapat ruang yang cukup di halaman yang sama.
+ */
+export function susunUraian(d: DataBerkas, n: UrutanJudul, ukur: Ukur) {
+  let hasil = gambarUraian(d, n, ukur, 1.5);
+  for (const spasi of [1.4, 1.3, 1.2, 1.1, 1]) {
+    if (hasil.ruang >= RUANG_GAMBAR) break;
+    hasil = gambarUraian(d, n, ukur, spasi);
+  }
+  return hasil;
+}
+
+function gambarUraian(d: DataBerkas, n: UrutanJudul, ukur: Ukur, kelipatan: number) {
+  const k = kanvas(ukur);
+  const lebar = TEPI.kanan - TEPI.kiri;
+  const spasi = SPASI * kelipatan;
+  kop(k);
+
+  let y = 184;
+  const judul = bungkus(d[`judul${n}`], 400, UKURAN, true, ukur);
+  k.area(`judul${n}`, TENGAH - (judul.length ? 200 : 45), y, judul.length ? 400 : 0, UKURAN, Math.max(judul.length - 1, 0) * SPASI);
+  judul.forEach((t, i) => k.tengah(TENGAH, y + i * SPASI, t, UKURAN, true));
+  y += Math.max(judul.length - 1, 0) * SPASI + 2 * SPASI;
+
+  const isi = d[`latar${n}`].split("\n").filter(Boolean);
+  // Lebih dari delapan paragraf disambung, supaya gambar kerangka pikir selalu mendapat tempat.
+  const alinea = isi.length > 8 ? [...isi.slice(0, 7), isi.slice(7).join(" ")] : isi;
+  const awal = y;
+  for (const t of alinea) {
+    const potongan = pisahMiring(t).map(([p, miring]): [string, boolean, boolean] => [p, false, miring]);
+    y = paragraf(k, ukur, { y, spasi, tepi: TEPI, ukuran: UKURAN, jorok: 36, potongan }) + spasi;
+  }
+  if (!alinea.length) y += spasi;
+  k.area(`latar${n}`, TEPI.kiri, awal, alinea.length ? lebar : 0, UKURAN, y - spasi - awal);
+  y += SPASI / 2;
+
+  k.tengah(TENGAH, y, "KERANGKA PIKIR", UKURAN, true);
+  const atas = y + SPASI;
+  return { isi: k.isi, atas, ruang: BATAS_BAWAH - atas, kelipatan };
+}
+
+function halamanJudul(d: DataBerkas, n: UrutanJudul, gambar: Gambar | undefined, ukur: Ukur): Halaman {
+  const { isi, atas, ruang } = susunUraian(d, n, ukur);
+  const k = kanvas(ukur);
+  k.isi.push(...isi);
+  const lebar = TEPI.kanan - TEPI.kiri;
+  if (gambar) {
+    // Selebar halaman, atau sampai batas bawah halaman bila gambarnya tinggi.
+    const skala = Math.min(lebar / gambar.lebar, ruang / gambar.tinggi);
+    const [w, t] = [gambar.lebar * skala, gambar.tinggi * skala];
+    k.isi.push({ k: "gambar", x: TENGAH - w / 2, y: atas, lebar: w, tinggi: t, gambar });
+    k.isi.push({ k: "area", kolom: `gambar${n}`, x: TENGAH - w / 2, y: atas, lebar: w, tinggi: t });
+  } else {
+    const [x1, x2] = [TEPI.kiri, TEPI.kanan];
+    k.isi.push({ k: "area", kolom: `gambar${n}`, x: x1, y: atas, lebar, tinggi: ruang });
+    k.garis(x1, atas, x2, atas, 0.6);
+    k.garis(x1, BATAS_BAWAH, x2, BATAS_BAWAH, 0.6);
+    k.garis(x1, atas, x1, BATAS_BAWAH, 0.6);
+    k.garis(x2, atas, x2, BATAS_BAWAH, 0.6);
+    k.tengah(TENGAH, atas + ruang / 2 + 4, "Tempel gambar kerangka pikir");
+  }
+  return k.isi;
+}

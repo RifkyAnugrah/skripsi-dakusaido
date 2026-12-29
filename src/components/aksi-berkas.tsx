@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { goyangkanSekali } from "@/lib/gerak";
-import { IkonCetak, IkonWa } from "./ikon";
+import { mainkan } from "@/lib/mainkan";
+import { IkonCetak, IkonKirimWa, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
+import { IkonCentang } from "./ikon-peta";
 import { Popup } from "./popup";
 import { gayaTombol, Tombol } from "./tombol";
 
@@ -23,6 +24,13 @@ function simpanKePerangkat(pdf: Blob, namaBerkas: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+type JenisBerkas = "PDF" | "Word";
+
+/** Lama centang tampil di tombol yang berkasnya baru tersimpan. */
+const LAMA_CENTANG = 1500;
+/** Berkas sering jadi seketika; ikonnya tetap sempat bergerak turun dulu. */
+const LAMA_TURUN = 300;
+
 const gagalDibuat = (jenis: string) =>
   `${jenis} gagal dibuat. Muat ulang halaman ini, lalu coba lagi. Isianmu tetap tersimpan.`;
 
@@ -37,7 +45,9 @@ export function useAksiBerkas(
 ) {
   const [gagal, setGagal] = useState("");
   /** Jenis berkas yang baru disimpan. */
-  const [tersimpan, setTersimpan] = useState<"PDF" | "Word">();
+  const [tersimpan, setTersimpan] = useState<JenisBerkas>();
+  /** Untuk ikon di tombol simpannya. */
+  const [simpanan, setSimpanan] = useState<{ jenis: JenisBerkas; selesai: boolean }>();
   /** Bertahan sampai lembarnya diganti, tidak seperti pesan singkat `tersimpan`. */
   const [sudahDibuat, setSudahDibuat] = useState(false);
   const [panduanWa, setPanduanWa] = useState(false);
@@ -47,6 +57,22 @@ export function useAksiBerkas(
     const jeda = setTimeout(() => setTersimpan(undefined), 6000);
     return () => clearTimeout(jeda);
   }, [tersimpan]);
+
+  useEffect(() => {
+    if (!simpanan?.selesai) return;
+    const jeda = setTimeout(() => setSimpanan(undefined), LAMA_CENTANG);
+    return () => clearTimeout(jeda);
+  }, [simpanan]);
+
+  /** Membuat berkas sambil mengatur ikon di tombol simpannya. */
+  async function buatUntukDisimpan(jenis: JenisBerkas, siapkan?: () => Promise<Blob | undefined>) {
+    const mulai = performance.now();
+    setSimpanan({ jenis, selesai: false });
+    const berkas = await buat(siapkan, jenis === "Word" ? "Berkas Word" : jenis);
+    if (berkas) setTimeout(() => setSimpanan({ jenis, selesai: true }), Math.max(LAMA_TURUN - (performance.now() - mulai), 0));
+    else setSimpanan(undefined);
+    return berkas;
+  }
 
   async function buat(siapkan = siapkanPdf, jenis = "PDF") {
     setGagal("");
@@ -60,7 +86,7 @@ export function useAksiBerkas(
   }
 
   async function simpan() {
-    const pdf = await buat();
+    const pdf = await buatUntukDisimpan("PDF");
     if (!pdf) return;
     simpanKePerangkat(pdf, namaBerkas);
     setTersimpan("PDF");
@@ -68,7 +94,7 @@ export function useAksiBerkas(
   }
 
   async function simpanWord(siapkanWord: () => Promise<Blob | undefined>) {
-    const word = await buat(siapkanWord, "Berkas Word");
+    const word = await buatUntukDisimpan("Word", siapkanWord);
     if (!word) return;
     simpanKePerangkat(word, namaBerkas.replace(/\.pdf$/, ".docx"));
     setTersimpan("Word");
@@ -116,11 +142,19 @@ export function useAksiBerkas(
     gagal,
     setGagal,
     tersimpan,
+    simpanan,
     sudahDibuat,
     setSudahDibuat,
     panduanWa,
     tutupPanduanWa: () => setPanduanWa(false),
   };
+}
+
+/** Ikon unduh turun saat berkasnya dibuat, lalu menjadi centang sebentar. */
+export function IkonSimpan({ aksi, jenis }: { aksi: ReturnType<typeof useAksiBerkas>; jenis: JenisBerkas }) {
+  const simpanan = aksi.simpanan?.jenis === jenis ? aksi.simpanan : undefined;
+  if (simpanan?.selesai) return <IkonCentang gambar className="size-5 shrink-0" />;
+  return <IkonGoyang nama="unduh" ukuran={20} className={simpanan ? "unduh-turun" : ""} />;
 }
 
 /** Di HP ikon di atas teks, supaya ketiga tombol muat sampai layar 320 px. */
@@ -137,37 +171,35 @@ export function TombolAksi({
   /** Elemen yang menjelaskan isian apa yang masih kurang. */
   idAlasan: string;
 }) {
-  const kunci = { disabled: terkunci, "aria-describedby": terkunci ? idAlasan : undefined };
+  const kunci = { terkunci, ukuran: "md", "aria-describedby": terkunci ? idAlasan : undefined } as const;
   return (
     <div className="mx-auto flex max-w-lg gap-2">
-      <button
-        type="submit"
-        onClick={goyangkanSekali}
-        form="formulir"
-        {...kunci}
-        className={`${gayaTombol({ jenis: "utama", ukuran: "md" })} text-sm! ${berjajar}`}
-      >
-        <IkonGoyang nama="unduh" ukuran={20} />
+      <Tombol type="submit" form="formulir" jenis="utama" {...kunci} className={`text-sm! ${berjajar}`}>
+        <IkonSimpan aksi={aksi} jenis="PDF" />
         Simpan PDF
-      </button>
-      <button
-        type="button"
-        onClick={aksi.kirimWa}
+      </Tombol>
+      <Tombol
+        onClick={(e) => {
+          mainkan(e.currentTarget, "kirim");
+          aksi.kirimWa();
+        }}
         {...kunci}
-        className={`${gayaTombol({ ukuran: "md" })} text-sm! ${berjajar}`}
+        className={`text-sm! ${berjajar}`}
       >
-        <IkonWa />
+        <IkonKirimWa />
         Kirim ke WA
-      </button>
-      <button
-        type="button"
-        onClick={aksi.cetak}
+      </Tombol>
+      <Tombol
+        onClick={(e) => {
+          mainkan(e.currentTarget, "cetak");
+          aksi.cetak();
+        }}
         {...kunci}
-        className={`${gayaTombol({ ukuran: "md" })} text-sm! ${berjajar} max-w-24`}
+        className={`text-sm! ${berjajar} max-w-24`}
       >
         <IkonCetak />
         Cetak
-      </button>
+      </Tombol>
     </div>
   );
 }

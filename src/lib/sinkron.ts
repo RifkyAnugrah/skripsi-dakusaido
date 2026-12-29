@@ -20,6 +20,7 @@ const KUNCI_SESI = "sesi-skripsi-dakusaido";
 const JEDA_KIRIM = 600;
 const JEDA_ULANG = 15_000;
 const BATAS_TUNGGU = 15_000;
+const LAMA_KABAR = 4000;
 
 type Keadaan = {
   /** Pengiriman terakhir gagal atau perangkat sedang tidak terhubung. */
@@ -31,8 +32,10 @@ type Keadaan = {
   /** Baru kembali dari Google dan belum selesai menyatukan centang. */
   sedangMasuk: boolean;
   gagalMasuk: boolean;
+  /** Baru saja masuk dan progresnya sudah tersimpan; padam sendiri. */
+  baruMasuk: boolean;
 };
-const AWAL: Keadaan = { terputus: false, siap: false, sesiHabis: false, sedangMasuk: false, gagalMasuk: false };
+const AWAL: Keadaan = { terputus: false, siap: false, sesiHabis: false, sedangMasuk: false, gagalMasuk: false, baruMasuk: false };
 let keadaan = AWAL;
 const pendengar = new Set<() => void>();
 
@@ -210,7 +213,8 @@ async function selesaikanMasuk() {
   if (alamat.hash.includes("error=")) alamat.hash = "";
   window.history.replaceState(window.history.state, "", alamat);
   if (berhasil) await sinkronkan();
-  aturKeadaan({ sedangMasuk: false, gagalMasuk: !berhasil });
+  aturKeadaan({ sedangMasuk: false, gagalMasuk: !berhasil, baruMasuk: berhasil && keadaan.siap && !keadaan.terputus });
+  setTimeout(() => aturKeadaan({ baruMasuk: false }), LAMA_KABAR);
 }
 
 /** Nama tombol masuk di semua halaman. */
