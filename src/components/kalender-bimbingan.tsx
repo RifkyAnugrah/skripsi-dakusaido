@@ -15,6 +15,7 @@ import {
   type Libur,
 } from "@/lib/kalender";
 import { IkonGoyang } from "./ikon-goyang";
+import { KalenderAkademik } from "./kalender-akademik";
 import { Kartu } from "./kartu";
 import { SambungGoogle } from "./sambung-google";
 
@@ -29,6 +30,8 @@ export function KalenderBimbingan({ libur }: { libur: Libur[] }) {
   const hari = Math.floor(kini);
   const senin = hari - ((bagianTanggal(hari).urutHari + 6) % 7);
   const liburan = liburanBerikut(libur, hari);
+  // Tautan kalender akademik mengisi tempat kosong di bawah akhir pekan minggu depan, kecuali di sana ada bar libur.
+  const kosong = [senin + 12, senin + 13].every((h) => kondisiHari(libur, h) === "tutup");
 
   return (
     <Kartu
@@ -46,7 +49,7 @@ export function KalenderBimbingan({ libur }: { libur: Libur[] }) {
           </p>
         )}
       </div>
-      <div className="lg:row-span-2">
+      <div className="@container relative lg:row-span-2">
         <div aria-hidden className="grid grid-cols-7 text-center text-xs font-bold text-redup">
           {HARI.map((h) => (
             <span key={h}>{h}</span>
@@ -55,6 +58,9 @@ export function KalenderBimbingan({ libur }: { libur: Libur[] }) {
         {[senin, senin + 7].map((awal) => (
           <Minggu key={awal} awal={awal} kini={kini} libur={libur} />
         ))}
+        <KalenderAkademik
+          className={`mt-1 ml-auto block min-h-11 px-1 ${kosong ? "@lg:absolute @lg:right-0 @lg:-bottom-2.5 @lg:min-h-0 @lg:w-2/7" : ""}`}
+        />
       </div>
       <div>
         <SambungGoogle libur={libur} hari={hari} />
