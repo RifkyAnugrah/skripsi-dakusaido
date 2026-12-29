@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import { DUNIA, type Dunia } from "@/lib/alur";
 import { tandaiSemua, useCentang } from "@/lib/progres";
 import { IKON_TAHAP, IkonPosPeta } from "./ikon-peta";
@@ -9,14 +9,7 @@ import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
 
 /** Untuk pengguna yang skripsinya sudah berjalan: pilih tahap, lalu tandai tahap sebelumnya. */
-export function PilihTahap({
-  className = "min-h-11 cursor-pointer rounded-lg px-2 font-semibold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-fokus",
-  children = "Aku sudah jalan, pilih tahapku",
-}: {
-  className?: string;
-  children?: ReactNode;
-}) {
-  const idJudul = useId();
+export function PilihTahap() {
   const router = useRouter();
   const centang = useCentang();
   const [terbuka, setTerbuka] = useState(false);
@@ -44,14 +37,14 @@ export function PilihTahap({
           setTujuan(undefined);
           setTerbuka(true);
         }}
-        className={className}
+        className="min-h-11 cursor-pointer rounded-lg px-2 font-semibold underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-fokus"
       >
-        {children}
+        Aku sudah jalan, pilih tahapku
       </button>
-      <Popup terbuka={terbuka} saatTutup={() => setTerbuka(false)} idJudul={idJudul}>
+      <Popup terbuka={terbuka} saatTutup={() => setTerbuka(false)} idJudul="judul-tahap">
         <div className="overflow-y-auto p-4 pb-6 sm:p-6">
           <div className="flex items-start justify-between gap-3">
-            <h2 id={idJudul} className="huruf-judul text-xl text-balance">
+            <h2 id="judul-tahap" className="huruf-judul text-xl text-balance">
               {tujuan ? `Tandai ${jumlah} tugas sebelumnya sebagai selesai?` : "Kamu sampai di tahap mana?"}
             </h2>
             <TombolTutup saatTutup={() => setTerbuka(false)} />
