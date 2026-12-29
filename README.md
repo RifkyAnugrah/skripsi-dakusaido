@@ -45,7 +45,7 @@ Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas 
 
 - `/` beranda: tombol ke `/isi`, langkah berikutnya bagi yang sudah punya progres, dan cuplikan peta.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
-- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu jadwal semester di atasnya memakai tanggal di `src/lib/kalender.ts`. Isi pop-up "Lihat seluruh kalender akademik 2027" ada di `src/lib/kalender-akademik.ts`.
+- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu jadwal semester di atasnya memakai tanggal di `src/lib/kalender.ts`. Isi pop-up "Lihat seluruh kalender akademik 2027" ada di `src/lib/kalender-akademik.ts`. Logo kegiatan dan hari liburnya ada di `src/lib/logo-kalender.ts`; hari libur dicocokkan dari namanya.
 - Kalender bimbingan di `/alur` menampilkan hari yang bisa dipakai bimbingan dan liburnya. Saat libur, `/alur` dan `/pesan` menampilkan "Hari ini kampus libur" beserta hari bimbingan berikutnya. Hari liburnya dari kalender umum "Hari libur di Indonesia" milik Google, diambil server sekali sehari tanpa kunci API (`src/lib/libur.ts`), ditambah `LIBUR_KAMPUS` di `src/lib/kalender.ts`.
 - `/kalender.ics` jadwal semester dan libur kampus untuk tombol "Sambungkan via Google Calendar?". Di komputer pengguna berlangganan semuanya; di HP tanggalnya ditambahkan satu per satu, karena Google tidak menerima langganan dari HP.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.

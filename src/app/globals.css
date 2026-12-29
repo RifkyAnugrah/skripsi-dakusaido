@@ -694,6 +694,20 @@ body {
   }
 }
 
+/* Bar di kalender akademik memanjang dari kiri saat semesternya dibuka; `--urut` letaknya di daftar. */
+.bar-tumbuh {
+  animation: bar-tumbuh 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--urut) * 25ms) backwards;
+}
+
+@keyframes bar-tumbuh {
+  from {
+    clip-path: inset(0 100% 0 0 round 99px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 99px);
+  }
+}
+
 /* ---------- Tanda tangan, paraf, dan stempel di lembar contoh ---------- */
 
 .tinta {

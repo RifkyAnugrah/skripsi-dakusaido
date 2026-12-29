@@ -14,9 +14,11 @@ import {
   type Kondisi,
   type Libur,
 } from "@/lib/kalender";
+import { logoLibur } from "@/lib/logo-kalender";
 import { IkonGoyang } from "./ikon-goyang";
 import { KalenderAkademik } from "./kalender-akademik";
 import { Kartu } from "./kartu";
+import { LogoKalender } from "./logo-kalender";
 import { SambungGoogle } from "./sambung-google";
 
 const HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
@@ -44,8 +46,11 @@ export function KalenderBimbingan({ libur }: { libur: Libur[] }) {
         </h2>
         <p className="huruf-judul mt-0.5 text-lg leading-tight text-balance lg:text-xl">{kabarBimbingan(libur, hari)}</p>
         {liburan && (
-          <p className="mt-1 text-sm text-pretty">
-            Libur <strong className="font-extrabold">{tanggalRentang(liburan)}</strong>, {liburan.nama}.
+          <p className="mt-1 flex gap-1.5 text-sm text-pretty">
+            <LogoKalender nama={logoLibur(liburan.nama)} className="size-5 text-tautan" />
+            <span>
+              Libur <strong className="font-extrabold">{tanggalRentang(liburan)}</strong>, {liburan.nama}.
+            </span>
           </p>
         )}
       </div>
@@ -59,6 +64,7 @@ export function KalenderBimbingan({ libur }: { libur: Libur[] }) {
           <Minggu key={awal} awal={awal} kini={kini} libur={libur} />
         ))}
         <KalenderAkademik
+          libur={libur}
           className={`mt-1 ml-auto block min-h-11 px-1 ${kosong ? "@lg:absolute @lg:right-0 @lg:-bottom-2.5 @lg:min-h-0 @lg:w-2/7" : ""}`}
         />
       </div>
@@ -107,6 +113,8 @@ function Minggu({ awal, kini, libur }: { awal: number; kini: number; libur: Libu
           if (kondisi === "tutup") return null;
           const lewat = Math.min(Math.max((kini - awal - kolom) / panjang, 0), 1);
           const bisa = kondisi === "bisa";
+          const dari = awal + kolom;
+          const logo = new Set(libur.filter((l) => l.hari >= dari && l.hari < dari + panjang).map((l) => logoLibur(l.nama)));
           return (
             <div key={kolom} className="min-w-0 px-0.5" style={{ gridColumn: `${kolom + 1} / span ${panjang}` }}>
               <div className={`h-2 overflow-hidden rounded-full ${bisa ? "bg-utama/25" : "arsir-libur"}`}>
@@ -117,7 +125,11 @@ function Minggu({ awal, kini, libur }: { awal: number; kini: number; libur: Libu
                   style={{ transform: `translateX(${lewat * 100 - 100}%)` }}
                 />
               </div>
-              <p className={`mt-1.5 ${bisa ? "text-tautan" : ""}`}>
+              <p className={`mt-1.5 flex items-center justify-center gap-1 ${bisa ? "text-tautan" : ""}`}>
+                {/* Kotak sehari di HP hanya muat tulisannya. */}
+                {[...logo].map((nama) => (
+                  <LogoKalender key={nama} nama={nama} className={`-my-1 size-4.5 ${panjang === 1 ? "hidden @md:block" : ""}`} />
+                ))}
                 {!bisa ? "Libur" : panjang > 2 ? "Bisa bimbingan" : panjang === 2 ? "Bimbingan" : ""}
               </p>
             </div>

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { denganLiburKampus, hariIni, nomorHari, type Libur } from "./kalender";
+import { TAHUN_KALENDER } from "./kalender-akademik";
 
 /** Kalender umum "Hari libur di Indonesia" dari Google; tidak butuh kunci API. */
 const KALENDER_GOOGLE =
@@ -26,7 +27,9 @@ export async function ambilLibur(): Promise<Libur[]> {
     if (semua.length === 0) throw new Error("Tidak ada hari libur di Google Kalender.");
     cacheLife("days");
     const kini = hariIni();
-    return denganLiburKampus(semua.filter((l) => l.hari >= kini - SEBELUMNYA && l.hari <= kini + SETAHUN));
+    // Kalender akademik menampilkan libur setahun penuh, termasuk yang sudah lewat.
+    const awal = Math.min(kini - SEBELUMNYA, nomorHari(`${TAHUN_KALENDER}-01-01`));
+    return denganLiburKampus(semua.filter((l) => l.hari >= awal && l.hari <= kini + SETAHUN));
   } catch (e) {
     console.error("Hari libur gagal diambil.", e);
     cacheLife({ stale: 300, revalidate: 600, expire: 86_400 });

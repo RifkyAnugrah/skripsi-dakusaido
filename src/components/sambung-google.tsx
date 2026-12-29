@@ -5,6 +5,7 @@ import { susunAcara, tautanAcara, tautanLangganan } from "@/lib/acara";
 import { tanggalRentang, type Libur } from "@/lib/kalender";
 import { useLayarLebar } from "@/lib/layar";
 import { IkonGoyang } from "./ikon-goyang";
+import { KotakLogo } from "./logo-kalender";
 import { Popup, TombolTutup } from "./popup";
 import { gayaTombol, Tombol } from "./tombol";
 
@@ -50,8 +51,9 @@ function IsiSambung({ libur, hari, saatTutup }: { libur: Libur[]; hari: number; 
         </p>
         <ul className="mt-3 divide-y divide-garis border-y border-garis">
           {tampil.map((a) => (
-            <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
-              <div className="min-w-0">
+            <li key={a.id} className="flex items-center gap-3 py-2.5">
+              <KotakLogo nama={a.logo} />
+              <div className="min-w-0 flex-1">
                 <p className="text-sm leading-snug font-extrabold text-pretty">{a.judul}</p>
                 <p className="text-sm text-redup">{tanggalRentang(a)}</p>
               </div>

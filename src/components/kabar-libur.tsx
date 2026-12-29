@@ -2,8 +2,9 @@
 
 import { useHariIni } from "@/lib/hari-ini";
 import { bagianTanggal, kondisiHari, sebutBimbingan, type Libur } from "@/lib/kalender";
+import { logoLibur } from "@/lib/logo-kalender";
 import { sudahLulus, useCentang } from "@/lib/progres";
-import { IkonLatar } from "./ikon-latar";
+import { LogoKalender } from "./logo-kalender";
 
 /** Tampil hanya saat hari ini kampus libur, beserta hari bimbingan berikutnya. */
 export function KabarLibur({ libur, className = "" }: { libur: Libur[]; className?: string }) {
@@ -13,12 +14,19 @@ export function KabarLibur({ libur, className = "" }: { libur: Libur[]; classNam
 
   const { tanggal, bulan, namaHari } = bagianTanggal(hari);
   const [kapan, bimbingan] = sebutBimbingan(libur, hari);
+  const nama = libur.findLast((l) => l.hari <= hari)?.nama ?? "";
+  const logo = logoLibur(nama);
   return (
     <section
       aria-labelledby="judul-libur"
       className={`muncul relative isolate flex items-center gap-4 overflow-hidden rounded-kartu border border-utama bg-utama/12 p-4 lg:gap-6 lg:p-6 ${className}`}
     >
-      <IkonLatar nama="kalender" className="-right-3 -bottom-4 size-28 -rotate-12 max-sm:hidden lg:right-6 lg:size-32" />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-3 -bottom-4 -z-10 text-tinta opacity-7 max-sm:hidden lg:right-6"
+      >
+        <LogoKalender nama={logo} className="size-28 lg:size-32" />
+      </span>
       {/* Lembar kalender sobek; tanggalnya sudah dibacakan di teks. */}
       <div
         aria-hidden
@@ -34,7 +42,9 @@ export function KabarLibur({ libur, className = "" }: { libur: Libur[]; classNam
         <h2 id="judul-libur" className="huruf-judul text-xl leading-tight lg:text-2xl">
           Hari ini kampus libur
         </h2>
-        <p className="mt-0.5 text-sm font-bold text-pretty text-tautan">{libur.findLast((l) => l.hari <= hari)?.nama}</p>
+        <p className="mt-0.5 flex gap-1.5 text-sm font-bold text-pretty text-tautan">
+          <LogoKalender nama={logo} className="size-5" /> {nama}
+        </p>
         <p className="mt-2 leading-snug text-pretty">
           Silahkan melakukan bimbingan {kapan} <strong className="font-extrabold">{bimbingan}</strong>.
         </p>

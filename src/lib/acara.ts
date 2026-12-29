@@ -4,13 +4,15 @@ import {
   nomorHari,
   SEMESTER,
   tanggalBerhari,
+  tanggalIso,
   tanggalPanjang,
   type Libur,
   type Rentang,
 } from "./kalender";
+import { logoLibur, type NamaLogo } from "./logo-kalender";
 
 /** Tanggal yang bisa dimasukkan ke Google Calendar. */
-export type AcaraKalender = Rentang & { id: string; judul: string; keterangan: string };
+export type AcaraKalender = Rentang & { id: string; judul: string; logo: NamaLogo; keterangan: string };
 
 export function susunAcara(libur: Libur[]): AcaraKalender[] {
   const acara: AcaraKalender[] = SEMESTER.flatMap(({ nama, mulai, batas, uktBerikutnya: ukt }) => {
@@ -19,6 +21,7 @@ export function susunAcara(libur: Libur[]): AcaraKalender[] {
       {
         id: `mulai-${mulai}`,
         judul: `Mulai bimbingan ${semester}`,
+        logo: "konsultasi",
         keterangan: `Batas lulus ${tanggalPanjang(batas)}.`,
         awal: nomorHari(mulai),
         akhir: nomorHari(mulai),
@@ -26,6 +29,7 @@ export function susunAcara(libur: Libur[]): AcaraKalender[] {
       {
         id: `ukt-${ukt.dari}`,
         judul: `Bayar UKT ${ukt.semester}`,
+        logo: "bayar",
         keterangan: `Untuk yang belum lulus sampai ${tanggalPanjang(batas)}.`,
         awal: nomorHari(ukt.dari),
         akhir: nomorHari(ukt.sampai),
@@ -33,6 +37,7 @@ export function susunAcara(libur: Libur[]): AcaraKalender[] {
       {
         id: `batas-${batas}`,
         judul: `Batas lulus ${semester}`,
+        logo: "batas",
         keterangan: "Kalau belum lulus sampai hari ini, kamu harus bayar UKT lagi.",
         awal: nomorHari(batas),
         akhir: nomorHari(batas),
@@ -43,6 +48,7 @@ export function susunAcara(libur: Libur[]): AcaraKalender[] {
     acara.push({
       id: `libur-${l.awal}`,
       judul: `Kampus libur: ${l.nama}`,
+      logo: logoLibur(l.nama),
       keterangan: `Bimbingan lagi hari ${tanggalBerhari(hariBimbingan(libur, l.akhir))}.`,
       awal: l.awal,
       akhir: l.akhir,
@@ -52,7 +58,7 @@ export function susunAcara(libur: Libur[]): AcaraKalender[] {
 }
 
 /** 20270106. */
-const tanggalRapat = (hari: number) => new Date(hari * 86_400_000).toISOString().slice(0, 10).replaceAll("-", "");
+const tanggalRapat = (hari: number) => tanggalIso(hari).replaceAll("-", "");
 
 const GOOGLE = "https://calendar.google.com/calendar/render";
 

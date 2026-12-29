@@ -26,12 +26,14 @@ export const SEMESTER: [Semester, ...Semester[]] = [
 /** Libur kampus yang tidak ada, atau rentangnya berbeda, di Google Kalender. */
 const LIBUR_KAMPUS = [{ nama: "Tahun Baru 2027", dari: "2026-12-31", sampai: "2027-01-02" }];
 
-const SEHARI = 24 * 60 * 60 * 1000;
+export const MILIDETIK_SEHARI = 24 * 60 * 60 * 1000;
 const WITA = 8 * 60 * 60 * 1000;
 export const MENIT_SEHARI = 24 * 60;
 
 /** Nomor hari, supaya selisih dua tanggal cukup dikurangkan. */
-export const nomorHari = (tanggal: string) => Date.parse(tanggal) / SEHARI;
+export const nomorHari = (tanggal: string) => Date.parse(tanggal) / MILIDETIK_SEHARI;
+/** Kebalikannya: nomor hari menjadi 2027-08-06. */
+export const tanggalIso = (hari: number) => new Date(hari * MILIDETIK_SEHARI).toISOString().slice(0, 10);
 
 /** Menit dan hari ini di Makassar, walau perangkat pengguna memakai zona waktu lain. */
 export const menitIni = () => Math.floor((Date.now() + WITA) / 60_000);
@@ -40,7 +42,7 @@ export const hariIni = () => Math.floor(menitIni() / MENIT_SEHARI);
 const NAMA_HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 
 export function bagianTanggal(hari: number) {
-  const t = new Date(hari * SEHARI);
+  const t = new Date(hari * MILIDETIK_SEHARI);
   return {
     /** 0 untuk Minggu sampai 6 untuk Sabtu. */
     urutHari: t.getUTCDay(),
@@ -131,7 +133,7 @@ export function liburanBerikut(libur: Libur[], hari: number): (Rentang & { nama:
 const BELUM_PASTI = " (belum pasti)";
 
 /** Cuti bersama tidak disebut bila ada hari rayanya. */
-function namaLiburan(libur: Libur[]): string {
+export function namaLiburan(libur: Libur[]): string {
   const semua = [...new Set(libur.map((l) => l.nama))];
   const kembar = (n: string) => n.endsWith(BELUM_PASTI) && semua.includes(n.slice(0, -BELUM_PASTI.length));
   const hariRaya = semua.filter((n) => !n.startsWith("Cuti Bersama") && !kembar(n));
