@@ -5,6 +5,7 @@ import type { JiggiconComponent, JiggiconHandle, JiggiconVariant } from "jiggico
 import Book from "jiggicons-react/icons/book";
 import Calendar from "jiggicons-react/icons/calendar";
 import Download from "jiggicons-react/icons/download";
+import Flash from "jiggicons-react/icons/flash";
 import Folder from "jiggicons-react/icons/folder";
 import Lightbulb from "jiggicons-react/icons/lightbulb";
 import MapIcon from "jiggicons-react/icons/map";
@@ -20,6 +21,7 @@ const IKON = {
   buku: Book,
   kalender: Calendar,
   unduh: Download,
+  darurat: Flash,
   map: Folder,
   ide: Lightbulb,
   peta: MapIcon,

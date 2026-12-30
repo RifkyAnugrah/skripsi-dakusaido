@@ -6,6 +6,10 @@ export type Semester = {
   mulai: string;
   /** Batas lulus, yaitu batas akhir semester di kalender akademik. */
   batas: string;
+  /** Lanjutan kalimat "Paling telat 30 hari lagi untuk ..." di kartu target. Empat tahun dihitung untuk angkatan 2023. */
+  tujuan: string;
+  /** Hari terakhir mengubah KRS (PRS). Skripsi harus sudah tercantum di KRS semester ini. */
+  krsTerakhir: string;
   /** Yang harus dibayar bila belum lulus sampai `batas`. */
   uktBerikutnya: { semester: string; dari: string; sampai: string };
 };
@@ -19,6 +23,8 @@ export const SEMESTER: [Semester, ...Semester[]] = [
     nama: "Semester genap 2026/2027",
     mulai: "2027-01-03",
     batas: "2027-08-06",
+    tujuan: "lulus 4 tahun tepat waktu",
+    krsTerakhir: "2027-01-29",
     uktBerikutnya: { semester: "semester ganjil 2027/2028", dari: "2027-07-01", sampai: "2027-07-16" },
   },
 ];
@@ -57,6 +63,12 @@ export function bagianTanggal(hari: number) {
 export function tanggalPanjang(tanggal: string | number): string {
   const t = bagianTanggal(typeof tanggal === "string" ? nomorHari(tanggal) : tanggal);
   return `${t.tanggal} ${t.bulan} ${t.tahun}`;
+}
+
+/** 6 Agu. */
+export function tanggalSingkat(hari: number): string {
+  const { tanggal, bulan } = bagianTanggal(hari);
+  return `${tanggal} ${bulan.slice(0, 3)}`;
 }
 
 /** Jumat, 6 Agustus 2027. */
@@ -145,16 +157,11 @@ export function namaLiburan(libur: Libur[]): string {
 export const semesterKini = (hari: number): Semester =>
   SEMESTER.find((s) => hari <= nomorHari(s.batas)) ?? SEMESTER[SEMESTER.length - 1];
 
-export function hitungSemester({ mulai, batas }: Semester, hari: number) {
-  const [awal, akhir] = [nomorHari(mulai), nomorHari(batas)];
-  const berjalan = (hari - awal) / (akhir - awal);
-  return { persen: Math.round(Math.min(Math.max(berjalan, 0), 1) * 100), kabar: kabar(awal - hari, akhir - hari) };
-}
-
-function kabar(keMulai: number, keBatas: number): string {
+export function kabarSemester({ mulai, batas }: Semester, hari: number): string {
+  const [keMulai, keBatas] = [nomorHari(mulai) - hari, nomorHari(batas) - hari];
   if (keMulai > 0) return `Mulai ${lagi(keMulai)}`;
   if (keBatas > 0) return `Batas lulus ${lagi(keBatas)}`;
   return keBatas === 0 ? "Hari ini batas lulus" : "Batas lulus sudah lewat";
 }
 
-const lagi = (hari: number) => (hari === 1 ? "besok" : `${hari} hari lagi`);
+export const lagi = (hari: number) => (hari === 1 ? "besok" : `${hari} hari lagi`);

@@ -6,6 +6,7 @@ import {
   nomorHari,
   tanggalIso,
   tanggalRentang,
+  tanggalSingkat,
   type Libur,
   type Rentang,
 } from "./kalender";
@@ -195,8 +196,8 @@ export function waktuKegiatan(k: Kegiatan): string {
 export function waktuSingkat(k: Kegiatan): string {
   const { awal, akhir } = rentangKegiatan(k);
   const pendek = (hari: number) => {
-    const { tanggal, bulan, tahun } = bagianTanggal(hari);
-    return `${tanggal} ${bulan.slice(0, 3)}${tahun === TAHUN_KALENDER ? "" : ` ${tahun}`}`;
+    const { tahun } = bagianTanggal(hari);
+    return `${tanggalSingkat(hari)}${tahun === TAHUN_KALENDER ? "" : ` ${tahun}`}`;
   };
   if (awal === akhir) return pendek(awal);
   const sebulan = bagianTanggal(awal).bulan === bagianTanggal(akhir).bulan;

@@ -45,7 +45,7 @@ Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas 
 
 - `/` beranda: tombol ke `/isi`, langkah berikutnya bagi yang sudah punya progres, dan cuplikan peta.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
-- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu jadwal semester di atasnya memakai tanggal di `src/lib/kalender.ts`. Isi pop-up "Lihat seluruh kalender akademik 2027" ada di `src/lib/kalender-akademik.ts`. Logo kegiatan dan hari liburnya ada di `src/lib/logo-kalender.ts`; hari libur dicocokkan dari namanya.
+- `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu target lulus di atasnya memakai tanggal di `src/lib/kalender.ts`; tenggat tiap tahap dihitung mundur dari batas lulus di `src/lib/target.ts`. Isi pop-up "Lihat seluruh kalender akademik 2027" ada di `src/lib/kalender-akademik.ts`. Logo kegiatan dan hari liburnya ada di `src/lib/logo-kalender.ts`; hari libur dicocokkan dari namanya.
 - Kalender bimbingan di `/alur` menampilkan hari yang bisa dipakai bimbingan dan liburnya. Saat libur, `/alur` dan `/pesan` menampilkan "Hari ini kampus libur" beserta hari bimbingan berikutnya. Hari liburnya dari kalender umum "Hari libur di Indonesia" milik Google, diambil server sekali sehari tanpa kunci API (`src/lib/libur.ts`), ditambah `LIBUR_KAMPUS` di `src/lib/kalender.ts`.
 - `/kalender.ics` jadwal semester dan libur kampus untuk tombol "Sambungkan via Google Calendar?". Di komputer pengguna berlangganan semuanya; di HP tanggalnya ditambahkan satu per satu, karena Google tidak menerima langganan dari HP.
 - `/progres` ringkasan kemajuan dari centang di `/alur`.
@@ -113,12 +113,17 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ganti sebutan jabatan pimpinan prodi di satu lembar | `jabatanProdi` di `src/lib/lembar.ts` |
 | Tambah atau perbaiki dosen di daftar, ganti tautan data dosen | `src/lib/dosen.ts` |
 | Tambah semester atau libur kampus, ubah tanggal bimbingan, batas lulus, dan jadwal UKT | `src/lib/kalender.ts` |
+| Ubah perkiraan lama tiap tahap untuk target lulus dan rencana darurat | `LAMA_TAHAP` di `src/lib/target.ts` |
 | Ubah teks beranda | `src/app/page.tsx` |
 | Ubah contoh data dan urutan animasi pengisian | `src/lib/contoh.ts` |
 | Ubah animasi cara mengajukan di SIAKAD | `src/components/adegan-siakad.tsx` |
 | Ubah animasi cara membuat surat bebas lab | `src/components/adegan-bebas-lab.tsx` |
 | Ubah animasi cara mengurus bebas pustaka JTIK | `src/components/adegan-pustaka-jtik.tsx` |
 | Ubah animasi cara mengurus bebas pustaka UNM | `src/components/adegan-pustaka-unm.tsx` |
+| Ubah animasi cara mengunduh SK Pembimbing | `src/components/adegan-sk-pembimbing.tsx` |
+| Ubah animasi cara mengajukan finalisasi nilai awal | `src/components/adegan-finalisasi-awal.tsx` |
+| Ubah animasi cara mengunggah berita acara seminar | `src/components/adegan-berita-acara.tsx` |
+| Ubah tiruan MY SAMS di ketiga animasi itu | `src/components/adegan-my-sams.tsx` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |

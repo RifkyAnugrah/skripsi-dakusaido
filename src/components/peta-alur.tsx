@@ -194,7 +194,7 @@ export function PetaAlur({ libur }: { libur: Libur[] }) {
       {!sudahLulus(centang) && (
         <>
           <KalenderBimbingan libur={libur} />
-          <JadwalSemester />
+          <JadwalSemester libur={libur} dunia={dunia} />
         </>
       )}
       <div role="status">

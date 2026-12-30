@@ -3,9 +3,12 @@ import type { KodePeragaan } from "@/lib/alur";
 import { gerakDikurangi } from "@/lib/gerak";
 import { Jendela, type Adegan } from "./adegan-bagian";
 import { ADEGAN_BEBAS_LAB } from "./adegan-bebas-lab";
+import { ADEGAN_BERITA_ACARA } from "./adegan-berita-acara";
+import { ADEGAN_FINALISASI_AWAL } from "./adegan-finalisasi-awal";
 import { ADEGAN_PUSTAKA_JTIK } from "./adegan-pustaka-jtik";
 import { ADEGAN_PUSTAKA_UNM } from "./adegan-pustaka-unm";
 import { ADEGAN_SIAKAD } from "./adegan-siakad";
+import { ADEGAN_SK_PEMBIMBING } from "./adegan-sk-pembimbing";
 import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
 
@@ -24,6 +27,10 @@ const PERAGAAN: Record<KodePeragaan, Peragaan> = {
   "bebas-lab": susun("Cara membuat surat bebas lab", "sim.lab-jtik.id", ADEGAN_BEBAS_LAB),
   "pustaka-jtik": susun("Cara mengurus bebas pustaka JTIK", "pustaka-jtik.lab-jtik.id", ADEGAN_PUSTAKA_JTIK),
   "pustaka-unm": susun("Cara mengurus bebas pustaka UNM", "lib.unm.ac.id", ADEGAN_PUSTAKA_UNM),
+  "sk-pembimbing": susun("Cara mengunduh SK Pembimbing", "my-sams.ftunm.com", ADEGAN_SK_PEMBIMBING),
+  "finalisasi-awal": susun("Cara mengajukan finalisasi nilai awal", "my-sams.ftunm.com", ADEGAN_FINALISASI_AWAL),
+  "berita-acara-proposal": susun("Cara mengunggah berita acara proposal", "my-sams.ftunm.com", ADEGAN_BERITA_ACARA.proposal),
+  "berita-acara-hasil": susun("Cara mengunggah berita acara hasil", "my-sams.ftunm.com", ADEGAN_BERITA_ACARA.hasil),
 };
 
 /** Tombol yang membuka animasi cara mengerjakan tugas di situs kampus. */

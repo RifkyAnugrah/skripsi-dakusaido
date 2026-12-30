@@ -25,7 +25,7 @@ export type Tugas = {
 };
 
 /** Situs kampus yang cara memakainya diperagakan. */
-export type KodePeragaan = "siakad" | "bebas-lab" | "pustaka-jtik" | "pustaka-unm";
+export type KodePeragaan = "siakad" | "bebas-lab" | "pustaka-jtik" | "pustaka-unm" | "sk-pembimbing" | "finalisasi-awal" | "berita-acara-proposal" | "berita-acara-hasil";
 
 export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
 
@@ -62,6 +62,7 @@ export const ALUR: Tahap[] = [
         id: "judul-sk",
         judul: "Unduh SK Pembimbing",
         catatan: "Tersedia di MY SAMS, bagian layanan skripsi/TA.",
+        peragaan: "sk-pembimbing",
         tautan: MY_SAMS,
       },
     ],
@@ -106,11 +107,6 @@ export const ALUR: Tahap[] = [
         berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal", "KRS"],
       },
       { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
-      {
-        id: "proposal-plagiarisme",
-        judul: "Cek plagiarisme proposal, maksimal 20%",
-        catatan: "Daftar pustaka tidak ikut dihitung. Simpan hasil ceknya sebagai bukti.",
-      },
       {
         id: "proposal-ikut-seminar",
         judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
@@ -162,9 +158,10 @@ export const ALUR: Tahap[] = [
         judul: "Unggah berita acara seminar proposal",
         langkah: [
           "Di MY SAMS, pilih Layanan Lainnya.",
-          "Tulis nama, NIM, judul, dan tujuan pengajuan.",
-          "Unggah scan berita acara.",
+          "Tulis nama, NIM, dan nilai dari tiap dosen.",
+          "Unggah scan berita acara (PDF, maksimal 1 MB).",
         ],
+        peragaan: "berita-acara-proposal",
         tautan: MY_SAMS,
       },
     ],
@@ -333,6 +330,7 @@ export const ALUR: Tahap[] = [
           "Tulis permohonan beserta nama, NIM, dan prodi.",
           "Unggah file pendukungnya.",
         ],
+        peragaan: "finalisasi-awal",
         tautan: MY_SAMS,
       },
       { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)" },
@@ -491,7 +489,8 @@ export const ALUR: Tahap[] = [
       {
         id: "hasil-unggah-berita-acara",
         judul: "Unggah berita acara seminar hasil",
-        catatan: "Lewat Layanan Lainnya di MY SAMS.",
+        catatan: "Lewat Layanan Lainnya di MY SAMS. Tulis juga nilai dari tiap dosen.",
+        peragaan: "berita-acara-hasil",
         tautan: MY_SAMS,
       },
     ],
@@ -816,12 +815,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "proposal-bimbingan-1",
         "proposal-acc-1",
       ],
-    },
-    {
-      kode: "proposal-cek-plagiarisme",
-      nama: "Cek Plagiarisme",
-      ikon: "periksa",
-      tugas: ["proposal-plagiarisme"],
     },
     {
       kode: "proposal-pendaftaran",
