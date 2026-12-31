@@ -34,10 +34,10 @@ const DAFTAR_LAYANAN = [
 
 const SYARAT = ["Unggah bukti sesuai keperluanmu,", "yaitu berita acara seminar."];
 
-type Seminar = "proposal" | "hasil";
+export type Seminar = "proposal" | "hasil";
 
 /** Jabatannya ditulis seperti di menu Nilai Seminar/Ujian; di sana penguji disebut penanggap. */
-const NILAI = [
+export const NILAI = [
   ["Pembimbing 1", "3.70"],
   ["Pembimbing 2", "3.80"],
   ["Penanggap 1", "3.60"],
@@ -140,13 +140,13 @@ const buat = (seminar: Seminar): Adegan[] => {
     },
     {
       judul: "Tulis data dan nilai tiap dosen",
-      keterangan: "Nilainya disalin dari berita acara. Kalau dosennya menginput sendiri di MY SAMS, tulis begitu di samping namanya.",
+      keterangan: "Salin nilai di samping tanda tangan tiap dosen. Kalau dosennya menginput sendiri di MY SAMS, tulis begitu di samping namanya.",
       lama: 7200,
       Gambar: ({ t }) => <TulisDetail t={t} seminar={seminar} />,
     },
     {
       judul: "Unggah berita acaranya",
-      keterangan: "Pilih scan yang nilai dan tanda tangannya sudah lengkap (PDF, maksimal 1 MB), lalu tekan Tambah.",
+      keterangan: "Pilih scan yang tanda tangannya sudah lengkap (PDF, maksimal 1 MB), lalu tekan Tambah.",
       lama: 5600,
       Gambar: ({ t }) => <FormulirLayanan t={t + DETAIL_TERISI} layanan={LAYANAN} detail={detail(seminar).slice(-4)} berkas={berkas} />,
     },

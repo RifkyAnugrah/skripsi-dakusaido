@@ -346,7 +346,7 @@ export function setelahDicetak(lembar: Lembar): string {
     return "Tanda tangani di atas nama Anda, lalu minta tanda tangan Pembimbing I dan II.";
   }
   const penguji = lembar.penanggap ? "Penguji I dan II, " : "";
-  return `Minta tanda tangan Pembimbing I dan II, ${penguji}ketua program studi, dan ketua jurusan, beserta stempel jurusan dan paraf Sekjur (sekretaris jurusan).`;
+  return `Minta tanda tangan Pembimbing I dan II, ${penguji}ketua program studi, dan ketua jurusan, serta paraf Sekjur (sekretaris jurusan), lalu stempel jurusan di ruang Admin PTIK.`;
 }
 
 /** Yang harus dibawa saat meminta paraf Sekjur; hanya untuk lembar pengesahan. */

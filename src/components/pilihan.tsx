@@ -110,6 +110,8 @@ export function Pilihan<N extends string>({
       if (buka) pilih(sorot);
       else bukaDaftar();
     } else if (e.key === "Escape") {
+      // Di dalam pop-up, Escape pertama hanya menutup daftarnya.
+      if (buka) e.preventDefault();
       setBuka(false);
     } else if (e.key.length === 1) {
       cariAwalan(e.key);

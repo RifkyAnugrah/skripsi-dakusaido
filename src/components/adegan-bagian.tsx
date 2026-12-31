@@ -179,17 +179,22 @@ export function Captcha({ x, y, lebar = 158, kode, n }: { x: number; y: number; 
   );
 }
 
-export const Jendela = ({ alamat, children }: { alamat: string; children: ReactNode }) => (
+/** Bingkai gambarnya; bilah alamat browser hanya tampil bila `alamat` diisi. */
+export const Jendela = ({ alamat, children }: { alamat?: string; children: ReactNode }) => (
   <svg viewBox={`0 0 ${LEBAR} ${TINGGI}`} aria-hidden className="block w-full">
     <rect width={LEBAR} height={TINGGI} className="fill-latar" />
     {children}
-    <rect width={LEBAR} height={20} className="fill-kunci" />
-    {[12, 22, 32].map((x) => (
-      <circle key={x} cx={x} cy={10} r={3} className="fill-garis-tegas" />
-    ))}
-    <rect x={44} y={4} width={200} height={12} rx={6} className="fill-kartu" />
-    <Teks x={52} y={13} besar={8.6} warna="fill-redup">
-      {alamat}
-    </Teks>
+    {alamat && (
+      <>
+        <rect width={LEBAR} height={20} className="fill-kunci" />
+        {[12, 22, 32].map((x) => (
+          <circle key={x} cx={x} cy={10} r={3} className="fill-garis-tegas" />
+        ))}
+        <rect x={44} y={4} width={200} height={12} rx={6} className="fill-kartu" />
+        <Teks x={52} y={13} besar={8.6} warna="fill-redup">
+          {alamat}
+        </Teks>
+      </>
+    )}
   </svg>
 );

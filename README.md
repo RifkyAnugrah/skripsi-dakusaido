@@ -123,7 +123,10 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ubah animasi cara mengunduh SK Pembimbing | `src/components/adegan-sk-pembimbing.tsx` |
 | Ubah animasi cara mengajukan finalisasi nilai awal | `src/components/adegan-finalisasi-awal.tsx` |
 | Ubah animasi cara mengunggah berita acara seminar | `src/components/adegan-berita-acara.tsx` |
-| Ubah tiruan MY SAMS di ketiga animasi itu | `src/components/adegan-my-sams.tsx` |
+| Ubah contoh melengkapi nilai dan tanda tangan berita acara | `src/components/adegan-ttd-berita-acara.tsx` |
+| Ubah denah, ruangan, dan rutenya di Jurusan JTIK | `src/components/adegan-denah.tsx` |
+| Ubah pilihan tujuan, prodi, dan pintu masuk di denah | `src/components/denah-jurusan.tsx` |
+| Ubah tiruan MY SAMS di ketiga animasi MY SAMS itu | `src/components/adegan-my-sams.tsx` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |

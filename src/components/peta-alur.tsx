@@ -20,6 +20,7 @@ import { JadwalSemester } from "./jadwal-semester";
 import { KabarLibur } from "./kabar-libur";
 import { KalenderBimbingan } from "./kalender-bimbingan";
 import { DialogPos, IsiPos, type Rayakan } from "./panel-pos";
+import { PeragaanDenah } from "./denah-jurusan";
 import { KartuLanjutkan, RodaDashboard } from "./ringkasan-progres";
 import { TandaWajib } from "./tanda-wajib";
 import { Tombol } from "./tombol";
@@ -251,13 +252,16 @@ export function PetaAlur({ libur }: { libur: Libur[] }) {
       </div>
 
       <section id="peta" aria-labelledby="judul-dunia" className="peta relative mt-5 scroll-mt-20">
-        <header className="flex items-baseline justify-between gap-3">
-          <h2 id="judul-dunia" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
-            {dunia.nama}
-          </h2>
-          <p className="shrink-0 text-sm text-redup tabular-nums">
-            {posSelesai} dari {dunia.pos.length} langkah
-          </p>
+        <header className="flex items-center justify-between gap-3 lg:gap-5">
+          <div className="lg:flex lg:flex-1 lg:items-baseline lg:justify-between lg:gap-3">
+            <h2 id="judul-dunia" tabIndex={-1} className="huruf-judul text-xl leading-tight outline-none lg:text-2xl">
+              {dunia.nama}
+            </h2>
+            <p className="shrink-0 text-sm text-redup tabular-nums">
+              {posSelesai} dari {dunia.pos.length} langkah
+            </p>
+          </div>
+          <PeragaanDenah kode="semua">Denah JTIK</PeragaanDenah>
         </header>
 
         <ol
@@ -336,9 +340,11 @@ export function PetaAlur({ libur }: { libur: Libur[] }) {
 function HiasanPeta({ jumlahPos }: { jumlahPos: number }) {
   if (jumlahPos > PER_BARIS) {
     if (jumlahPos % PER_BARIS === 0) return null;
+    // Baris terakhir yang berjalan mundur kosong di kiri, selain itu kosong di kanan.
+    const sisi = petak(jumlahPos - 1).mundur ? "left-4 -rotate-12" : "right-4 rotate-12";
     return (
       <div className="max-lg:hidden">
-        <IkonLatar nama="buku" className="bottom-28 left-4 size-24 -rotate-12" />
+        <IkonLatar nama="buku" className={`bottom-28 size-24 ${sisi}`} />
       </div>
     );
   }

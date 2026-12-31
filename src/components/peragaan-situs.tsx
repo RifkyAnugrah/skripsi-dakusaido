@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { KodePeragaan } from "@/lib/alur";
 import { gerakDikurangi } from "@/lib/gerak";
 import { Jendela, type Adegan } from "./adegan-bagian";
@@ -9,51 +9,74 @@ import { ADEGAN_PUSTAKA_JTIK } from "./adegan-pustaka-jtik";
 import { ADEGAN_PUSTAKA_UNM } from "./adegan-pustaka-unm";
 import { ADEGAN_SIAKAD } from "./adegan-siakad";
 import { ADEGAN_SK_PEMBIMBING } from "./adegan-sk-pembimbing";
+import { ADEGAN_TTD_BERITA_ACARA } from "./adegan-ttd-berita-acara";
 import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
 
-type Peragaan = { judul: string; alamat: string; adegan: Adegan[]; mulai: number[] };
-
-const susun = (judul: string, alamat: string, adegan: Adegan[]): Peragaan => ({
-  judul,
-  alamat,
-  adegan,
-  /** Waktu mulai tiap adegan, dan waktu habisnya di akhir. */
-  mulai: adegan.reduce((m, a) => [...m, m[m.length - 1] + a.lama], [0]),
-});
+/** Yang di atas kertas tidak punya `alamat`. */
+type Peragaan = { judul: string; alamat?: string; adegan: Adegan[]; tombol?: string };
 
 const PERAGAAN: Record<KodePeragaan, Peragaan> = {
-  siakad: susun("Cara mengajukan di SIAKAD", "siakad.unm.ac.id", ADEGAN_SIAKAD),
-  "bebas-lab": susun("Cara membuat surat bebas lab", "sim.lab-jtik.id", ADEGAN_BEBAS_LAB),
-  "pustaka-jtik": susun("Cara mengurus bebas pustaka JTIK", "pustaka-jtik.lab-jtik.id", ADEGAN_PUSTAKA_JTIK),
-  "pustaka-unm": susun("Cara mengurus bebas pustaka UNM", "lib.unm.ac.id", ADEGAN_PUSTAKA_UNM),
-  "sk-pembimbing": susun("Cara mengunduh SK Pembimbing", "my-sams.ftunm.com", ADEGAN_SK_PEMBIMBING),
-  "finalisasi-awal": susun("Cara mengajukan finalisasi nilai awal", "my-sams.ftunm.com", ADEGAN_FINALISASI_AWAL),
-  "berita-acara-proposal": susun("Cara mengunggah berita acara proposal", "my-sams.ftunm.com", ADEGAN_BERITA_ACARA.proposal),
-  "berita-acara-hasil": susun("Cara mengunggah berita acara hasil", "my-sams.ftunm.com", ADEGAN_BERITA_ACARA.hasil),
+  siakad: { judul: "Cara mengajukan di SIAKAD", alamat: "siakad.unm.ac.id", adegan: ADEGAN_SIAKAD },
+  "bebas-lab": { judul: "Cara membuat surat bebas lab", alamat: "sim.lab-jtik.id", adegan: ADEGAN_BEBAS_LAB },
+  "pustaka-jtik": { judul: "Cara mengurus bebas pustaka JTIK", alamat: "pustaka-jtik.lab-jtik.id", adegan: ADEGAN_PUSTAKA_JTIK },
+  "pustaka-unm": { judul: "Cara mengurus bebas pustaka UNM", alamat: "lib.unm.ac.id", adegan: ADEGAN_PUSTAKA_UNM },
+  "sk-pembimbing": { judul: "Cara mengunduh SK Pembimbing", alamat: "my-sams.ftunm.com", adegan: ADEGAN_SK_PEMBIMBING },
+  "finalisasi-awal": { judul: "Cara mengajukan finalisasi nilai awal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_FINALISASI_AWAL },
+  "berita-acara-proposal": { judul: "Cara mengunggah berita acara proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_BERITA_ACARA.proposal },
+  "berita-acara-hasil": { judul: "Cara mengunggah berita acara hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_BERITA_ACARA.hasil },
+  "ttd-berita-acara-proposal": { judul: "Contoh melengkapi berita acara proposal", adegan: ADEGAN_TTD_BERITA_ACARA.proposal, tombol: "Lihat contohnya" },
+  "ttd-berita-acara-hasil": { judul: "Contoh melengkapi berita acara hasil", adegan: ADEGAN_TTD_BERITA_ACARA.hasil, tombol: "Lihat contohnya" },
 };
 
-/** Tombol yang membuka animasi cara mengerjakan tugas di situs kampus. */
+/** Tombol yang membuka animasi cara mengerjakan tugas, di situs kampus atau di atas kertas. */
 export function PeragaanSitus({ kode, utama }: { kode: KodePeragaan; utama: boolean }) {
+  const { judul, alamat, adegan, tombol = "Lihat caranya" } = PERAGAAN[kode];
+  return (
+    <TombolPemutar
+      judul={judul}
+      utama={utama}
+      tombol={
+        <>
+          <IkonPutar /> {tombol}
+        </>
+      }
+    >
+      <Pemutar alamat={alamat} adegan={adegan} />
+    </TombolPemutar>
+  );
+}
+
+/** Tombol beserta pop-up tempat `Pemutar` ditampilkan. */
+export function TombolPemutar({ judul, utama = false, tombol, children }: { judul: string; utama?: boolean; tombol: ReactNode; children: ReactNode }) {
   const [terbuka, setTerbuka] = useState(false);
   const tutup = () => setTerbuka(false);
   return (
     <>
       <Tombol jenis={utama ? "utama" : "kedua"} aria-haspopup="dialog" onClick={() => setTerbuka(true)}>
-        <IkonPutar /> Lihat caranya
+        {tombol}
       </Tombol>
       <Popup terbuka={terbuka} saatTutup={tutup} idJudul="judul-peragaan" className="sm:max-w-xl">
-        <Pemutar {...PERAGAAN[kode]} saatTutup={tutup} />
+        <div className="flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 sm:pt-4">
+          <h2 id="judul-peragaan" className="huruf-judul text-xl leading-tight text-balance">
+            {judul}
+          </h2>
+          <TombolTutup saatTutup={tutup} />
+        </div>
+        {children}
       </Popup>
     </>
   );
 }
 
-function Pemutar({ judul: judulPeragaan, alamat, adegan, mulai, saatTutup }: Peragaan & { saatTutup: () => void }) {
+/** Animasi per langkah. Untuk mengganti adegannya, ganti juga `key`-nya supaya waktunya mulai lagi. */
+export function Pemutar({ alamat, adegan, mulaiDari = 0 }: { alamat?: string; adegan: Adegan[]; mulaiDari?: number }) {
+  /** Waktu mulai tiap adegan, dan waktu habisnya di akhir. */
+  const mulai = useMemo(() => adegan.reduce((m, a) => [...m, m[m.length - 1] + a.lama], [0]), [adegan]);
   const akhir = mulai[adegan.length];
   // Bila gerakan dikurangi, tiap adegan tampil sudah selesai dan digeser sendiri oleh pengguna.
   const [jeda, setJeda] = useState(gerakDikurangi);
-  const [waktu, setWaktu] = useState(() => (gerakDikurangi() ? mulai[1] - 1 : 0));
+  const [waktu, setWaktu] = useState(() => (gerakDikurangi() ? mulai[mulaiDari + 1] - 1 : mulai[mulaiDari]));
   const habis = waktu >= akhir;
   const jalan = !jeda && !habis;
 
@@ -79,15 +102,9 @@ function Pemutar({ judul: judulPeragaan, alamat, adegan, mulai, saatTutup }: Per
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-4 pt-3 sm:px-6 sm:pt-4">
-        <h2 id="judul-peragaan" className="huruf-judul text-xl leading-tight text-balance">
-          {judulPeragaan}
-        </h2>
-        <TombolTutup saatTutup={saatTutup} />
-      </div>
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 sm:px-6 sm:pt-2 sm:pb-3">
-        {/* Mengecil di jendela yang pendek, supaya keterangannya tetap terlihat tanpa digulir. */}
-        <div className="mx-auto overflow-hidden rounded-2xl border border-garis-tegas sm:max-w-[max(20rem,calc((85dvh-18rem)*1.37))]">
+        {/* Mengecil di jendela yang pendek, supaya keterangannya tetap terlihat tanpa digulir. `--lain` = tinggi isi pop-up selain gambarnya. */}
+        <div className="mx-auto overflow-hidden rounded-2xl border border-garis-tegas max-w-[max(15rem,calc((88dvh-var(--lain,18rem))*1.37))] sm:max-w-[max(20rem,calc((85dvh-var(--lain,18rem))*1.37))]">
           <Jendela alamat={alamat}>
             <Gambar t={waktu - mulai[langkah]} />
           </Jendela>

@@ -18,7 +18,7 @@ export type Goresan = {
 };
 
 /** Tanda tangan karangan, digambar dalam kotak kira-kira 100 x 45. Tiap string satu tarikan pena. */
-const TANDA_TANGAN = [
+export const TANDA_TANGAN = [
   [
     "M4 34C10 8 18 4 20 14C22 28 12 44 10 36C8 26 30 16 36 22C40 28 30 34 34 34C42 34 44 18 48 20C52 22 44 36 52 32C60 28 58 16 64 20C68 24 62 34 70 30C78 26 84 20 98 12",
     "M16 42C40 38 66 38 90 34",

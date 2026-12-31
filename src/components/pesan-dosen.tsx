@@ -101,7 +101,7 @@ export function PesanDosen() {
   const pesan = suntingan ?? otomatis;
   const kosong = yangKosong(pesan);
   const siap = kosong.length === 0 && pesan.trim() !== "";
-  const { acara: butuhJadwal, tujuan } = JENIS_PESAN.find((j) => j.kode === jenis)!;
+  const { acara: butuhAcara, jadwal: butuhJadwal, tujuan } = JENIS_PESAN.find((j) => j.kode === jenis)!;
 
   const atur = (sebagian: Partial<RincianPesan>) => {
     setRincian((r) => ({ ...r, ...sebagian }));
@@ -139,11 +139,13 @@ export function PesanDosen() {
               }}
             />
           </Baris>
+          {butuhAcara && (
+            <Baris id="acara" label="Acara">
+              <Pilihan id="acara" nilai={rincian.acara} opsi={PILIHAN_ACARA} onPilih={(acara) => atur({ acara })} />
+            </Baris>
+          )}
           {butuhJadwal && (
             <>
-              <Baris id="acara" label="Acara">
-                <Pilihan id="acara" nilai={rincian.acara} opsi={PILIHAN_ACARA} onPilih={(acara) => atur({ acara })} />
-              </Baris>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Baris id="tanggal-acara" label="Tanggal">
                   <input

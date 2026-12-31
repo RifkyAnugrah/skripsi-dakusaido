@@ -2,7 +2,7 @@ import { BULAN } from "./data";
 
 export type Semester = {
   nama: string;
-  /** Hari pertama bisa bimbingan. Format 2027-01-03, menurut waktu Makassar. */
+  /** Hari pertama bisa bimbingan. Format 2027-01-04, menurut waktu Makassar. */
   mulai: string;
   /** Batas lulus, yaitu batas akhir semester di kalender akademik. */
   batas: string;
@@ -21,7 +21,7 @@ export type Semester = {
 export const SEMESTER: [Semester, ...Semester[]] = [
   {
     nama: "Semester genap 2026/2027",
-    mulai: "2027-01-03",
+    mulai: "2027-01-04",
     batas: "2027-08-06",
     tujuan: "lulus 4 tahun tepat waktu",
     krsTerakhir: "2027-01-29",

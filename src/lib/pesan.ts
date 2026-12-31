@@ -2,7 +2,7 @@ import { rapikan, type DataBerkas } from "./data";
 import { PRODI } from "./pejabat";
 import { NAMA_PERAN_UTAMA, type PeranUtama } from "./periksa";
 
-export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berkas" | "validator" | "plagiarisme";
+export type JenisPesan = "bimbingan" | "seminar" | "pengingat" | "tanda-tangan" | "berita-acara" | "berkas" | "validator" | "plagiarisme";
 export type Acara = "Seminar Proposal" | "Seminar Hasil" | "Ujian Skripsi";
 /** Di pesan, validator cukup satu pilihan; isian lembar membedakan Validator I dan II. */
 export type PeranPesan = PeranUtama | "validator";
@@ -37,17 +37,18 @@ export const PEMERIKSA_NASKAH: Tujuan = {
 };
 
 /**
- * `acara` menandai pesan yang butuh nama acara, jadwal, dan tempat. `tujuan` diisi bila
- * penerimanya selalu sama, jadi dosennya tidak perlu dipilih.
+ * `acara` menandai pesan yang butuh nama acara, dan `jadwal` yang butuh waktu dan tempatnya juga.
+ * `tujuan` diisi bila penerimanya selalu sama, jadi dosennya tidak perlu dipilih.
  */
-export const JENIS_PESAN: { kode: JenisPesan; nama: string; acara: boolean; tujuan?: Tujuan }[] = [
-  { kode: "bimbingan", nama: "Minta jadwal bimbingan", acara: false },
-  { kode: "seminar", nama: "Undangan seminar atau ujian", acara: true },
-  { kode: "pengingat", nama: "Pengingat hari seminar", acara: true },
-  { kode: "tanda-tangan", nama: "Minta tanda tangan", acara: false },
-  { kode: "berkas", nama: "Mengirim naskah", acara: false },
-  { kode: "validator", nama: "Minta kesediaan jadi validator", acara: false },
-  { kode: "plagiarisme", nama: "Cek plagiarisme naskah", acara: false, tujuan: PEMERIKSA_NASKAH },
+export const JENIS_PESAN: { kode: JenisPesan; nama: string; acara?: true; jadwal?: true; tujuan?: Tujuan }[] = [
+  { kode: "bimbingan", nama: "Minta jadwal bimbingan" },
+  { kode: "seminar", nama: "Undangan seminar atau ujian", acara: true, jadwal: true },
+  { kode: "pengingat", nama: "Pengingat hari seminar", acara: true, jadwal: true },
+  { kode: "tanda-tangan", nama: "Minta tanda tangan" },
+  { kode: "berita-acara", nama: "Tanda tangan berita acara", acara: true },
+  { kode: "berkas", nama: "Mengirim naskah" },
+  { kode: "validator", nama: "Minta kesediaan jadi validator" },
+  { kode: "plagiarisme", nama: "Cek plagiarisme naskah", tujuan: PEMERIKSA_NASKAH },
 ];
 
 export const DAFTAR_ACARA: Acara[] = ["Seminar Proposal", "Seminar Hasil", "Ujian Skripsi"];
@@ -125,6 +126,7 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
     seminar: `Saya bermaksud mengundang ${sapaan} selaku ${peran} untuk hadir pada ${r.acara} saya:\n\n${jadwal}\n\nUndangan resmi dan naskahnya akan saya lampirkan setelah pesan ini.`,
     pengingat: `Izin mengingatkan jadwal ${r.acara} saya dengan ${sapaan} selaku ${peran}:\n\n${jadwal}`,
     "tanda-tangan": `Saya ingin memohon tanda tangan ${sapaan} selaku ${peran} pada berkas skripsi saya. Kapan dan di mana ${sapaan} berkenan saya temui?`,
+    "berita-acara": `Saya ingin memohon tanda tangan ${sapaan} selaku ${peran} pada berita acara ${r.acara} saya. Kapan dan di mana ${sapaan} berkenan saya temui?\n\nTabe ${sapaan}, untuk nilainya apakah ditulis di berita acara, ataukah ${sapaan} input melalui MY SAMS?`,
     berkas: `Izin mengirimkan naskah skripsi saya untuk ${sapaan} periksa selaku ${peran}. Berkasnya saya lampirkan setelah pesan ini.`,
     validator: `Saya ingin memohon kesediaan ${sapaan} menjadi validator instrumen penelitian saya. Jika ${sapaan} berkenan, saya akan mengusulkan nama ${sapaan} ke sekretaris jurusan.`,
   };

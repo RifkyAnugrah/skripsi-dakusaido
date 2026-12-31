@@ -4,6 +4,7 @@ import { cariBerkas } from "@/lib/berkas";
 import { goyangkanSekali } from "@/lib/gerak";
 import { cariLembar } from "@/lib/lembar";
 import { tautanPesan } from "@/lib/pesan-tugas";
+import { PeragaanDenah } from "./denah-jurusan";
 import { IkonPanah, IkonWa } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { IkonCentang } from "./ikon-peta";
@@ -75,7 +76,7 @@ export function ItemTugas({
             )}
           </details>
         )}
-        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan || tugas.format || tugas.peragaan) && (
+        {(unduhan || tugas.lembar || tugas.isiLembar || tugas.pesan || tugas.tautan || tugas.format || tugas.peragaan || tugas.denah) && (
           <div className="flex flex-wrap gap-x-2 gap-y-3 pt-1 pb-1">
             {tugas.lembar?.map((kode) => (
               <TautanTombol key={kode} href={`/isi/${kode}?tugas=${tugas.id}`} jenis={selesai ? "kedua" : "utama"} ukuran="md" className="w-full">
@@ -112,6 +113,7 @@ export function ItemTugas({
               </TautanTombol>
             )}
             {tugas.peragaan && <PeragaanSitus kode={tugas.peragaan} utama={!selesai} />}
+            {tugas.denah && <PeragaanDenah kode={tugas.denah} />}
             {tugas.tautan && (
               <a
                 href={tugas.tautan.url}

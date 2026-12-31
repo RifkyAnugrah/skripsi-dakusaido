@@ -18,20 +18,77 @@ export type Tugas = {
   /** Berkas dari halaman /berkas yang dipakai di tugas ini. */
   unduh?: KodeBerkas;
   tautan?: { label: string; url: string };
-  /** Animasi cara mengerjakannya, dibuka lewat tombol "Lihat caranya". */
+  /** Animasi cara mengerjakannya, dibuka lewat tombol "Lihat caranya" atau "Lihat contohnya". */
   peragaan?: KodePeragaan;
+  /** Animasi rute ke ruangannya di Jurusan JTIK, dibuka lewat tombol "Lihat denah". */
+  denah?: KodeDenah;
   /** Tautan ke halaman Format untuk fase penulisan ini. */
   format?: "proposal" | "skripsi";
 };
 
-/** Situs kampus yang cara memakainya diperagakan. */
-export type KodePeragaan = "siakad" | "bebas-lab" | "pustaka-jtik" | "pustaka-unm" | "sk-pembimbing" | "finalisasi-awal" | "berita-acara-proposal" | "berita-acara-hasil";
+/** Situs kampus atau berkas yang cara mengerjakannya diperagakan. */
+export type KodePeragaan =
+  | "siakad"
+  | "bebas-lab"
+  | "pustaka-jtik"
+  | "pustaka-unm"
+  | "sk-pembimbing"
+  | "finalisasi-awal"
+  | "ttd-berita-acara-proposal"
+  | "ttd-berita-acara-hasil"
+  | "berita-acara-proposal"
+  | "berita-acara-hasil";
+
+/** Rute yang ada di denah Jurusan JTIK. "admin" mengikuti prodinya, karena ketua prodi menandatangani di sana. */
+export type KodeDenah = "semua" | "perpus" | "lab" | "admin" | "sekjur" | "dosen" | "kajur" | "pengesahan" | "tanda-tangan";
 
 export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
 
 const MY_SAMS = { label: "Buka MY SAMS", url: "https://my-sams.ftunm.com/login" };
 const PUSTAKA = { label: "Buka lib.unm.ac.id", url: "https://lib.unm.ac.id/" };
+const TITIP_BERKAS = "Berkas boleh dititip di ruang admin prodi dan ruang ketua jurusan, tetapi tidak di ruang Sekjur.";
 const SIAKAD = { label: "Buka SIAKAD", url: "https://siakad.unm.ac.id/" };
+
+/** Bagian akhir tiap lembar pengesahan. Stempelnya di Admin PTIK untuk kedua prodi. */
+const PENGESAHAN_JURUSAN = [
+  "Minta tanda tangan ketua prodi di ruang admin prodimu, PTIK atau Tekom.",
+  "Minta paraf Sekjur. Bawa naskah yang sesuai dengan panduan skripsi.",
+  "Minta tanda tangan ketua jurusan.",
+  "Minta stempel di ruang Admin PTIK, juga untuk mahasiswa Tekom.",
+];
+
+/** Lembar pengesahan sebelum seminar atau ujian. */
+const ttdPengesahan = (acara: string): Omit<Tugas, "id" | "judul"> => ({
+  catatan: `Harus lengkap sebelum mendaftar ${acara}: 4 tanda tangan, 1 paraf Sekjur, dan stempel. ${TITIP_BERKAS}`,
+  langkah: ["Minta tanda tangan Pembimbing I dan II.", ...PENGESAHAN_JURUSAN],
+  pesan: "tanda-tangan",
+  denah: "pengesahan",
+});
+
+/** Lembar pengesahan revisi sesudah seminar, yang juga ditandatangani penguji. */
+const ttdRevisi = (batas: string): Omit<Tugas, "id" | "judul"> => ({
+  catatan: `Harus lengkap sebelum ${batas}: 6 tanda tangan, 1 paraf Sekjur, dan stempel. ${TITIP_BERKAS}`,
+  langkah: ["Minta tanda tangan Penguji I dan II.", "Minta tanda tangan Pembimbing I dan II.", ...PENGESAHAN_JURUSAN],
+  pesan: "tanda-tangan",
+  denah: "pengesahan",
+});
+
+/** Pejabat jurusan baru bisa tanda tangan setelah pembimbing dan penguji lengkap. */
+const TTD_BERITA_ACARA: Omit<Tugas, "id"> = {
+  judul: "Lengkapi nilai dan tanda tangan berita acara",
+  catatan: `Pembimbing dan penguji tanda tangan lebih dulu. Setelah itu baru ketua prodi, Sekjur, dan ketua jurusan. ${TITIP_BERKAS}`,
+  langkah: [
+    "Temui Pembimbing I dan II serta Penguji I dan II untuk tanda tangan di nomor 4 sampai 7.",
+    "Tanyakan nilainya: “Tabe Bapak/Ibu, untuk nilainya apakah ditulis di berita acara, ataukah Bapak/Ibu input melalui MY SAMS?”",
+    "Kalau ditulis di berita acara, tempatnya di samping tanda tangan dosennya. Baris nilai akhir di bawahnya tetap kosong.",
+    "Lanjut ke ketua prodi di ruang admin prodimu, untuk tanda tangan di nomor 3 dan di bagian Ketua Panitia.",
+    "Temui Sekjur untuk tanda tangan. Bawa naskah yang sesuai dengan panduan skripsi.",
+    "Temui ketua jurusan untuk tanda tangan.",
+    "Terakhir, stempel di ruang Admin PTIK, juga untuk mahasiswa Tekom.",
+  ],
+  pesan: "berita-acara",
+  denah: "tanda-tangan",
+};
 
 /** Urutan di sini adalah urutan yang tampil di web. */
 export const ALUR: Tahap[] = [
@@ -86,17 +143,12 @@ export const ALUR: Tahap[] = [
         lembar: ["konsultasi-proposal"],
       },
       {
-        id: "proposal-lembar-pengesahan",
-        judul: "Siapkan lembar pengesahan proposal",
-        lembar: ["pengesahan-proposal"],
-      },
-      {
         id: "proposal-bimbingan-2",
         judul: "Bimbingan dengan Pembimbing II",
         isiLembar: "konsultasi-proposal",
         pesan: "bimbingan",
-        catatan: "Minta tanda tangan pengesahan saat proposal sudah disetujui.",
-        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal"],
+        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing"],
+        denah: "dosen",
       },
       { id: "proposal-acc-2", judul: "Proposal disetujui Pembimbing II" },
       {
@@ -104,9 +156,17 @@ export const ALUR: Tahap[] = [
         judul: "Bimbingan dengan Pembimbing I",
         isiLembar: "konsultasi-proposal",
         pesan: "bimbingan",
-        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "Lembar pengesahan proposal", "KRS"],
+        berkas: ["Naskah", "Lembar konsultasi", "SK Pembimbing", "KRS"],
+        denah: "dosen",
       },
       { id: "proposal-acc-1", judul: "Proposal disetujui Pembimbing I" },
+      {
+        id: "proposal-lembar-pengesahan",
+        judul: "Buat lembar pengesahan proposal",
+        catatan: "Wajib dibuat setelah proposalmu disetujui pembimbing.",
+        lembar: ["pengesahan-proposal"],
+      },
+      { id: "proposal-ttd-pengesahan", judul: "Lengkapi tanda tangan lembar pengesahan proposal", ...ttdPengesahan("seminar proposal") },
       {
         id: "proposal-ikut-seminar",
         judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
@@ -147,18 +207,13 @@ export const ALUR: Tahap[] = [
         judul: "Siapkan lembar rekap saran untuk penguji",
         lembar: ["rekap-proposal"],
       },
-      {
-        id: "proposal-ttd-berita-acara",
-        judul: "Lengkapi nilai dan tanda tangan berita acara",
-        pesan: "tanda-tangan",
-        catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
-      },
+      { id: "proposal-ttd-berita-acara", ...TTD_BERITA_ACARA, peragaan: "ttd-berita-acara-proposal" },
       {
         id: "proposal-unggah-berita-acara",
         judul: "Unggah berita acara seminar proposal",
         langkah: [
           "Di MY SAMS, pilih Layanan Lainnya.",
-          "Tulis nama, NIM, dan nilai dari tiap dosen.",
+          "Tulis nama, NIM, dan nilai dari tiap dosen. Kalau dosennya input sendiri di MY SAMS, tulis begitu.",
           "Unggah scan berita acara (PDF, maksimal 1 MB).",
         ],
         peragaan: "berita-acara-proposal",
@@ -173,7 +228,8 @@ export const ALUR: Tahap[] = [
     tugas: [
       {
         id: "hasil-lembar-revisi",
-        judul: "Siapkan lembar pengesahan revisi proposal",
+        judul: "Buat lembar pengesahan revisi proposal",
+        catatan: "Wajib dibuat setelah berita acara seminar proposal dikumpulkan, supaya kamu bisa turun penelitian.",
         lembar: ["revisi-proposal"],
       },
       {
@@ -182,8 +238,10 @@ export const ALUR: Tahap[] = [
         isiLembar: "revisi-proposal",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi proposal"],
+        denah: "dosen",
       },
       { id: "hasil-acc-penguji", judul: "Revisi proposal disetujui kedua penguji" },
+      { id: "hasil-ttd-revisi", judul: "Lengkapi tanda tangan lembar pengesahan revisi proposal", ...ttdRevisi("turun penelitian") },
       {
         id: "hasil-izin-validator",
         judul: "Minta kesediaan dosen jadi validator",
@@ -195,6 +253,7 @@ export const ALUR: Tahap[] = [
         judul: "Usulkan validator ke sekretaris jurusan",
         catatan:
           "Temui langsung dan sebutkan dosen yang sudah bersedia. Simpan berkas yang diberikan Sekjur, karena diunggah saat mengajukan permintaan validator.",
+        denah: "sekjur",
       },
       {
         id: "hasil-minta-validator",
@@ -212,6 +271,7 @@ export const ALUR: Tahap[] = [
         judul: "Validasi instrumen ke 2 dosen validator",
         catatan: PENJELASAN_VALIDASI,
         lembar: ["validasi-sistem", "penilaian-sistem"],
+        denah: "dosen",
       },
       {
         id: "hasil-izin",
@@ -261,11 +321,6 @@ export const ALUR: Tahap[] = [
         lembar: ["konsultasi-hasil"],
       },
       {
-        id: "hasil-lembar-pengesahan",
-        judul: "Siapkan lembar pengesahan hasil penelitian",
-        lembar: ["pengesahan-hasil"],
-      },
-      {
         id: "hasil-bimbingan-pembimbing",
         judul: "Bimbingan hasil dengan Pembimbing I dan II",
         isiLembar: "konsultasi-hasil",
@@ -274,10 +329,17 @@ export const ALUR: Tahap[] = [
           "Naskah",
           "Lembar konsultasi",
           "Lembar pengesahan revisi proposal",
-          "Lembar pengesahan hasil penelitian",
         ],
+        denah: "dosen",
       },
       { id: "hasil-acc-pembimbing", judul: "Hasil penelitian disetujui kedua pembimbing" },
+      {
+        id: "hasil-lembar-pengesahan",
+        judul: "Buat lembar pengesahan hasil penelitian",
+        catatan: "Wajib dibuat setelah hasil penelitianmu disetujui pembimbing.",
+        lembar: ["pengesahan-hasil"],
+      },
+      { id: "hasil-ttd-pengesahan", judul: "Lengkapi tanda tangan lembar pengesahan hasil penelitian", ...ttdPengesahan("seminar hasil") },
       {
         id: "hasil-cek-hubungi",
         judul: "Chat Pak Miftach untuk cek plagiarisme",
@@ -333,7 +395,7 @@ export const ALUR: Tahap[] = [
         peragaan: "finalisasi-awal",
         tautan: MY_SAMS,
       },
-      { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)" },
+      { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)", catatan: "Minta tanda tangan ketua prodi di ruang admin prodimu, lalu stempel.", denah: "admin" },
       {
         id: "hasil-foto",
         judul: "Cetak pas foto 3x4 memakai jas",
@@ -354,6 +416,7 @@ export const ALUR: Tahap[] = [
         ],
         peragaan: "bebas-lab",
         tautan: { label: "Buka SIM Lab JTIK", url: "https://sim.lab-jtik.id/" },
+        denah: "lab",
       },
       {
         id: "hasil-buku",
@@ -382,6 +445,7 @@ export const ALUR: Tahap[] = [
         ],
         peragaan: "pustaka-jtik",
         tautan: { label: "Buka Pustaka JTIK", url: "https://pustaka-jtik.lab-jtik.id/" },
+        denah: "perpus",
       },
       {
         id: "hasil-pustaka-ft",
@@ -480,16 +544,11 @@ export const ALUR: Tahap[] = [
       },
       { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil" },
       { id: "hasil-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-hasil"] },
-      {
-        id: "hasil-ttd-berita-acara",
-        judul: "Lengkapi nilai dan tanda tangan berita acara",
-        pesan: "tanda-tangan",
-        catatan: "Dari pembimbing, penguji, ketua prodi, sekretaris jurusan, dan ketua jurusan.",
-      },
+      { id: "hasil-ttd-berita-acara", ...TTD_BERITA_ACARA, peragaan: "ttd-berita-acara-hasil" },
       {
         id: "hasil-unggah-berita-acara",
         judul: "Unggah berita acara seminar hasil",
-        catatan: "Lewat Layanan Lainnya di MY SAMS. Tulis juga nilai dari tiap dosen.",
+        catatan: "Lewat Layanan Lainnya di MY SAMS. Tulis juga nilai dari tiap dosen, atau tulis bahwa dosennya input sendiri.",
         peragaan: "berita-acara-hasil",
         tautan: MY_SAMS,
       },
@@ -503,13 +562,14 @@ export const ALUR: Tahap[] = [
       { id: "tutup-revisi", judul: "Revisi skripsi dari seminar hasil" },
       {
         id: "tutup-lembar-revisi",
-        judul: "Siapkan lembar pengesahan revisi hasil",
+        judul: "Buat lembar pengesahan revisi hasil",
+        catatan: "Wajib dibuat setelah berita acara seminar hasil dikumpulkan, supaya kamu bisa ujian tutup.",
         lembar: ["revisi-hasil"],
       },
       {
         id: "tutup-lembar-skripsi",
-        judul: "Siapkan lembar konsultasi dan pengesahan skripsi",
-        lembar: ["konsultasi-skripsi", "pengesahan-skripsi"],
+        judul: "Siapkan lembar konsultasi skripsi",
+        lembar: ["konsultasi-skripsi"],
       },
       {
         id: "tutup-bimbingan-penguji",
@@ -517,33 +577,48 @@ export const ALUR: Tahap[] = [
         isiLembar: "revisi-hasil",
         pesan: "bimbingan",
         berkas: ["Naskah", "Lembar pengesahan revisi hasil"],
+        denah: "dosen",
       },
       { id: "tutup-acc-penguji", judul: "Revisi hasil disetujui kedua penguji" },
+      { id: "tutup-ttd-revisi", judul: "Lengkapi tanda tangan lembar pengesahan revisi hasil", ...ttdRevisi("mendaftar ujian tutup") },
       {
         id: "tutup-bimbingan-pembimbing",
         judul: "Bimbingan akhir dengan Pembimbing I dan II",
         isiLembar: "konsultasi-skripsi",
         pesan: "bimbingan",
-        berkas: ["Naskah", "Lembar pengesahan revisi hasil", "Lembar pengesahan skripsi"],
+        berkas: ["Naskah", "Lembar konsultasi", "Lembar pengesahan revisi hasil"],
+        denah: "dosen",
       },
       { id: "tutup-acc-pembimbing", judul: "Skripsi disetujui kedua pembimbing" },
+      {
+        id: "tutup-lembar-pengesahan",
+        judul: "Buat lembar pengesahan skripsi",
+        catatan: "Wajib dibuat setelah skripsimu disetujui pembimbing.",
+        lembar: ["pengesahan-skripsi"],
+      },
+      { id: "tutup-ttd-pengesahan", judul: "Lengkapi tanda tangan lembar pengesahan skripsi", ...ttdPengesahan("ujian tutup") },
       { id: "tutup-riwayat", judul: "Cetak riwayat hidup", catatan: "Dimasukkan ke salah satu map merah sebelum ujian." },
       {
         id: "tutup-daftar",
         judul: "Daftar ujian tutup",
         isiLembar: "pengesahan-skripsi",
         catatan:
-          "Bila diminta mengajukan ulang, gabungkan lembar persetujuan hari ujian yang dikirim admin ke PDF sebelumnya, lalu daftar lagi.",
+          "Ada 8 berkas wajib, digabung jadi satu PDF maksimal 2 MB. Kalau lembar persetujuan jadwal ujian baru dikirim admin setelah kamu mendaftar, tambahkan ke PDF itu, lalu daftar lagi.",
         langkah: [
           "Di MY SAMS, pilih Daftar Ujian Tutup.",
-          "Tulis nama, NIM, dan judul.",
-          "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+          "Tulis nama, NIM, dan judul. Kalau judulnya berbeda dari SK Pembimbing, tulis judul yang baru di kolom Detail Layanan.",
+          "Scan semua berkas wajib, lalu gabungkan jadi satu PDF.",
+          "Unggah PDF-nya di Lampiran File.",
         ],
         berkas: [
-          "Berkas finalisasi awal",
-          "Lembar pengesahan revisi hasil",
-          "Lembar pengesahan skripsi",
-          "KRS yang memuat skripsi",
+          "Permohonan ujian akhir yang ditandatangani Kabag Akademik UNM (dari SIAKAD)",
+          "Transkrip nilai sebelum ujian (finalisasi awal)",
+          "Bukti pembayaran UKT terakhir",
+          "Ijazah terakhir",
+          "Bebas pustaka UNM",
+          "Lembar persetujuan ujian yang ditandatangani pembimbing dan penguji (lembar pengesahan revisi hasil dan lembar pengesahan skripsi)",
+          "Lembar persetujuan jadwal ujian dari jurusan atau prodi",
+          "KRS semester berjalan yang memuat skripsi, ditandatangani dosen PA",
         ],
         tautan: MY_SAMS,
       },
@@ -642,6 +717,7 @@ export const ALUR: Tahap[] = [
         id: "sebar-format",
         judul: "Periksakan format skripsi ke admin JTIK",
         catatan: "Bawa naskah. Lembar bukti penyetoran diberikan pada tahap ini.",
+        denah: "admin",
       },
       {
         id: "sebar-pengesahan",
@@ -669,8 +745,8 @@ export const ALUR: Tahap[] = [
       },
       { id: "sebar-scan", judul: "Scan lembar pengesahan ke file skripsi" },
       { id: "sebar-dosen", judul: "Serahkan skripsi ke pembimbing dan penguji" },
-      { id: "sebar-sekjur", judul: "Perlihatkan skripsi ke sekretaris jurusan", berkas: ["Lembar bukti penyetoran"] },
-      { id: "sebar-pustaka-jtik", judul: "Setor skripsi ke perpustakaan jurusan", berkas: ["Lembar bukti penyetoran"] },
+      { id: "sebar-sekjur", judul: "Perlihatkan skripsi ke sekretaris jurusan", berkas: ["Lembar bukti penyetoran"], denah: "sekjur" },
+      { id: "sebar-pustaka-jtik", judul: "Setor skripsi ke perpustakaan jurusan", berkas: ["Lembar bukti penyetoran"], denah: "perpus" },
       {
         id: "sebar-eskripsi",
         judul: "Unggah file ke E-Skripsi JTIK",
@@ -693,7 +769,8 @@ export const ALUR: Tahap[] = [
       {
         id: "sebar-ttd-kajur",
         judul: "Minta tanda tangan ketua jurusan",
-        catatan: "Pada lembar penyetoran skripsi dan lembar tanda bukti pengambilan ijazah, lalu minta stempel di admin.",
+        catatan: "Pada lembar penyetoran skripsi dan lembar tanda bukti pengambilan ijazah, lalu minta stempel di ruang Admin PTIK.",
+        denah: "kajur",
       },
       { id: "sebar-cd", judul: "Buat CD skripsi" },
       {
@@ -754,6 +831,9 @@ type KelompokPos = {
 const PENGESAHAN_WAJIB =
   "Ketika mengurus berkas ini, Anda diwajibkan memiliki Lembar Pengesahan Seminar Hasil yang di-TTD 1 dosen pembimbing.";
 
+const wajibLengkap = (sebelum: string, lembar: string, penguji = false) =>
+  `Sebelum ${sebelum}, ${lembar} harus sudah lengkap: tanda tangan ${penguji ? "Penguji I dan II, " : ""}Pembimbing I dan II, ketua prodi, dan ketua jurusan, paraf Sekjur, serta stempel dari ruang Admin PTIK.`;
+
 /** Pengelompokan tugas tiap tahap menjadi pos di peta /alur. */
 const KELOMPOK: Record<string, KelompokPos[]> = {
   judul: [
@@ -802,7 +882,6 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "proposal-krs",
         "proposal-cetak-sk",
         "proposal-lembar-konsultasi",
-        "proposal-lembar-pengesahan",
       ],
     },
     {
@@ -817,9 +896,19 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       ],
     },
     {
+      kode: "proposal-pengesahan",
+      nama: "Lembar Pengesahan",
+      ikon: "stempel",
+      tugas: [
+        "proposal-lembar-pengesahan",
+        "proposal-ttd-pengesahan",
+      ],
+    },
+    {
       kode: "proposal-pendaftaran",
       nama: "Daftar Seminar",
       ikon: "daftar",
+      wajib: wajibLengkap("mendaftar seminar proposal", "lembar pengesahan proposal"),
       tugas: [
         "proposal-ikut-seminar",
         "proposal-ppt",
@@ -851,6 +940,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "hasil-lembar-revisi",
         "hasil-bimbingan-penguji",
         "hasil-acc-penguji",
+        "hasil-ttd-revisi",
       ],
     },
     {
@@ -868,6 +958,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       kode: "hasil-izin-penelitian",
       nama: "Izin Penelitian",
       ikon: "unggah",
+      wajib: wajibLengkap("turun penelitian", "lembar pengesahan revisi proposal", true),
       tugas: [
         "hasil-izin",
         "hasil-izin-balasan",
@@ -889,9 +980,17 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       ikon: "obrolan",
       tugas: [
         "hasil-lembar-konsultasi",
-        "hasil-lembar-pengesahan",
         "hasil-bimbingan-pembimbing",
         "hasil-acc-pembimbing",
+      ],
+    },
+    {
+      kode: "hasil-pengesahan",
+      nama: "Lembar Pengesahan",
+      ikon: "stempel",
+      tugas: [
+        "hasil-lembar-pengesahan",
+        "hasil-ttd-pengesahan",
       ],
     },
     {
@@ -953,6 +1052,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       kode: "hasil-pendaftaran",
       nama: "Daftar Seminar",
       ikon: "daftar",
+      wajib: wajibLengkap("mendaftar seminar hasil", "lembar pengesahan hasil penelitian"),
       tugas: [
         "hasil-ikut-seminar",
         "hasil-ppt",
@@ -993,14 +1093,25 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       tugas: [
         "tutup-bimbingan-penguji",
         "tutup-acc-penguji",
+        "tutup-ttd-revisi",
         "tutup-bimbingan-pembimbing",
         "tutup-acc-pembimbing",
+      ],
+    },
+    {
+      kode: "tutup-pengesahan",
+      nama: "Lembar Pengesahan",
+      ikon: "stempel",
+      tugas: [
+        "tutup-lembar-pengesahan",
+        "tutup-ttd-pengesahan",
       ],
     },
     {
       kode: "tutup-pendaftaran",
       nama: "Daftar Ujian",
       ikon: "daftar",
+      wajib: `${wajibLengkap("mendaftar ujian tutup", "lembar pengesahan skripsi")} Lembar pengesahan revisi hasil juga harus lengkap, termasuk tanda tangan Penguji I dan II.`,
       tugas: [
         "tutup-riwayat",
         "tutup-daftar",
