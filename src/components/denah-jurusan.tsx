@@ -22,7 +22,9 @@ const JUDUL: Record<KodeDenah, string> = {
 };
 
 type Tujuan = Ruang | "semua";
-const TUJUAN: (readonly [Tujuan, string])[] = [["semua", "Semua"], ...(Object.entries(NAMA_RUANG) as [Ruang, string][])];
+/** Ketua prodi Tekom satu ruangan dengan adminnya, jadi disebut juga di daftar tujuan. */
+const NAMA_TUJUAN: Record<Tujuan, string> = { semua: "Semua", ...NAMA_RUANG, "admin-tekom": "Admin Tekom/Kaprodi Tekom" };
+const TUJUAN = Object.entries(NAMA_TUJUAN) as [Tujuan, string][];
 const PRODI: (readonly [KodeProdi, string])[] = [["ptik", "PTIK"], ["tekom", "Tekom"]];
 const PINTU: (readonly [PintuMasuk, string])[] = [["depan", "Depan"], ["belakang", "Belakang"]];
 
@@ -66,6 +68,8 @@ function IsiDenah({ kode }: { kode: KodeDenah }) {
                 id="tujuan-denah"
                 nilai={tujuan}
                 opsi={TUJUAN}
+                ringkas={tujuan === "semua" ? undefined : NAMA_RUANG[tujuan]}
+                gayaPanel="w-72 min-w-full"
                 onPilih={(n) => {
                   setTujuan(n);
                   setMulaiDari(n === "semua" ? 0 : ADEGAN_LANTAI_2);

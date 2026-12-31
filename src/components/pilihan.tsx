@@ -36,6 +36,8 @@ export function Pilihan<N extends string>({
   placeholder = "",
   salah = false,
   idPesan,
+  ringkas,
+  gayaPanel = "",
   onPilih,
 }: {
   id: string;
@@ -45,6 +47,10 @@ export function Pilihan<N extends string>({
   salah?: boolean;
   /** Elemen yang menjelaskan galat atau catatannya. */
   idPesan?: string;
+  /** Nama pendek pilihan ini di tombolnya, bila nama di daftarnya terlalu panjang. */
+  ringkas?: string;
+  /** Kelas tambahan untuk panel daftarnya, misalnya supaya lebih lebar dari tombolnya. */
+  gayaPanel?: string;
   onPilih: (nilai: N) => void;
 }) {
   const [buka, setBuka] = useState(false);
@@ -143,13 +149,13 @@ export function Pilihan<N extends string>({
         className={`${gayaIsian} flex cursor-pointer items-center gap-2 text-left`}
       >
         <span className={`min-w-0 flex-1 leading-snug ${terpilih < 0 ? "text-redup" : ""}`}>
-          {opsi[terpilih]?.[1] ?? placeholder}
+          {ringkas ?? opsi[terpilih]?.[1] ?? placeholder}
         </span>
         <span className="text-redup">
           <PanahPilihan buka={buka} />
         </span>
       </button>
-      <div ref={panel} hidden={!buka} className={gayaPanelPilihan}>
+      <div ref={panel} hidden={!buka} className={`${gayaPanelPilihan} ${gayaPanel}`}>
         <div
           id={`${id}-daftar`}
           role="listbox"
