@@ -28,23 +28,31 @@ export type Tugas = {
 
 /** Situs kampus atau berkas yang cara mengerjakannya diperagakan. */
 export type KodePeragaan =
+  | "akun-simpel"
   | "siakad"
   | "bebas-lab"
   | "pustaka-jtik"
   | "pustaka-unm"
   | "sk-pembimbing"
   | "finalisasi-awal"
+  | "daftar-proposal"
+  | "daftar-hasil"
+  | "undangan-proposal"
+  | "undangan-hasil"
+  | "kirim-undangan-proposal"
+  | "kirim-undangan-hasil"
   | "ttd-berita-acara-proposal"
   | "ttd-berita-acara-hasil"
   | "berita-acara-proposal"
   | "berita-acara-hasil";
 
 /** Rute yang ada di denah Jurusan JTIK. "admin" mengikuti prodinya, karena ketua prodi menandatangani di sana. */
-export type KodeDenah = "semua" | "perpus" | "lab" | "admin" | "sekjur" | "dosen" | "kajur" | "pengesahan" | "tanda-tangan";
+export type KodeDenah = "semua" | "perpus" | "lab" | "admin" | "ttd-kaprodi" | "sekjur" | "dosen" | "kajur" | "pengesahan" | "tanda-tangan";
 
 export type Tahap = { kode: string; nama: string; keterangan: string; tugas: Tugas[] };
 
 const MY_SAMS = { label: "Buka MY SAMS", url: "https://my-sams.ftunm.com/login" };
+const SIMPEL = { label: "Buka SIMPEL", url: "https://simpel.jtik.ft.unm.ac.id/" };
 const PUSTAKA = { label: "Buka lib.unm.ac.id", url: "https://lib.unm.ac.id/" };
 const TITIP_BERKAS = "Berkas boleh dititip di ruang admin prodi dan ruang ketua jurusan, tetapi tidak di ruang Sekjur.";
 const SIAKAD = { label: "Buka SIAKAD", url: "https://siakad.unm.ac.id/" };
@@ -72,6 +80,43 @@ const ttdRevisi = (batas: string): Omit<Tugas, "id" | "judul"> => ({
   pesan: "tanda-tangan",
   denah: "pengesahan",
 });
+
+/** Undangan seminar proposal dan seminar hasil. Aturannya dari pesan Admin JTIK. */
+const UNDANGAN: Omit<Tugas, "id" | "judul"> = {
+  catatan: "Terbit setelah pendaftaranmu Selesai di MY SAMS. Admin JTIK juga mengirim teks undangan dan tautan Zoom lewat WhatsApp.",
+  langkah: [
+    "Di Daftar Layanan, tekan LINK di kolom Status.",
+    "Cocokkan nama, judul, jadwal, dan tautan Zoom-nya. Kalau ada yang keliru, segera lapor ke admin.",
+    "Simpan halaman 1 jadi PDF untuk dikirim ke dosen.",
+    "Cetak halaman 2 (berita acara). Setelah seminar, kumpulkan lewat MY SAMS.",
+    "Cetak halaman 3 (lembar terima naskah), lalu simpan. Lembar ini baru dikumpulkan setelah ujian tutup.",
+  ],
+  tautan: MY_SAMS,
+};
+
+const TUNGGU_ADMIN = "Tunggu pesan WhatsApp dari Admin JTIK. Begitu ada pesannya, langsung cek statusnya di MY SAMS.";
+
+/** Dari undangan terkirim sampai seminarnya dimulai. */
+const SAMPAI_DIMULAI = [
+  "Ingatkan pembimbing dan penguji 3 kali: H-2, H-1, dan hari H. Ingatkan lagi setelah seminar dibuka.",
+  "Seminar bisa dimulai kalau minimal 1 pembimbing dan 1 penguji sudah hadir.",
+];
+
+const KABARI_DOSEN: Omit<Tugas, "id"> = {
+  judul: "Kabari pembimbing dan penguji",
+  catatan: "Paling lambat 2 hari sebelum seminar. Kalau naskahnya tidak dikirim, jadwalmu bisa dibatalkan atau ditunda.",
+  langkah: [
+    "Beri salam dan perkenalkan dirimu.",
+    "Kirim undangan halaman 1 (PDF) bersama teks dan tautan Zoom dari admin. Isinya jangan diubah.",
+    "Kirim naskah lengkap (PDF), dari sampul sampai lampiran.",
+    "Tanyakan apakah dosennya juga ingin naskah cetak.",
+    ...SAMPAI_DIMULAI,
+    "Ingatkan juga Sekjur sehari sebelum seminar.",
+  ],
+  pesan: "seminar",
+};
+
+const CETAK_BERITA_ACARA = "Ada di halaman 2 berkas undangan. Setelah tanda tangannya lengkap, kumpulkan lewat MY SAMS.";
 
 /** Pejabat jurusan baru bisa tanda tangan setelah pembimbing dan penguji lengkap. */
 const TTD_BERITA_ACARA: Omit<Tugas, "id"> = {
@@ -101,19 +146,33 @@ export const ALUR: Tahap[] = [
       { id: "judul-konsultasi", judul: "Konsultasikan judul ke Penasihat Akademik" },
       { id: "judul-acc", judul: "Judul disetujui Penasihat Akademik" },
       {
+        id: "judul-ttd-kaprodi",
+        judul: "Minta tanda tangan ketua prodi, lalu stempel",
+        catatan: "Setelah disetujui Penasihat Akademik, dan sebelum formulirnya diunggah ke SIMPEL. Berkas boleh dititip di ruang admin prodi.",
+        langkah: [
+          "Bawa formulir yang sudah ditandatangani Penasihat Akademik.",
+          "Minta tanda tangan ketua prodi sesuai prodimu: PTIK di ruang Admin PTIK, Tekom di ruang Admin Tekom.",
+          "Setelah itu minta stempel di ruang Admin PTIK, juga untuk mahasiswa Tekom.",
+        ],
+        denah: "ttd-kaprodi",
+      },
+      {
         id: "judul-akun-simpel",
         judul: "Minta akun SIMPEL JTIK",
         langkah: [
           "Di MY SAMS, pilih Layanan Lainnya.",
-          "Tulis keperluan, nama, NIM, dosen PA, dan prodi.",
-          "Lampirkan KTM dalam bentuk PDF.",
+          "Tulis keperluan, nama, NIM, prodi, dan dosen PA.",
+          "Gabungkan KTM dengan bukti bayar UKT atau KRS semester ini jadi satu PDF (maksimal 1 MB), lalu unggah.",
+          "Setelah statusnya Selesai, baca cara masuk SIMPEL di kolom Status.",
         ],
+        peragaan: "akun-simpel",
         tautan: MY_SAMS,
       },
       {
         id: "judul-unggah",
         judul: "Unggah formulir judul ke SIMPEL",
-        catatan: "Pakai hasil scan yang sudah ditandatangani. Hasilnya biasanya keluar sekitar sepekan.",
+        catatan: "Pakai hasil scan yang sudah ditandatangani Penasihat Akademik dan ketua prodi, serta distempel. Hasilnya biasanya keluar sekitar sepekan.",
+        tautan: SIMPEL,
       },
       {
         id: "judul-sk",
@@ -179,8 +238,10 @@ export const ALUR: Tahap[] = [
         isiLembar: "pengesahan-proposal",
         langkah: [
           "Di MY SAMS, pilih Daftar Seminar Proposal.",
-          "Tulis nama, NIM, judul, serta nama pembimbing dan penguji.",
-          "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+          "Tulis nama, NIM, judul, serta nama pembimbing dan penguji. Kalau judulnya berbeda dari SK Pembimbing, tulis judul yang baru.",
+          "Gabungkan berkas wajib jadi satu PDF (maksimal 1 MB), lalu unggah.",
+          TUNGGU_ADMIN,
+          ...SAMPAI_DIMULAI,
         ],
         berkas: [
           "SK Pembimbing",
@@ -188,20 +249,12 @@ export const ALUR: Tahap[] = [
           "Lembar konsultasi Pembimbing I dan II",
           "Bukti mengikuti 5 seminar proposal",
         ],
+        peragaan: "daftar-proposal",
         tautan: MY_SAMS,
       },
-      {
-        id: "proposal-undangan",
-        judul: "Unduh undangan dan berita acara seminar",
-        catatan: "Diberikan admin setelah pendaftaran diterima.",
-      },
-      {
-        id: "proposal-hubungi-dosen",
-        judul: "Kabari pembimbing dan penguji",
-        pesan: "seminar",
-        catatan: "Paling lambat 3 hari sebelum seminar, lalu ingatkan lagi pada harinya.",
-      },
-      { id: "proposal-cetak-berita-acara", judul: "Cetak berita acara seminar proposal" },
+      { id: "proposal-undangan", judul: "Unduh undangan dan berita acara seminar", ...UNDANGAN, peragaan: "undangan-proposal" },
+      { id: "proposal-hubungi-dosen", ...KABARI_DOSEN, peragaan: "kirim-undangan-proposal" },
+      { id: "proposal-cetak-berita-acara", judul: "Cetak berita acara seminar proposal", catatan: CETAK_BERITA_ACARA },
       {
         id: "proposal-rekap",
         judul: "Siapkan lembar rekap saran untuk penguji",
@@ -395,7 +448,7 @@ export const ALUR: Tahap[] = [
         peragaan: "finalisasi-awal",
         tautan: MY_SAMS,
       },
-      { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)", catatan: "Minta tanda tangan ketua prodi di ruang admin prodimu, lalu stempel.", denah: "admin" },
+      { id: "hasil-transkrip", judul: "Cetak transkrip finalisasi awal (3 rangkap)", catatan: "Minta tanda tangan ketua prodi di ruang admin prodimu, lalu stempel.", denah: "ttd-kaprodi" },
       {
         id: "hasil-foto",
         judul: "Cetak pas foto 3x4 memakai jas",
@@ -520,8 +573,10 @@ export const ALUR: Tahap[] = [
         isiLembar: "pengesahan-hasil",
         langkah: [
           "Di MY SAMS, pilih Daftar Seminar Hasil.",
-          "Tulis nama, NIM, dan judul.",
+          "Tulis nama, NIM, judul, serta nama pembimbing dan penguji. Kalau judulnya berbeda dari SK Pembimbing, tulis judul yang baru.",
           "Gabungkan berkas wajib jadi satu PDF, lalu unggah.",
+          TUNGGU_ADMIN,
+          ...SAMPAI_DIMULAI,
         ],
         berkas: [
           "Surat izin penelitian",
@@ -533,16 +588,12 @@ export const ALUR: Tahap[] = [
           "Berkas finalisasi awal",
           "SKL cek plagiarisme dari Pak Miftach",
         ],
+        peragaan: "daftar-hasil",
         tautan: MY_SAMS,
       },
-      { id: "hasil-undangan", judul: "Unduh undangan dan berita acara seminar hasil" },
-      {
-        id: "hasil-hubungi-dosen",
-        judul: "Kabari pembimbing dan penguji",
-        pesan: "seminar",
-        catatan: "Paling lambat 3 hari sebelum seminar, lalu ingatkan lagi pada harinya.",
-      },
-      { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil" },
+      { id: "hasil-undangan", judul: "Unduh undangan dan berita acara seminar hasil", ...UNDANGAN, peragaan: "undangan-hasil" },
+      { id: "hasil-hubungi-dosen", ...KABARI_DOSEN, peragaan: "kirim-undangan-hasil" },
+      { id: "hasil-cetak-berita-acara", judul: "Cetak berita acara seminar hasil", catatan: CETAK_BERITA_ACARA },
       { id: "hasil-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-hasil"] },
       { id: "hasil-ttd-berita-acara", ...TTD_BERITA_ACARA, peragaan: "ttd-berita-acara-hasil" },
       {
@@ -636,6 +687,11 @@ export const ALUR: Tahap[] = [
         berkas: ["2 lembar meterai Rp10.000", "Konsumsi", "Selempang (bila ingin)"],
       },
       { id: "tutup-rekap", judul: "Siapkan lembar rekap saran untuk penguji", lembar: ["rekap-tutup"] },
+      {
+        id: "tutup-terima-naskah",
+        judul: "Kumpulkan lembar terima naskah",
+        catatan: "Yang kamu simpan sejak seminar proposal dan seminar hasil. Dikumpulkan ke Admin Jurusan setelah ujian tutup.",
+      },
       {
         id: "tutup-yudisium",
         judul: "Urus berita acara yudisium",
@@ -852,6 +908,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
         "judul-formulir",
         "judul-konsultasi",
         "judul-acc",
+        "judul-ttd-kaprodi",
       ],
     },
     {
@@ -1135,6 +1192,7 @@ const KELOMPOK: Record<string, KelompokPos[]> = {
       nama: "Yudisium & Nilai Akhir",
       ikon: "nilai",
       tugas: [
+        "tutup-terima-naskah",
         "tutup-yudisium",
         "tutup-finalisasi-akhir",
         "tutup-transkrip",

@@ -2,14 +2,18 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { KodePeragaan } from "@/lib/alur";
 import { gerakDikurangi } from "@/lib/gerak";
 import { Jendela, type Adegan } from "./adegan-bagian";
+import { ADEGAN_AKUN_SIMPEL } from "./adegan-akun-simpel";
 import { ADEGAN_BEBAS_LAB } from "./adegan-bebas-lab";
 import { ADEGAN_BERITA_ACARA } from "./adegan-berita-acara";
+import { ADEGAN_DAFTAR_SEMINAR } from "./adegan-daftar-seminar";
 import { ADEGAN_FINALISASI_AWAL } from "./adegan-finalisasi-awal";
+import { ADEGAN_KIRIM_UNDANGAN } from "./adegan-kirim-undangan";
 import { ADEGAN_PUSTAKA_JTIK } from "./adegan-pustaka-jtik";
 import { ADEGAN_PUSTAKA_UNM } from "./adegan-pustaka-unm";
 import { ADEGAN_SIAKAD } from "./adegan-siakad";
 import { ADEGAN_SK_PEMBIMBING } from "./adegan-sk-pembimbing";
 import { ADEGAN_TTD_BERITA_ACARA } from "./adegan-ttd-berita-acara";
+import { ADEGAN_UNDANGAN } from "./adegan-undangan";
 import { Popup, TombolTutup } from "./popup";
 import { Tombol } from "./tombol";
 
@@ -17,12 +21,19 @@ import { Tombol } from "./tombol";
 type Peragaan = { judul: string; alamat?: string; adegan: Adegan[]; tombol?: string };
 
 const PERAGAAN: Record<KodePeragaan, Peragaan> = {
+  "akun-simpel": { judul: "Cara mengajukan akun SIMPEL", alamat: "my-sams.ftunm.com", adegan: ADEGAN_AKUN_SIMPEL },
   siakad: { judul: "Cara mengajukan di SIAKAD", alamat: "siakad.unm.ac.id", adegan: ADEGAN_SIAKAD },
   "bebas-lab": { judul: "Cara membuat surat bebas lab", alamat: "sim.lab-jtik.id", adegan: ADEGAN_BEBAS_LAB },
   "pustaka-jtik": { judul: "Cara mengurus bebas pustaka JTIK", alamat: "pustaka-jtik.lab-jtik.id", adegan: ADEGAN_PUSTAKA_JTIK },
   "pustaka-unm": { judul: "Cara mengurus bebas pustaka UNM", alamat: "lib.unm.ac.id", adegan: ADEGAN_PUSTAKA_UNM },
   "sk-pembimbing": { judul: "Cara mengunduh SK Pembimbing", alamat: "my-sams.ftunm.com", adegan: ADEGAN_SK_PEMBIMBING },
   "finalisasi-awal": { judul: "Cara mengajukan finalisasi nilai awal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_FINALISASI_AWAL },
+  "daftar-proposal": { judul: "Cara mendaftar seminar proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_DAFTAR_SEMINAR.proposal },
+  "daftar-hasil": { judul: "Cara mendaftar seminar hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_DAFTAR_SEMINAR.hasil },
+  "undangan-proposal": { judul: "Cara mengunduh undangan proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_UNDANGAN.proposal },
+  "undangan-hasil": { judul: "Cara mengunduh undangan hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_UNDANGAN.hasil },
+  "kirim-undangan-proposal": { judul: "Cara mengirim undangan ke dosen", alamat: "web.whatsapp.com", adegan: ADEGAN_KIRIM_UNDANGAN.proposal },
+  "kirim-undangan-hasil": { judul: "Cara mengirim undangan ke dosen", alamat: "web.whatsapp.com", adegan: ADEGAN_KIRIM_UNDANGAN.hasil },
   "berita-acara-proposal": { judul: "Cara mengunggah berita acara proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_BERITA_ACARA.proposal },
   "berita-acara-hasil": { judul: "Cara mengunggah berita acara hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_BERITA_ACARA.hasil },
   "ttd-berita-acara-proposal": { judul: "Contoh melengkapi berita acara proposal", adegan: ADEGAN_TTD_BERITA_ACARA.proposal, tombol: "Lihat contohnya" },
@@ -94,7 +105,7 @@ export function Pemutar({ alamat, adegan, mulaiDari = 0 }: { alamat?: string; ad
   }, [jalan, akhir]);
 
   const langkah = habis ? adegan.length - 1 : mulai.findLastIndex((m) => waktu >= m);
-  const { judul, keterangan, Gambar } = adegan[langkah];
+  const { judul, keterangan, alamat: alamatAdegan = alamat, Gambar } = adegan[langkah];
   const terakhir = langkah === adegan.length - 1;
 
   /** Selama dijeda, yang ditampilkan hasil akhir adegannya. */
@@ -105,7 +116,7 @@ export function Pemutar({ alamat, adegan, mulaiDari = 0 }: { alamat?: string; ad
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 sm:px-6 sm:pt-2 sm:pb-3">
         {/* Mengecil di jendela yang pendek, supaya keterangannya tetap terlihat tanpa digulir. `--lain` = tinggi isi pop-up selain gambarnya. */}
         <div className="mx-auto overflow-hidden rounded-2xl border border-garis-tegas max-w-[max(15rem,calc((88dvh-var(--lain,18rem))*1.37))] sm:max-w-[max(20rem,calc((85dvh-var(--lain,18rem))*1.37))]">
-          <Jendela alamat={alamat}>
+          <Jendela alamat={alamatAdegan}>
             <Gambar t={waktu - mulai[langkah]} />
           </Jendela>
         </div>

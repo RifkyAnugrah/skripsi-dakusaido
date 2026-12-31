@@ -180,6 +180,23 @@ export const PanahPilihan = ({ y }: { y: number }) => (
   <path d={`m332 ${y} 4 4 4-4`} fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" className="stroke-redup" />
 );
 
+export const LAYANAN_LAINNYA = "Layanan Lainnya";
+
+/** Diringkas dari daftar aslinya; Layanan Lainnya ada di paling bawah. */
+export const SAMPAI_LAYANAN_LAINNYA = [
+  "Pilih Layanan",
+  "Layanan Seputar SIA",
+  "Pengajuan Judul",
+  "Daftar Seminar Proposal",
+  "Daftar Seminar Hasil",
+  "Finalisasi Nilai Awal",
+  "Surat Observasi",
+  "Pengantar Cuti",
+  "Surat Rekomendasi",
+  "Surat Keterangan Aktif",
+  LAYANAN_LAINNYA,
+];
+
 const TERLIHAT = 6;
 
 /** Memilih `layanan`, yang harus termasuk enam nama terakhir di `daftar`, lalu persyaratannya muncul. */
@@ -243,6 +260,23 @@ export function ketikBaris(baris: string[], n: number): string[] {
     sisa = Math.max(sisa - teks.length, 0);
     return isi;
   });
+}
+
+/** Menulis detail yang panjang, sampai delapan baris. Lanjutannya `FormulirLayanan` mulai dari `DETAIL_TERISI`. */
+export function TulisDetail({ t, layanan, detail }: { t: number; layanan: string; detail: string[] }) {
+  const n = maju(t, 800, 4800);
+  const tinggi = 16 + Math.max(detail.length, 7) * 14;
+  return (
+    <>
+      <rect x={106} y={46} width={254} height={TINGGI - 46} className="fill-kartu" />
+      <Isian x={116} y={62} lebar={232} label="Jenis Layanan" isi={[layanan]} />
+      <PanahPilihan y={78} />
+      <Isian x={116} y={107} lebar={232} tinggi={tinggi} label="Detail Layanan" aktif={sedang(n)} isi={ketikBaris(detail, n)} />
+      <Isian x={116} y={129 + tinggi} lebar={232} tinggi={25} label="File Pendukung" isi={[]} />
+      <Bingkai aktif={0} />
+      <Kursor t={t} klik={[700]} jalur={[[0, 318, 232], [550, 326, 196], [5800, 326, 196], [6500, 290, 238]]} />
+    </>
+  );
 }
 
 type Berkas = [nama: string, ukuran: string];

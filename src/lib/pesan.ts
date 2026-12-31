@@ -123,7 +123,7 @@ export function susunPesan(jenis: JenisPesan, data: DataBerkas, r: RincianPesan,
 
   const pokok: Record<typeof jenis, string> = {
     bimbingan: `Saya ingin memohon waktu ${sapaan} selaku ${peran} untuk bimbingan skripsi. Kapan dan di mana ${sapaan} berkenan saya temui?`,
-    seminar: `Saya bermaksud mengundang ${sapaan} selaku ${peran} untuk hadir pada ${r.acara} saya:\n\n${jadwal}\n\nUndangan resmi dan naskahnya akan saya lampirkan setelah pesan ini.`,
+    seminar: `Saya bermaksud mengundang ${sapaan} selaku ${peran} untuk hadir pada ${r.acara} saya:\n\n${jadwal}\n\nUndangan resmi dan naskahnya akan saya lampirkan setelah pesan ini. Izin bertanya, apakah ${sapaan} juga ingin dikirimi naskah cetaknya?`,
     pengingat: `Izin mengingatkan jadwal ${r.acara} saya dengan ${sapaan} selaku ${peran}:\n\n${jadwal}`,
     "tanda-tangan": `Saya ingin memohon tanda tangan ${sapaan} selaku ${peran} pada berkas skripsi saya. Kapan dan di mana ${sapaan} berkenan saya temui?`,
     "berita-acara": `Saya ingin memohon tanda tangan ${sapaan} selaku ${peran} pada berita acara ${r.acara} saya. Kapan dan di mana ${sapaan} berkenan saya temui?\n\nTabe ${sapaan}, untuk nilainya apakah ditulis di berita acara, ataukah ${sapaan} input melalui MY SAMS?`,

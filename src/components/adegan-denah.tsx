@@ -471,6 +471,7 @@ const RUTE: Record<KodeDenah, Singgah[]> = {
   perpus: ["perpus"],
   lab: ["lab"],
   admin: ["admin"],
+  "ttd-kaprodi": ["admin", "stempel"],
   sekjur: ["sekjur"],
   dosen: ["dosen"],
   kajur: ["kajur", "stempel"],
@@ -492,7 +493,7 @@ const KHUSUS: Partial<Record<Singgah, Pick<Isi, "judul" | "arah" | "keterangan">
   stempel: {
     judul: "Stempel di Admin PTIK",
     arah: "Terakhir, ke Admin PTIK",
-    keterangan: "Setelah ditandatangani ketua jurusan, minta stempel di sini. Berlaku untuk mahasiswa PTIK maupun Tekom.",
+    keterangan: "Setelah tanda tangannya lengkap, minta stempel di sini. Berlaku untuk mahasiswa PTIK maupun Tekom.",
   },
   nilai: {
     judul: "Tanda tangan dan nilai dosen",
@@ -507,10 +508,13 @@ export function adeganDenah(kode: KodeDenah, masuk: PintuMasuk, prodi: KodeProdi
   return [
     masukGedung(masuk),
     NAIK_TANGGA,
-    ...(tujuan ? [tujuan] : RUTE[kode]).map((s, i) => {
+    ...(tujuan ? [tujuan] : RUTE[kode]).flatMap((s, i) => {
       const ruang = s === "admin" ? (`admin-${prodi}` as const) : s === "stempel" ? "admin-ptik" : s === "nilai" ? "dosen" : s;
+      const { tiba } = RUANG[ruang];
+      // Ketua prodi PTIK tanda tangan di tempat stempelnya, jadi tidak perlu pindah ruangan.
+      if (dari === tiba) return [];
       const adegan = menuju(ruang, dari, i === 0, KHUSUS[s]);
-      dari = RUANG[ruang].tiba;
+      dari = tiba;
       return adegan;
     }),
   ];

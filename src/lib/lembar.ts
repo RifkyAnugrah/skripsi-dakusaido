@@ -340,7 +340,7 @@ export function setelahDicetak(lembar: Lembar): string {
     return "Berikan satu rangkap ke tiap validator bersama instrumennya. Skala 1 sampai 5, komentar, dan kesimpulan diisi validator, lalu ditandatangani.";
   }
   if (lembar.jenis === "permohonan") {
-    return "Minta Penasihat Akademik menandatangani judul yang disetujui, lalu minta persetujuan Ketua Prodi.";
+    return "Minta Penasihat Akademik menandatangani judul yang disetujui, lalu minta tanda tangan ketua prodi sesuai prodimu dan stempel di ruang Admin PTIK.";
   }
   if (lembar.jenis === "publikasi") {
     return "Tanda tangani di atas nama Anda, lalu minta tanda tangan Pembimbing I dan II.";

@@ -14,6 +14,7 @@ const JUDUL: Record<KodeDenah, string> = {
   perpus: "Denah ke perpustakaan JTIK",
   lab: "Denah ke Lab JTIK",
   admin: "Denah ke admin prodi",
+  "ttd-kaprodi": "Denah ke ketua prodi",
   sekjur: "Denah ke sekretaris jurusan",
   dosen: "Denah ke ruang dosen",
   kajur: "Denah ke ketua jurusan",

@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 export const LEBAR = 360;
 export const TINGGI = 262;
 
-export type Adegan = { judul: string; keterangan: string; lama: number; Gambar: (p: { t: number }) => ReactNode };
+/** `alamat` diisi bila adegannya di situs lain daripada adegan-adegan di sekitarnya. */
+export type Adegan = { judul: string; keterangan: string; lama: number; alamat?: string; Gambar: (p: { t: number }) => ReactNode };
 
 /** 0 sebelum `mulai`, lalu naik sampai 1 selama `lama`. */
 export const maju = (t: number, mulai: number, lama: number) => Math.min(Math.max((t - mulai) / lama, 0), 1);
@@ -140,6 +141,73 @@ export function PilihBerkas({ x, y, berkas, dipilih, tampak }: { x: number; y: n
           </text>
         </g>
       ))}
+    </g>
+  );
+}
+
+const PanahBawah = ({ x, y }: { x: number; y: number }) => (
+  <path d={`m${x} ${y} 4 4 4-4`} fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" className="stroke-redup" />
+);
+
+/**
+ * Jendela cetak browser di atas halamannya. Isinya kertas yang digambar 160 x 212.
+ * `hanya`: nomor halaman yang diketik setelah Custom dipilih di Pages.
+ */
+export function JendelaCetak({ tampak, sorotTujuan = false, hanya, simpan, tersimpan, pesan, children }: { tampak: number; sorotTujuan?: boolean; hanya?: string; simpan: boolean; tersimpan: number; pesan: string; children: ReactNode }) {
+  if (tampak <= 0) return null;
+  return (
+    <g opacity={tampak}>
+      <rect y={20} width={360} height={TINGGI - 20} fill="#0c0f13" opacity={0.6} />
+      <rect x={14} y={28} width={332} height={228} rx={8} className="fill-popup stroke-garis-tegas" />
+      <path d="M22 28h184v228h-184a8 8 0 0 1-8-8v-212a8 8 0 0 1 8-8" fill="#5f666e" />
+      <g transform="translate(30 36)">{children}</g>
+      <Teks x={218} y={50} besar={13} tebal>
+        Print
+      </Teks>
+      <Teks x={218} y={72} besar={9.8} warna="fill-redup">
+        Destination
+      </Teks>
+      <rect x={218} y={78} width={116} height={26} rx={6} strokeWidth={sorotTujuan ? 1.8 : 1} className={`fill-latar ${sorotTujuan ? "stroke-tautan" : "stroke-garis"}`} />
+      <Teks x={226} y={95} tebal>
+        Save as PDF
+      </Teks>
+      <PanahBawah x={320} y={89} />
+      <Teks x={218} y={124} besar={9.8} warna="fill-redup">
+        Pages
+      </Teks>
+      {hanya === undefined ? (
+        <>
+          <rect x={218} y={130} width={116} height={26} rx={6} className="fill-latar stroke-garis" />
+          <Teks x={226} y={147}>All</Teks>
+        </>
+      ) : (
+        <>
+          <rect x={218} y={130} width={70} height={26} rx={6} className="fill-latar stroke-garis" />
+          <Teks x={226} y={147}>Custom</Teks>
+          <PanahBawah x={274} y={141} />
+          <rect x={294} y={130} width={40} height={26} rx={6} strokeWidth={1.8} className="fill-latar stroke-tautan" />
+          <Teks x={314} y={147} besar={11.5} tebal tengah>
+            {hanya}
+          </Teks>
+        </>
+      )}
+      <rect x={218} y={220} width={54} height={26} rx={13} className={simpan ? "fill-aksi-sorot" : "fill-aksi"} />
+      <text x={245} y={237} fontSize={11} fontWeight={700} textAnchor="middle" fill="#fff">
+        Save
+      </text>
+      <rect x={280} y={220} width={54} height={26} rx={13} fill="none" className="stroke-garis-tegas" />
+      <Teks x={307} y={237} besar={11} tengah>
+        Cancel
+      </Teks>
+      {tersimpan > 0 && (
+        <g opacity={tersimpan}>
+          <rect x={218} y={180} width={116} height={28} rx={8} className="fill-utama/20" />
+          <Centang x={233} y={194} n={tersimpan} r={6.5} />
+          <Teks x={245} y={198} tebal>
+            {pesan}
+          </Teks>
+        </g>
+      )}
     </g>
   );
 }

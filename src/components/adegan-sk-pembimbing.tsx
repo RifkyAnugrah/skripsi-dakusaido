@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CONTOH } from "@/lib/contoh";
-import { Centang, halus, KodeQr, Kursor, maju, Teks, TINGGI, type Adegan } from "./adegan-bagian";
+import { halus, JendelaCetak, KodeQr, Kursor, maju, Teks, TINGGI, type Adegan } from "./adegan-bagian";
 import { Bingkai, HalamanDepan, HIJAU, JINGGA, MASUK_MY_SAMS, TombolWarna } from "./adegan-my-sams";
 
 /** Peragaan mengunduh SK Pembimbing di tiruan MY SAMS. Semua datanya contoh. */
@@ -134,59 +134,15 @@ const Surat = () => (
 );
 
 function SimpanPdf({ t }: { t: number }) {
-  const jendela = halus(maju(t, 1300, 400));
-  const tujuan = t > 2300;
-  const simpan = t > 4300;
-  const tersimpan = maju(t, 4600, 300);
   return (
     <>
       <rect y={20} width={360} height={TINGGI - 20} fill="#fff" />
       <g transform="translate(12 24) scale(2.1)">
         <Surat />
       </g>
-      {jendela > 0 && (
-        <g opacity={jendela}>
-          <rect y={20} width={360} height={TINGGI - 20} fill="#0c0f13" opacity={0.6} />
-          <rect x={14} y={28} width={332} height={228} rx={8} className="fill-popup stroke-garis-tegas" />
-          <path d="M22 28h184v228h-184a8 8 0 0 1-8-8v-212a8 8 0 0 1 8-8" fill="#5f666e" />
-          <g transform="translate(30 36)">
-            <Surat />
-          </g>
-          <Teks x={218} y={50} besar={13} tebal>
-            Print
-          </Teks>
-          <Teks x={218} y={72} besar={9.8} warna="fill-redup">
-            Destination
-          </Teks>
-          <rect x={218} y={78} width={116} height={26} rx={6} strokeWidth={tujuan ? 1.8 : 1} className={`fill-latar ${tujuan ? "stroke-tautan" : "stroke-garis"}`} />
-          <Teks x={226} y={95} tebal>
-            Save as PDF
-          </Teks>
-          <path d="m320 89 4 4 4-4" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" className="stroke-redup" />
-          <Teks x={218} y={124} besar={9.8} warna="fill-redup">
-            Pages
-          </Teks>
-          <rect x={218} y={130} width={116} height={26} rx={6} className="fill-latar stroke-garis" />
-          <Teks x={226} y={147}>All</Teks>
-          <rect x={218} y={220} width={54} height={26} rx={13} className={simpan ? "fill-aksi-sorot" : "fill-aksi"} />
-          <text x={245} y={237} fontSize={11} fontWeight={700} textAnchor="middle" fill="#fff">
-            Save
-          </text>
-          <rect x={280} y={220} width={54} height={26} rx={13} fill="none" className="stroke-garis-tegas" />
-          <Teks x={307} y={237} besar={11} tengah>
-            Cancel
-          </Teks>
-          {tersimpan > 0 && (
-            <g opacity={tersimpan}>
-              <rect x={218} y={180} width={116} height={28} rx={8} className="fill-utama/20" />
-              <Centang x={233} y={194} n={tersimpan} r={6.5} />
-              <Teks x={245} y={198} tebal>
-                SK tersimpan
-              </Teks>
-            </g>
-          )}
-        </g>
-      )}
+      <JendelaCetak tampak={halus(maju(t, 1300, 400))} sorotTujuan={t > 2300} simpan={t > 4300} tersimpan={maju(t, 4600, 300)} pesan="SK tersimpan">
+        <Surat />
+      </JendelaCetak>
       <Kursor t={t} klik={[4300]} jalur={[[1400, 322, 130], [2200, 300, 94], [3300, 300, 94], [4100, 256, 236], [4900, 256, 236], [5700, 300, 168]]} />
     </>
   );

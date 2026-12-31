@@ -122,11 +122,17 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ubah animasi cara mengurus bebas pustaka UNM | `src/components/adegan-pustaka-unm.tsx` |
 | Ubah animasi cara mengunduh SK Pembimbing | `src/components/adegan-sk-pembimbing.tsx` |
 | Ubah animasi cara mengajukan finalisasi nilai awal | `src/components/adegan-finalisasi-awal.tsx` |
+| Ubah animasi cara mengajukan akun SIMPEL | `src/components/adegan-akun-simpel.tsx` |
+| Ubah animasi cara mendaftar seminar proposal dan hasil | `src/components/adegan-daftar-seminar.tsx` |
+| Ubah animasi cara mengunduh undangan seminar | `src/components/adegan-undangan.tsx` |
+| Ubah animasi cara mengirim undangan dan naskah ke dosen | `src/components/adegan-kirim-undangan.tsx` |
+| Ubah animasi pengingat dosen dan syarat mulai seminar | `src/components/adegan-pengingat.tsx` |
 | Ubah animasi cara mengunggah berita acara seminar | `src/components/adegan-berita-acara.tsx` |
 | Ubah contoh melengkapi nilai dan tanda tangan berita acara | `src/components/adegan-ttd-berita-acara.tsx` |
 | Ubah denah, ruangan, dan rutenya di Jurusan JTIK | `src/components/adegan-denah.tsx` |
 | Ubah pilihan tujuan, prodi, dan pintu masuk di denah | `src/components/denah-jurusan.tsx` |
-| Ubah tiruan MY SAMS di ketiga animasi MY SAMS itu | `src/components/adegan-my-sams.tsx` |
+| Ubah tiruan WhatsApp yang dipakai bersama oleh animasi-animasi itu | `src/components/adegan-whatsapp.tsx` |
+| Ubah tiruan MY SAMS yang dipakai bersama oleh animasi-animasi itu | `src/components/adegan-my-sams.tsx` |
 | Ubah tulisan hak cipta (tahunnya mengikuti jam perangkat) | `src/components/hak-cipta.tsx` |
 | Ubah tombol simpan, WA, dan cetak | `src/components/aksi-berkas.tsx` |
 | Ubah judul lembar, kalimat pernyataan, atau penjelasan tiap lembar | `src/lib/lembar.ts` |

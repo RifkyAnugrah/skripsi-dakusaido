@@ -1,37 +1,21 @@
 import { CONTOH } from "@/lib/contoh";
-import { Isian, Kursor, maju, Teks, TINGGI, type Adegan } from "./adegan-bagian";
+import { Kursor, maju, Teks, TINGGI, type Adegan } from "./adegan-bagian";
 import {
   Bingkai,
   DETAIL_TERISI,
   FormulirLayanan,
   HalamanDepan,
-  ketikBaris,
+  LAYANAN_LAINNYA,
   Lencana,
   MASUK_MY_SAMS,
-  PanahPilihan,
   PilihLayanan,
-  sedang,
+  SAMPAI_LAYANAN_LAINNYA,
   StatusLayanan,
   TAMBAH_LAYANAN,
+  TulisDetail,
 } from "./adegan-my-sams";
 
 /** Peragaan mengunggah berita acara seminar di tiruan MY SAMS. Semua datanya contoh, termasuk nilainya. */
-const LAYANAN = "Layanan Lainnya";
-
-const DAFTAR_LAYANAN = [
-  "Pilih Layanan",
-  "Layanan Seputar SIA",
-  "Pengajuan Judul",
-  "Daftar Seminar Proposal",
-  "Daftar Seminar Hasil",
-  "Finalisasi Nilai Awal",
-  "Surat Observasi",
-  "Pengantar Cuti",
-  "Surat Rekomendasi",
-  "Surat Keterangan Aktif",
-  LAYANAN,
-];
-
 const SYARAT = ["Unggah bukti sesuai keperluanmu,", "yaitu berita acara seminar."];
 
 export type Seminar = "proposal" | "hasil";
@@ -54,21 +38,6 @@ const detail = (seminar: Seminar) => [
   `Dosen Penguji 1 Nilai (${NILAI[2][1]})`,
   "Dosen Penguji 2 nilai diinput dosennya",
 ];
-
-function TulisDetail({ t, seminar }: { t: number; seminar: Seminar }) {
-  const n = maju(t, 800, 4800);
-  return (
-    <>
-      <rect x={106} y={46} width={254} height={TINGGI - 46} className="fill-kartu" />
-      <Isian x={116} y={62} lebar={232} label="Jenis Layanan" isi={[LAYANAN]} />
-      <PanahPilihan y={78} />
-      <Isian x={116} y={107} lebar={232} tinggi={114} label="Detail Layanan" aktif={sedang(n)} isi={ketikBaris(detail(seminar), n)} />
-      <Isian x={116} y={243} lebar={232} tinggi={25} label="File Pendukung" isi={[]} />
-      <Bingkai aktif={0} />
-      <Kursor t={t} klik={[700]} jalur={[[0, 318, 232], [550, 326, 196], [5800, 326, 196], [6500, 290, 238]]} />
-    </>
-  );
-}
 
 const MENU_NILAI = 1700;
 const WARNA: Record<Seminar, string> = { proposal: "#0b7d68", hasil: "#3f4bb0" };
@@ -136,25 +105,25 @@ const buat = (seminar: Seminar): Adegan[] => {
       judul: "Pilih Layanan Lainnya",
       keterangan: "Letaknya paling bawah, jadi gulir daftarnya sampai habis.",
       lama: 6800,
-      Gambar: ({ t }) => <PilihLayanan t={t} layanan={LAYANAN} daftar={DAFTAR_LAYANAN} syarat={SYARAT} />,
+      Gambar: ({ t }) => <PilihLayanan t={t} layanan={LAYANAN_LAINNYA} daftar={SAMPAI_LAYANAN_LAINNYA} syarat={SYARAT} />,
     },
     {
       judul: "Tulis data dan nilai tiap dosen",
       keterangan: "Salin nilai di samping tanda tangan tiap dosen. Kalau dosennya menginput sendiri di MY SAMS, tulis begitu di samping namanya.",
       lama: 7200,
-      Gambar: ({ t }) => <TulisDetail t={t} seminar={seminar} />,
+      Gambar: ({ t }) => <TulisDetail t={t} layanan={LAYANAN_LAINNYA} detail={detail(seminar)} />,
     },
     {
       judul: "Unggah berita acaranya",
       keterangan: "Pilih scan yang tanda tangannya sudah lengkap (PDF, maksimal 1 MB), lalu tekan Tambah.",
       lama: 5600,
-      Gambar: ({ t }) => <FormulirLayanan t={t + DETAIL_TERISI} layanan={LAYANAN} detail={detail(seminar).slice(-4)} berkas={berkas} />,
+      Gambar: ({ t }) => <FormulirLayanan t={t + DETAIL_TERISI} layanan={LAYANAN_LAINNYA} detail={detail(seminar).slice(-4)} berkas={berkas} />,
     },
     {
       judul: "Tunggu statusnya Selesai",
       keterangan: "Lihat di Daftar Layanan. Kalau Ditolak, baca alasannya di kolom Status, lalu ajukan lagi.",
       lama: 6200,
-      Gambar: ({ t }) => <StatusLayanan t={t} layanan={LAYANAN} sesudah={["Berita acaramu sudah", "diterima. Lanjut cek", "nilainya."]} />,
+      Gambar: ({ t }) => <StatusLayanan t={t} layanan={LAYANAN_LAINNYA} sesudah={["Berita acaramu sudah", "diterima. Lanjut cek", "nilainya."]} />,
     },
     {
       judul: "Cek nilaimu",
