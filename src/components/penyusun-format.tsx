@@ -369,7 +369,7 @@ export function PenyusunFormat() {
             )}
           </Bagian>
 
-          <Bagian judul="Halaman lain" keterangan="Yang bertanda jika ada boleh tidak dipakai. Isinya diketik di Word.">
+          <Bagian judul="Halaman lain" keterangan="Yang bertanda jika ada atau di luar panduan boleh tidak dipakai. Isinya diketik di Word.">
             <DaftarHalaman
               judul="Bagian awal"
               halaman={awal}
@@ -579,7 +579,9 @@ function DaftarHalaman({
                   className="size-5 cursor-pointer accent-[var(--color-utama)]"
                 />
                 {h.judul}
-                <span className="rounded-md bg-lembut px-1.5 py-0.5 text-xs font-bold text-redup">jika ada</span>
+                <span className="rounded-md bg-lembut px-1.5 py-0.5 text-xs font-bold text-redup">
+                  {h.tambahan ? "di luar panduan" : "jika ada"}
+                </span>
               </label>
             ) : (
               <span className="flex-1 pl-7">{h.judul}</span>

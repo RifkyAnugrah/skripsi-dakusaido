@@ -343,6 +343,7 @@ export type KodeHalaman =
   | "keaslian"
   | "publikasi"
   | "motto"
+  | "persembahan"
   | "abstrak"
   | "abstract"
   | "kata-pengantar"
@@ -364,6 +365,8 @@ export type Halaman = {
   opsional?: boolean;
   /** Lembar di menu Lembar yang membuat halaman ini. */
   lembar?: string;
+  /** Halaman yang tidak disebut panduan, tetapi lazim ada di skripsi. */
+  tambahan?: boolean;
 };
 
 export type Kerangka = {
@@ -394,6 +397,9 @@ export function halamanAwal(fase: Fase): Halaman[] {
       judul: "PERSETUJUAN PUBLIKASI UNTUK KEPENTINGAN AKADEMIK",
       lembar: "persetujuan-publikasi",
     },
+    // Panduan 4.2.1 dan 4.2.3 tidak menyebut halaman persembahan. Judul dan letaknya (sebelum motto)
+    // mengikuti contoh skripsi PTIK 2026 yang sudah jadi.
+    { kode: "persembahan", judul: "HALAMAN PERSEMBAHAN", opsional: true, tambahan: true },
     { kode: "motto", judul: "MOTTO", opsional: true },
     { kode: "abstrak", judul: "ABSTRAK" },
     { kode: "abstract", judul: "ABSTRACT" },
@@ -422,7 +428,7 @@ export function halamanAkhir(fase: Fase, jenis: KodeJenis): Halaman[] {
 }
 
 /** Bawaan sakelar halaman opsional: yang jarang dipakai dimatikan. */
-const HALAMAN_MATI: KodeHalaman[] = ["biaya", "motto", "daftar-simbol"];
+const HALAMAN_MATI: KodeHalaman[] = ["biaya", "daftar-simbol"];
 
 let nomorId = 0;
 export const idBaru = () => `b${Date.now().toString(36)}${(nomorId++).toString(36)}`;
