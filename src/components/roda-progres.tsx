@@ -26,6 +26,17 @@ function jalurGigi(gigi: number, arah: number) {
   );
 }
 
+/** Garis luar roda gigi berpusat di nol, dengan gigi pertama tepat di arah nol derajat. */
+export function badanRoda(gigi: number) {
+  const dasar = gigi - DASAR;
+  const langkah = 360 / gigi;
+  return (
+    Array.from({ length: gigi }, (_, i) => (i === 0 ? "M" : `A${dasar} ${dasar} 0 0 1 `) + jalurGigi(gigi, i * langkah)).join(
+      " ",
+    ) + `A${dasar} ${dasar} 0 0 1 ${titik(dasar, -0.26 * langkah)}Z`
+  );
+}
+
 /**
  * Roda gigi bergaya garis dengan ikon tegak di tengahnya. Hanya hiasan yang mengikuti progres.
  * Dua roda bersatuan `--u` sama bisa saling mengait; lihat `.roda-kait` di globals.css.
@@ -50,13 +61,10 @@ export function RodaProgres({
   className?: string;
   style?: CSSProperties;
 }) {
-  const langkah = 360 / gigi;
   const dasar = gigi - DASAR;
   const pelek = dasar * 0.86;
   const poros = dasar * (gigi > 16 ? 0.44 : 0.64);
   const luar = gigi + PUNCAK + TEPI;
-  // Gigi pertama tepat di arah nol derajat.
-  const semua = Array.from({ length: gigi }, (_, i) => i * langkah);
   return (
     <div
       aria-hidden
@@ -76,17 +84,7 @@ export function RodaProgres({
           className="roda"
           style={{ transform: `rotate(calc(var(--arah, 0deg) + ${Number(sudut.toFixed(3))}deg))` }}
         >
-          <path
-            className="roda-badan"
-            d={
-              semua
-                .map((a, i) => {
-                  const ke = i === 0 ? "M" : `A${dasar} ${dasar} 0 0 1 `;
-                  return ke + jalurGigi(gigi, a);
-                })
-                .join(" ") + `A${dasar} ${dasar} 0 0 1 ${titik(dasar, -0.26 * langkah)}Z`
-            }
-          />
+          <path className="roda-badan" d={badanRoda(gigi)} />
           <circle r={pelek} />
           {Array.from({ length: jariJari }, (_, i) => (
             <path

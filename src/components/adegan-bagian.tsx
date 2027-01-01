@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { JALUR_KURSOR } from "./ikon";
 
 /**
  * Bagian gambar untuk tiruan situs kampus di dalam peragaan. Tiap adegan digambar dari
@@ -75,7 +76,7 @@ export function Kursor({ t, jalur, klik = [] }: { t: number; jalur: Titik[]; kli
     <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
       {riak < 1 && <circle r={4 + riak * 14} fill="none" strokeWidth={2.5} opacity={1 - riak} className="stroke-utama" />}
       <path
-        d="M0 0v14.5l3.6-3.3 2.5 5.6 2.7-1.2-2.5-5.5h4.9Z"
+        d={JALUR_KURSOR}
         transform={riak < 0.35 ? "scale(.86)" : undefined}
         fill="#fff"
         stroke="#14181e"

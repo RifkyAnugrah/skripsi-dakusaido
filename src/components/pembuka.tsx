@@ -4,7 +4,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DUNIA } from "@/lib/alur";
 import { hitungSemua, hitungTahap, useCentang } from "@/lib/progres";
-import { IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
+import { JALUR_PESAWAT } from "./ikon";
+import { garisIkon, IKON_TAHAP, IkonCentang, IkonPosPeta } from "./ikon-peta";
 import { gayaKartu } from "./kartu";
 import { tugasBerikut } from "./ringkasan-progres";
 import { TautanTombol } from "./tombol";
@@ -36,6 +37,27 @@ export function LangkahBerikut() {
   );
 }
 
+/**
+ * Pesawat dari mesin lembar melintas di belakang bulatan tahap. Di layar lebar satu lintasan untuk
+ * enam tahap; di HP dua baris, dan pesawatnya pindah ke baris kedua setelah baris pertama selesai.
+ */
+const Lintasan = ({ baris }: { baris: 1 | 2 }) => (
+  <span
+    aria-hidden
+    data-baris={baris}
+    className={`lintasan pointer-events-none absolute -top-1 left-0 block h-14 w-[300%] overflow-hidden ${
+      baris === 1 ? "lg:w-[600%]" : "lg:hidden"
+    }`}
+  >
+    <span className="melintas flex h-full items-center justify-end">
+      <span className="h-0.5 w-20 rounded-full bg-linear-to-l from-utama to-transparent" />
+      <svg {...garisIkon} className="size-7 rotate-45 fill-kartu text-tautan">
+        <path d={JALUR_PESAWAT} />
+      </svg>
+    </span>
+  </span>
+);
+
 /** Cuplikan peta di Beranda; tiap tahap membuka petanya. */
 export function CuplikanPeta() {
   const centang = useCentang();
@@ -47,6 +69,7 @@ export function CuplikanPeta() {
           const { tuntas } = hitungTahap(d, centang);
           return (
             <li key={d.kode} className="relative">
+              {i % 3 === 0 && <Lintasan baris={i === 0 ? 1 : 2} />}
               {i < DUNIA.length - 1 && (
                 <span
                   aria-hidden
@@ -65,7 +88,7 @@ export function CuplikanPeta() {
                 href={`/alur#${d.kode}`}
                 className="group flex flex-col items-center gap-2.5 rounded-2xl px-1 pb-1 text-center focus-visible:outline-3 focus-visible:outline-fokus"
               >
-                <span className="relative">
+                <span className="dilewati relative" style={{ "--urut": i } as CSSProperties}>
                 {d === kini && <span aria-hidden className="denyut absolute -inset-1 rounded-full bg-utama" />}
                 <span
                   className={`timbul relative grid size-12 place-items-center rounded-full [--tebal:4px] ${

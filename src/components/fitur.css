@@ -1,0 +1,226 @@
+/*
+ * Gerakan di gambar-fitur.tsx dan kapan-saja.tsx. Semua elemen di satu gambar memakai lama dan tunda
+ * yang sama. `.putaran` memudar di ujung putaran, saat isinya kembali ke awal tanpa terlihat.
+ */
+.fitur {
+  --lama: 7s;
+
+  & :is(
+      .putaran, .n1, .n2, .n3, .n4, .n5, .n6, .n7, .n8, .peta-terbuka, .peta-lompat, .cara-kursor, .putar-samar,
+      .denah-rute, .denah-jalan, .minggu, .pesan-mengetik
+    ) {
+    animation: var(--gerak) var(--lama) linear var(--tunda, 0s) infinite;
+  }
+
+  & .putaran { --gerak: fitur-putaran; }
+  & .n1 { --gerak: fitur-n1; }
+  & .n2 { --gerak: fitur-n2; }
+  & .n3 { --gerak: fitur-n3; }
+  & .n4 { --gerak: fitur-n4; }
+  & .n5 { --gerak: fitur-n5; }
+  & .n6 { --gerak: fitur-n6; }
+  & .n7 { --gerak: fitur-n7; }
+  & .n8 { --gerak: fitur-n8; }
+  & .panjang { transform-box: fill-box; transform-origin: left center; }
+
+  & .peta-terbuka { --gerak: fitur-terbuka; }
+  & .peta-lompat { --gerak: fitur-lompat; transform: translate(210px, 74px); }
+  & .cara-kursor { --gerak: fitur-kursor; transform: translate(84px, 92px); }
+  & .putar-samar { --gerak: fitur-samar; }
+  & .denah-rute { --gerak: fitur-rute; }
+  & .denah-jalan { --gerak: fitur-jalan; transform: translate(187px, 34px); }
+  & .minggu { transform-box: fill-box; transform-origin: left center; }
+  & .minggu-0 { --gerak: fitur-minggu-0; }
+  & .minggu-1 { --gerak: fitur-minggu-1; }
+  & .minggu-2 { --gerak: fitur-minggu-2; }
+  & .pesan-mengetik { --gerak: fitur-mengetik; opacity: 0; }
+  & .pesan-titik { animation: fitur-titik 0.9s ease-in-out infinite; }
+  & .kirim-nadi { animation: fitur-nadi 1.4s ease-in-out infinite; }
+}
+
+[data-jeda="true"] :is(.fitur *, .rujukan-jalan) {
+  animation-play-state: paused !important;
+}
+
+@keyframes fitur-putaran {
+  0% { opacity: 0; }
+  3%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes fitur-n1 {
+  0%, 6% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  13% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n2 {
+  0%, 15% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  22% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n3 {
+  0%, 24% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  31% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n4 {
+  0%, 33% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  40% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n5 {
+  0%, 42% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  49% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n6 {
+  0%, 51% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  58% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n7 {
+  0%, 60% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  67% { opacity: 1; transform: none; }
+}
+@keyframes fitur-n8 {
+  0%, 69% { opacity: 0; transform: var(--dari, scale(0.3)); animation-timing-function: var(--ease-gigi); }
+  76% { opacity: 1; transform: none; }
+}
+
+/* Peta: lebar yang terbuka bertambah saat penandanya mendarat di tugas berikutnya. */
+@keyframes fitur-terbuka {
+  0%, 12% { transform: scaleX(0.18); }
+  20%, 28% { transform: scaleX(0.365); }
+  36%, 44% { transform: scaleX(0.555); }
+  52%, 60% { transform: scaleX(0.74); }
+  68%, 97% { transform: none; }
+  100% { transform: scaleX(0); }
+}
+
+@keyframes fitur-lompat {
+  0% { opacity: 0; transform: translate(30px, 54px); }
+  5%, 12% { opacity: 1; transform: translate(30px, 74px); animation-timing-function: ease-out; }
+  16% { transform: translate(52px, 35px); animation-timing-function: ease-in; }
+  20%, 28% { transform: translate(75px, 46px); animation-timing-function: ease-out; }
+  32% { transform: translate(98px, 36px); animation-timing-function: ease-in; }
+  36%, 44% { transform: translate(120px, 74px); animation-timing-function: ease-out; }
+  48% { transform: translate(142px, 35px); animation-timing-function: ease-in; }
+  52%, 60% { transform: translate(165px, 46px); animation-timing-function: ease-out; }
+  64% { transform: translate(188px, 36px); animation-timing-function: ease-in; }
+  68%, 95% { opacity: 1; transform: translate(210px, 74px); }
+  100% { opacity: 0; transform: translate(210px, 74px); }
+}
+
+@keyframes fitur-kursor {
+  0%, 4% { transform: translate(196px, 98px); animation-timing-function: ease-in-out; }
+  13%, 30% { transform: translate(122px, 62px); animation-timing-function: ease-in-out; }
+  41%, 44% { transform: translate(84px, 92px); }
+  46% { transform: translate(84px, 92px) scale(0.8); }
+  49%, 88% { transform: translate(84px, 92px); animation-timing-function: ease-in-out; }
+  100% { transform: translate(196px, 98px); }
+}
+
+@keyframes fitur-samar {
+  0%, 58% { opacity: 0; }
+  66%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Panjang ruasnya 43, 67, dan 29 dari 139. */
+@keyframes fitur-rute {
+  0%, 8% { stroke-dashoffset: 1; }
+  24% { stroke-dashoffset: 0.691; }
+  48% { stroke-dashoffset: 0.209; }
+  58%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes fitur-jalan {
+  0%, 8% { transform: translate(120px, 106px); }
+  24% { transform: translate(120px, 63px); }
+  48% { transform: translate(187px, 63px); }
+  58%, 100% { transform: translate(187px, 34px); }
+}
+
+@keyframes fitur-minggu-0 {
+  0%, 5% { transform: scaleX(0); animation-timing-function: steps(7); }
+  28%, 100% { transform: none; }
+}
+@keyframes fitur-minggu-1 {
+  0%, 28% { transform: scaleX(0); animation-timing-function: steps(7); }
+  51%, 100% { transform: none; }
+}
+@keyframes fitur-minggu-2 {
+  0%, 51% { transform: scaleX(0); animation-timing-function: steps(5); }
+  68%, 100% { transform: none; }
+}
+
+@keyframes fitur-mengetik {
+  0%, 33% { opacity: 0; }
+  36%, 50% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+
+@keyframes fitur-titik {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: translateY(-4px); }
+}
+
+@keyframes fitur-nadi {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Buka kapan saja: satu putaran 24 jam, dimulai pukul 06.00 ---------- */
+
+.sehari {
+  --sehari: 20s;
+
+  & .langit-putar { animation: sehari-putar var(--sehari) linear infinite; }
+  & .malam { opacity: 0; animation: sehari-malam var(--sehari) linear infinite; }
+  & .jam-geser { transform: translateY(-156px); animation: sehari-jam var(--sehari) steps(24) infinite; }
+}
+
+@keyframes sehari-putar {
+  from { transform: rotate(-90deg); }
+  to { transform: rotate(270deg); }
+}
+
+@keyframes sehari-malam {
+  0% { opacity: 0.5; }
+  6%, 44% { opacity: 0; }
+  56%, 94% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+@keyframes sehari-jam {
+  from { transform: none; }
+  to { transform: translateY(-624px); }
+}
+
+/* ---------- Dokumen rujukan yang berjalan ---------- */
+
+.rujukan {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+.rujukan-jalan {
+  animation: rujukan-jalan 30s linear infinite;
+
+  &[data-balik="true"] {
+    animation-direction: reverse;
+  }
+}
+
+.rujukan:hover .rujukan-jalan {
+  animation-play-state: paused;
+}
+
+@keyframes rujukan-jalan {
+  to { transform: translateX(-50%); }
+}
+
+/* Tanpa gerakan, deretannya digulir sendiri oleh pengguna. */
+@media (prefers-reduced-motion: reduce) {
+  .rujukan {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .rujukan-jalan > [aria-hidden] {
+    display: none;
+  }
+}

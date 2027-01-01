@@ -20,6 +20,8 @@ export type Tugas = {
   tautan?: { label: string; url: string };
   /** Animasi cara mengerjakannya, dibuka lewat tombol "Lihat caranya" atau "Lihat contohnya". */
   peragaan?: KodePeragaan;
+  /** Animasi contoh isi berkas wajibnya, untuk tugas yang `peragaan`-nya sudah dipakai. */
+  contohBerkas?: KodePeragaan;
   /** Animasi rute ke ruangannya di Jurusan JTIK, dibuka lewat tombol "Lihat denah". */
   denah?: KodeDenah;
   /** Tautan ke halaman Format untuk fase penulisan ini. */
@@ -36,6 +38,7 @@ export type KodePeragaan =
   | "sk-pembimbing"
   | "finalisasi-awal"
   | "daftar-proposal"
+  | "berkas-proposal"
   | "daftar-hasil"
   | "undangan-proposal"
   | "undangan-hasil"
@@ -229,7 +232,7 @@ export const ALUR: Tahap[] = [
       {
         id: "proposal-ikut-seminar",
         judul: "Ikuti 5 seminar proposal mahasiswa JTIK",
-        catatan: "Ajukan pertanyaan dan simpan tangkapan layar saat angkat tangan sebagai bukti.",
+        catatan: "Ajukan pertanyaan dan simpan tangkapan layar saat angkat tangan sebagai bukti. Catat juga nama mahasiswa dan tanggalnya.",
       },
       { id: "proposal-ppt", judul: "Buat PPT seminar proposal" },
       {
@@ -239,17 +242,18 @@ export const ALUR: Tahap[] = [
         langkah: [
           "Di MY SAMS, pilih Daftar Seminar Proposal.",
           "Tulis nama, NIM, judul, serta nama pembimbing dan penguji. Kalau judulnya berbeda dari SK Pembimbing, tulis judul yang baru.",
-          "Gabungkan berkas wajib jadi satu PDF (maksimal 1 MB), lalu unggah.",
+          "Gabungkan berkas wajib jadi satu PDF (maksimal 1 MB), lalu unggah. Beri judul di tiap halamannya.",
           TUNGGU_ADMIN,
           ...SAMPAI_DIMULAI,
         ],
         berkas: [
           "SK Pembimbing",
-          "Lembar pengesahan proposal",
           "Lembar konsultasi Pembimbing I dan II",
-          "Bukti mengikuti 5 seminar proposal",
+          "Lembar pengesahan proposal",
+          "Bukti mengikuti 5 seminar proposal: nama, tanggal, dan tangkapan layar saat angkat tangan",
         ],
         peragaan: "daftar-proposal",
+        contohBerkas: "berkas-proposal",
         tautan: MY_SAMS,
       },
       { id: "proposal-undangan", judul: "Unduh undangan dan berita acara seminar", ...UNDANGAN, peragaan: "undangan-proposal" },

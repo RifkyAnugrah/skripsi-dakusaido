@@ -113,6 +113,7 @@ export function ItemTugas({
               </TautanTombol>
             )}
             {tugas.peragaan && <PeragaanSitus kode={tugas.peragaan} utama={!selesai} />}
+            {tugas.contohBerkas && <PeragaanSitus kode={tugas.contohBerkas} utama={false} />}
             {tugas.denah && <PeragaanDenah kode={tugas.denah} />}
             {tugas.tautan && (
               <a

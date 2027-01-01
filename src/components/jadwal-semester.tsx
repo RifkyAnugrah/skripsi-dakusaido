@@ -35,10 +35,7 @@ export function JadwalSemester({ libur, dunia }: { libur: Libur[]; dunia: Dunia 
   let kabar: KabarTarget;
   if (!dibuka) kabar = { judul: dunia.nama, ajakan: "Dikerjakan setelah lulus, jadi tidak ada tenggatnya." };
   else if (selesai(dibuka)) kabar = { judul: `${dunia.nama} sudah selesai`, ajakan: `Targetnya ${tanggalPanjang(dibuka.akhir)}.` };
-  else {
-    const h = hari ?? dibuka.awal;
-    kabar = kabarTarget(dibuka, semester, h, dibuka === kini && dibuka !== target[0] && h < dibuka.awal);
-  }
+  else kabar = kabarTarget(dibuka, semester, hari ?? dibuka.awal, dibuka === kini);
   const { judul, ajakan, catatan } = kabar;
 
   return (
@@ -46,18 +43,18 @@ export function JadwalSemester({ libur, dunia }: { libur: Libur[]; dunia: Dunia 
       aria-labelledby="judul-semester"
       className="mt-4 grid gap-x-10 gap-y-3 px-4 py-3 lg:grid-cols-[1fr_auto] lg:px-6 lg:py-4"
     >
-      {/* Di HP ajakannya bisa dua baris; tempatnya disediakan supaya halaman tidak bergeser saat tahapnya diganti. */}
-      <div className={`max-[30rem]:min-h-22 ${hari === undefined ? "invisible" : ""}`}>
+      {/* Tempat ajakan (dua baris di HP) dan catatannya disediakan supaya halaman tidak bergeser saat tahapnya diganti. */}
+      <div className={hari === undefined ? "invisible" : ""}>
         <h2 id="judul-semester" className="text-sm font-bold text-redup">
           Target lulus {nama.toLowerCase()}
         </h2>
         <p className="huruf-judul mt-0.5 text-lg leading-tight text-balance lg:text-xl">{judul}</p>
         {ajakan && (
-          <p className="mt-1 flex gap-1.5 text-sm font-bold text-pretty text-tautan lg:text-base">
+          <p className="mt-1 flex gap-1.5 text-sm font-bold text-pretty text-tautan max-[30rem]:min-h-[2lh] lg:text-base">
             <IkonPosPeta nama="toga" aktif className="size-5 shrink-0 lg:size-6" /> {ajakan}
           </p>
         )}
-        {catatan && <p className="mt-1 text-sm text-pretty">{catatan}</p>}
+        <p className="mt-1 min-h-[1lh] text-sm text-pretty">{catatan}</p>
       </div>
       <dl className="flex justify-between gap-x-8 text-sm leading-snug lg:text-right">
         <div>
@@ -71,13 +68,20 @@ export function JadwalSemester({ libur, dunia }: { libur: Libur[]; dunia: Dunia 
       </dl>
       <ol className="grid grid-cols-4 gap-x-1.5 lg:col-span-2 lg:gap-x-3">
         {target.map((t) => (
-          <TahapTarget key={t.dunia.kode} target={t} hari={hari} selesai={selesai(t)} dibuka={t === dibuka} />
+          <TahapTarget
+            key={t.dunia.kode}
+            target={t}
+            hari={hari}
+            selesai={selesai(t)}
+            nanti={hari !== undefined && belumWaktunya(t, semester, hari)}
+            dibuka={t === dibuka}
+          />
         ))}
       </ol>
       <div className="grid gap-x-10 gap-y-3 border-t border-garis pt-3 lg:col-span-2 lg:grid-cols-[1fr_auto] lg:items-center">
         <p className="text-sm text-pretty">
-          Tenggat tiap tahap adalah perkiraan, dihitung mundur dari batas lulus. Kalau belum lulus sampai{" "}
-          {tanggalPanjang(batas)}, kamu harus bayar UKT lagi. UKT {ukt.semester} dibayar{" "}
+          Tenggat dan lama tiap tahap adalah perkiraan, dihitung mundur dari batas lulus. Lebih cepat lebih baik.
+          Kalau belum lulus sampai {tanggalPanjang(batas)}, kamu harus bayar UKT lagi. UKT {ukt.semester} dibayar{" "}
           <span className="whitespace-nowrap">
             {tanggalRentang({ awal: nomorHari(ukt.dari), akhir: nomorHari(ukt.sampai) })}
           </span>
@@ -100,10 +104,19 @@ export function JadwalSemester({ libur, dunia }: { libur: Libur[]; dunia: Dunia 
 /** `ajakan` tampil menonjol; `catatan` keterangan tambahannya. */
 type KabarTarget = { judul: string; ajakan?: string; catatan?: string };
 
-/** `lebihCepat` berarti tahap ini sudah dikerjakan sebelum waktunya. */
-function kabarTarget({ dunia, akhir }: Target, semester: Semester, hari: number, lebihCepat: boolean): KabarTarget {
+/**
+ * Sisa hari sampai tenggatnya ikut menghitung waktu tahap sebelumnya, jadi yang ditampilkan lama tahap itu saja.
+ * Tahap pertama selalu memakai sisa hari, juga sebelum bimbingan dimulai.
+ */
+const belumWaktunya = ({ awal }: Target, { mulai }: Semester, hari: number) => hari < awal && awal > nomorHari(mulai);
+
+const lamaTahap = ({ awal, akhir }: Target) => `${akhir - awal + 1} hari`;
+
+/** `kini` berarti tahap inilah yang sedang dikerjakan. */
+function kabarTarget(target: Target, semester: Semester, hari: number, kini: boolean): KabarTarget {
+  const { dunia, awal, akhir } = target;
   const tahap = dunia.nama;
-  const { batas, tujuan } = semester;
+  const { mulai, batas, tujuan } = semester;
   const sisa = akhir - hari;
   const batasLulus = kabarSemester(semester, hari);
   if (hari > nomorHari(batas)) return { judul: batasLulus, catatan: `Lanjutkan ${tahap} di semester berikutnya.` };
@@ -114,14 +127,26 @@ function kabarTarget({ dunia, akhir }: Target, semester: Semester, hari: number,
       catatan: "Kalau sebenarnya sudah selesai, centang tugasnya di peta.",
     };
   }
+  const judul = dunia.kode === "tutup" ? "Ayo selesaikan studi kamu!" : `Selesaikan ${tahap}`;
+  if (belumWaktunya(target, semester, hari)) {
+    const lebihCepat = awal - Math.max(hari, nomorHari(mulai));
+    return {
+      judul,
+      ajakan: `Kerjakan dalam ${lamaTahap(target)} untuk ${tujuan}.`,
+      catatan: kini ? `Kamu lebih cepat ${lebihCepat} hari dari target.` : `Jadwalnya ${tanggalRentang(target)}.`,
+    };
+  }
   return {
-    judul: dunia.kode === "tutup" ? "Ayo selesaikan studi kamu!" : `Selesaikan ${tahap}`,
+    judul,
     ajakan: `Paling telat ${sisa === 0 ? "hari ini" : lagi(sisa)} untuk ${tujuan}.`,
-    catatan: lebihCepat ? "Kamu lebih cepat dari target." : undefined,
+    catatan: `Tenggatnya ${tanggalPanjang(akhir)}.`,
   };
 }
 
-function TahapTarget({ target: t, hari, selesai, dibuka }: { target: Target; hari?: number; selesai: boolean; dibuka: boolean }) {
+/** `nanti` berarti tahapnya belum waktunya menurut jadwal. */
+type IsiTahap = { target: Target; hari?: number; selesai: boolean; nanti: boolean; dibuka: boolean };
+
+function TahapTarget({ target: t, hari, selesai, nanti, dibuka }: IsiTahap) {
   const { nama, kode } = t.dunia;
   const sisa = hari === undefined ? undefined : t.akhir - hari;
   const lewat = !selesai && sisa !== undefined && sisa < 0;
@@ -130,7 +155,8 @@ function TahapTarget({ target: t, hari, selesai, dibuka }: { target: Target; har
   let kabar = "";
   if (selesai) kabar = "Selesai";
   else if (lewat) kabar = `Lewat ${-sisa} hari`;
-  else if (dibuka && sisa !== undefined) kabar = sisa === 0 ? "Hari ini" : lagi(sisa);
+  else if (nanti) kabar = lamaTahap(t);
+  else if (sisa !== undefined) kabar = sisa === 0 ? "Hari ini" : lagi(sisa);
 
   return (
     <li className="min-w-0 text-xs leading-snug lg:text-sm">

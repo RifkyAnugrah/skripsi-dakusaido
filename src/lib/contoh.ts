@@ -25,6 +25,16 @@ export const CONTOH: DataBerkas = {
   penguji2Nip: nipContoh(4),
 };
 
+/** Ditambah tanggal dan validator, untuk lembar yang memakainya. */
+export const CONTOH_LENGKAP: DataBerkas = {
+  ...CONTOH,
+  sistem1Nama: "Nama Validator I, S.Kom., M.T.",
+  sistem1Nip: nipContoh(7),
+  tanggal: "15",
+  bulan: "3",
+  tahun: "2027",
+};
+
 const NIP_KETUA = `NIP. ${formatNip(nipContoh(5))}`;
 const NIP_PIMPINAN = `NIP. ${formatNip(nipContoh(6))}`;
 
@@ -62,7 +72,7 @@ const LANGKAH: Langkah[] = [
 ];
 const JEDA = 350;
 
-const jumlahkan = (langkah: Langkah[]) => langkah.reduce((n, l) => n + l.lama + JEDA, 0);
+const jumlahkan = (langkah: Langkah[]) => langkah.reduce((n, l) => n + l.lama + JEDA, JEDA);
 export const LAMA_MENGISI = jumlahkan(LANGKAH);
 /** Bagian sebelum mencari dosen. */
 export const LAMA_MENGETIK = jumlahkan(LANGKAH.filter((l) => l.cara !== "cari"));
@@ -71,6 +81,8 @@ export type Adegan = {
   /** Bagian yang sudah terisi, 0 sampai 1. */
   terisi: Partial<Record<KolomLembar, number>>;
   aktif?: Kolom;
+  /** Yang dituju penunjuk tetikus; sudah bergerak sejak jeda sebelumnya. Kosong setelah semuanya terisi. */
+  tuju?: Kolom;
   /** Kemajuan mencari dosen, 0 sampai 1; kosong bila sedang tidak mencari. */
   mencari?: number;
 };
@@ -78,7 +90,7 @@ export type Adegan = {
 /** Keadaan formulir dan lembar pada satu saat di animasi. */
 export function adeganPada(waktu: number): Adegan {
   const adegan: Adegan = { terisi: {} };
-  let mulai = 0;
+  let mulai = JEDA;
   for (const { kolom, cara, lama } of LANGKAH) {
     const p = Math.min(Math.max((waktu - mulai) / lama, 0), 1);
     const isi = cara === "ketik" ? p : p >= (cara === "pilih" ? 0.6 : 0.85) ? 1 : 0;
@@ -96,6 +108,7 @@ export function adeganPada(waktu: number): Adegan {
       adegan.aktif = kolom;
       if (cara === "cari" && !isi) adegan.mencari = p;
     }
+    if (waktu >= mulai - JEDA && waktu < mulai + lama) adegan.tuju = kolom;
     mulai += lama + JEDA;
   }
   return adegan;

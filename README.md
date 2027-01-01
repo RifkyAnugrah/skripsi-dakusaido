@@ -43,7 +43,8 @@ Yang dikirim hanya id tugas, status selesai, dan waktu perubahannya. `id` tugas 
 
 ## Halaman
 
-- `/` beranda: tombol ke `/isi`, langkah berikutnya bagi yang sudah punya progres, dan cuplikan peta.
+- `/` beranda: perkenalan, cuplikan peta, semua fitur, dokumen rujukan, lalu cara memakai lembarnya. Yang sudah punya progres melihat langkah berikutnya di paling atas.
+- Intro dakusaido tampil sekali di beranda pada kunjungan pertama, lalu ditandai di `localStorage` (`src/lib/intro.ts`). Tombol **Putar intro** memutarnya lagi.
 - `/isi/<lembar>` formulir. Tiap lembar punya alamat sendiri, misalnya `/isi/pengesahan-skripsi`, sehingga tautannya bisa langsung dibagikan.
 - `/alur` peta tugas. Isi tugas, dan pembagian posnya ada di `src/lib/alur.ts`. Kartu target lulus di atasnya memakai tanggal di `src/lib/kalender.ts`; tenggat tiap tahap dihitung mundur dari batas lulus di `src/lib/target.ts`. Isi pop-up "Lihat seluruh kalender akademik 2027" ada di `src/lib/kalender-akademik.ts`. Logo kegiatan dan hari liburnya ada di `src/lib/logo-kalender.ts`; hari libur dicocokkan dari namanya.
 - Kalender bimbingan di `/alur` menampilkan hari yang bisa dipakai bimbingan dan liburnya. Saat libur, `/alur` dan `/pesan` menampilkan "Hari ini kampus libur" beserta hari bimbingan berikutnya. Hari liburnya dari kalender umum "Hari libur di Indonesia" milik Google, diambil server sekali sehari tanpa kunci API (`src/lib/libur.ts`), ditambah `LIBUR_KAMPUS` di `src/lib/kalender.ts`.
@@ -116,6 +117,15 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ubah perkiraan lama tiap tahap untuk target lulus dan rencana darurat | `LAMA_TAHAP` di `src/lib/target.ts` |
 | Ubah teks beranda | `src/app/page.tsx` |
 | Ubah contoh data dan urutan animasi pengisian | `src/lib/contoh.ts` |
+| Ubah kartu fitur dan kalimat perkenalan di beranda (angkanya dihitung otomatis) | `FITUR` di `src/app/page.tsx` |
+| Ubah kalimat, urutan, dan lama intro di kunjungan pertama | `src/components/isi-intro.tsx` dan `src/components/isi-intro.css` |
+| Ubah gambar bergerak di kartu fitur | `src/components/gambar-fitur.tsx` dan `src/components/fitur.css` |
+| Ubah gambar siang dan malam "Buka jam berapa pun" | `src/components/kapan-saja.tsx` |
+| Tambah dokumen atau situs rujukan di beranda | `src/lib/rujukan.ts` |
+| Ubah daftar "Siapkan dulu" dan letak sorotannya di lembar | `PERSIAPAN` di `src/app/page.tsx` |
+| Ubah gambar Simpan PDF, Kirim ke WA, dan Cetak di beranda | `src/components/gambar-hasil.tsx` |
+| Ubah urutan dan kecepatan peragaan tanda tangan di beranda | `src/lib/adegan-tinta.ts` |
+| Ubah mesin lembar yang bergerak di beranda | `src/components/mesin-lembar.tsx` dan `src/components/mesin-lembar.css` |
 | Ubah animasi cara mengajukan di SIAKAD | `src/components/adegan-siakad.tsx` |
 | Ubah animasi cara membuat surat bebas lab | `src/components/adegan-bebas-lab.tsx` |
 | Ubah animasi cara mengurus bebas pustaka JTIK | `src/components/adegan-pustaka-jtik.tsx` |
@@ -124,6 +134,7 @@ Bila isi penilaiannya berubah, ubah di dua tempat: `src/lib/validasi.ts` untuk P
 | Ubah animasi cara mengajukan finalisasi nilai awal | `src/components/adegan-finalisasi-awal.tsx` |
 | Ubah animasi cara mengajukan akun SIMPEL | `src/components/adegan-akun-simpel.tsx` |
 | Ubah animasi cara mendaftar seminar proposal dan hasil | `src/components/adegan-daftar-seminar.tsx` |
+| Ubah contoh berkas pendukung seminar proposal | `src/components/adegan-berkas-proposal.tsx` |
 | Ubah animasi cara mengunduh undangan seminar | `src/components/adegan-undangan.tsx` |
 | Ubah animasi cara mengirim undangan dan naskah ke dosen | `src/components/adegan-kirim-undangan.tsx` |
 | Ubah animasi pengingat dosen dan syarat mulai seminar | `src/components/adegan-pengingat.tsx` |

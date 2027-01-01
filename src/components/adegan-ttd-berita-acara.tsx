@@ -10,7 +10,7 @@ import { ketikBaris } from "./adegan-my-sams";
  * tetapi semua nama, tanggal, nilai, dan tanda tangannya karangan.
  */
 const HITAM = "#14181e";
-const PENA = "#2546b8";
+export const PENA = "#2546b8";
 const KERTAS = { lebar: 340, tinggi: 604 };
 
 /** Urutannya mengikuti nomor di berita acara. */
@@ -28,7 +28,7 @@ const DOSEN = [3, 4, 5, 6];
 const nilaiDosen = (i: number) => NILAI[i - DOSEN[0]][1].replace(".", ",");
 const barisPanitia = (i: number) => 256 + i * 27;
 
-const Cetak = ({ x, y, besar = 10.5, tebal = false, tengah = false, children }: { x: number; y: number; besar?: number; tebal?: boolean; tengah?: boolean; children: ReactNode }) => (
+export const Cetak = ({ x, y, besar = 10.5, tebal = false, tengah = false, children }: { x: number; y: number; besar?: number; tebal?: boolean; tengah?: boolean; children: ReactNode }) => (
   <text x={x} y={y} fontSize={besar} fontWeight={tebal ? 700 : 500} textAnchor={tengah ? "middle" : "start"} fill={HITAM}>
     {children}
   </text>
@@ -47,7 +47,7 @@ const Kosong = ({ x, y, lebar, isi = "", n = 0 }: { x: number; y: number; lebar:
 const UNGU = "#6a2fa0";
 
 /** Stempel contoh; `n` dari 0 sampai 1 selama ditekan ke kertas. */
-const Cap = ({ x, y, n }: { x: number; y: number; n: number }) =>
+export const Cap = ({ x, y, n }: { x: number; y: number; n: number }) =>
   n > 0 && (
     <g transform={`translate(${x} ${y}) rotate(-10) scale(${(1.35 - 0.35 * halus(n)).toFixed(3)})`} opacity={0.8 * n} fill="none" stroke={UNGU}>
       <circle r={29} strokeWidth={1.8} />
@@ -61,7 +61,7 @@ const Cap = ({ x, y, n }: { x: number; y: number; n: number }) =>
   );
 
 /** Tarikan keduanya, bila ada, dimulai setelah yang pertama. */
-const TandaTangan = ({ x, y, ke, skala, n }: { x: number; y: number; ke: number; skala: number; n: number }) =>
+export const TandaTangan = ({ x, y, ke, skala, n }: { x: number; y: number; ke: number; skala: number; n: number }) =>
   n > 0 && (
     <g transform={`translate(${x} ${y}) scale(${skala})`} fill="none" stroke={PENA} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
       {TANDA_TANGAN[ke % TANDA_TANGAN.length].map((d, i) => {

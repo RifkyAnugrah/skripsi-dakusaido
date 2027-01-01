@@ -11,25 +11,26 @@ import {
   type Adegan,
 } from "@/lib/contoh";
 import { formatNip } from "@/lib/data";
-import { useKurangiGerak } from "@/lib/gerak";
+import { useKurangiGerak, useTerlihat } from "@/lib/gerak";
 import { PRODI } from "@/lib/pejabat";
 import type { Halaman } from "@/lib/tata-letak";
+import { JALUR_KURSOR } from "./ikon";
 import { IkonGoyang } from "./ikon-goyang";
 import { Pratinjau } from "./pratinjau";
 
 const DETAK = 50;
 /** Lama hasil akhirnya dibiarkan terlihat sebelum animasi diulang. */
 const TAHAN = 3500;
+/** Saat tombol simpannya ditekan penunjuk. */
+const DITEKAN = LAMA_MENGISI + 250;
+const SELESAI = LAMA_MENGISI + TAHAN;
 
 /** Waktu animasi dalam milidetik, berulang. Sebelum pernah berjalan, lembarnya tampil sudah terisi. */
 function useWaktu(jalan: boolean) {
-  const [waktu, setWaktu] = useState(LAMA_MENGISI + TAHAN + 1);
+  const [waktu, setWaktu] = useState(SELESAI + 1);
   useEffect(() => {
     if (!jalan) return;
-    const detak = setInterval(
-      () => setWaktu((w) => (w > LAMA_MENGISI + TAHAN ? 0 : w + DETAK)),
-      DETAK,
-    );
+    const detak = setInterval(() => setWaktu((w) => (w > SELESAI ? 0 : w + DETAK)), DETAK);
     return () => clearInterval(detak);
   }, [jalan]);
   return waktu;
@@ -38,21 +39,12 @@ function useWaktu(jalan: boolean) {
 /** Tiruan formulir yang mengisi sendiri, berdampingan dengan lembar yang ikut terisi. */
 export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; children: ReactNode }) {
   const panggung = useRef<HTMLDivElement>(null);
-  const [terlihat, setTerlihat] = useState(false);
+  const terlihat = useTerlihat(panggung, 0.3);
   const [pilihan, setPilihan] = useState<boolean>();
   const kurangiGerak = useKurangiGerak();
   const jalan = pilihan ?? !kurangiGerak;
   const waktu = useWaktu(jalan && terlihat);
   const adegan = adeganPada(waktu);
-
-  useEffect(() => {
-    if (!panggung.current) return;
-    const pengamat = new IntersectionObserver(([e]) => setTerlihat(e.isIntersecting), {
-      threshold: 0.3,
-    });
-    pengamat.observe(panggung.current);
-    return () => pengamat.disconnect();
-  }, []);
 
   return (
     <section>
@@ -71,7 +63,7 @@ export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; chi
         aria-hidden
         className="mt-4 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] lg:gap-10"
       >
-        <FormulirTiruan adegan={adegan} selesai={waktu >= LAMA_MENGISI} />
+        <FormulirTiruan adegan={adegan} waktu={waktu} />
         {/* Di HP cukup bagian atas lembar, supaya formulir dan lembarnya terlihat bersamaan. */}
         <div className="aspect-[595/330] overflow-hidden bg-white shadow-[0_1px_2px_rgb(0_0_0/0.18),0_14px_30px_-12px_rgb(0_0_0/0.35)] sm:aspect-[595/400] lg:aspect-auto">
           <Pratinjau halaman={lembarSebagian(halaman, adegan.terisi)} aktif={adegan.aktif} peraga />
@@ -81,27 +73,31 @@ export function PeragaanPengisian({ halaman, children }: { halaman: Halaman; chi
   );
 }
 
-function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean }) {
-  const { terisi, aktif, mencari } = adegan;
+function FormulirTiruan({ adegan, waktu }: { adegan: Adegan; waktu: number }) {
+  const { terisi, aktif, mencari, tuju } = adegan;
+  const selesai = waktu >= LAMA_MENGISI;
+  // Sebelum animasinya pernah berjalan, tombolnya masih bertuliskan Simpan PDF.
+  const tersimpan = waktu >= DITEKAN && waktu <= SELESAI;
   const dosen = terisi.pembimbing1Nama ? CONTOH.pembimbing1Nama : "";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-kartu border border-garis bg-kartu p-4 sm:gap-5 sm:p-6">
+    <div className="relative grid grid-cols-[minmax(0,1fr)] gap-4 rounded-kartu border border-garis bg-kartu p-4 sm:gap-5 sm:p-6">
       <div className="grid grid-cols-[8fr_7fr] gap-3 sm:grid-cols-[3fr_2fr] sm:gap-4">
-        <KolomTiruan label="Nama lengkap" aktif={aktif === "nama"} mengetik>
+        <KolomTiruan nama="nama" label="Nama lengkap" aktif={aktif === "nama"} mengetik>
           {potong(CONTOH.nama, terisi.nama)}
         </KolomTiruan>
-        <KolomTiruan label="NIM" aktif={aktif === "nim"} mengetik>
+        <KolomTiruan nama="nim" label="NIM" aktif={aktif === "nim"} mengetik>
           <span className="tabular-nums">{potong(CONTOH.nim, terisi.nim)}</span>
         </KolomTiruan>
       </div>
-      <KolomTiruan label="Program studi" aktif={aktif === "prodi"} pilihan>
+      <KolomTiruan nama="prodi" label="Program studi" aktif={aktif === "prodi"} pilihan>
         {terisi.prodi ? PRODI.ptik.nama : "Pilih program studi"}
       </KolomTiruan>
-      <KolomTiruan label="Judul" aktif={aktif === "judul"} mengetik tinggi>
+      <KolomTiruan nama="judul" label="Judul" aktif={aktif === "judul"} mengetik tinggi>
         {potong(CONTOH.judul, terisi.judul)}
       </KolomTiruan>
       <div className="relative min-w-0">
         <KolomTiruan
+          nama="pembimbing1Nama"
           label="Pembimbing I"
           aktif={aktif === "pembimbing1Nama"}
           mengetik={mencari !== undefined}
@@ -120,6 +116,7 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
             ].map(([nama, nip], i) => (
               <div
                 key={nip}
+                data-tuju={i === 0 ? "dosen" : undefined}
                 className={`rounded-xl px-3 py-1.5 ${i === 0 && mencari > 0.6 ? "bg-lembut" : ""}`}
               >
                 <p className="truncate font-semibold">{nama}</p>
@@ -130,15 +127,55 @@ function FormulirTiruan({ adegan, selesai }: { adegan: Adegan; selesai: boolean 
         )}
       </div>
       <div
-        className={`flex min-h-12 items-center justify-center gap-2 rounded-xl font-bold transition-colors duration-500 ${selesai ? "bg-aksi text-white" : "bg-kunci text-redup"}`}
+        data-tuju="simpan"
+        className={`flex min-h-12 items-center justify-center gap-2 rounded-xl font-bold transition-[background-color,color,scale] duration-300 ${selesai ? "bg-aksi text-white" : "bg-kunci text-redup"} ${tersimpan && waktu < DITEKAN + 200 ? "scale-97" : ""}`}
       >
-        <IkonGoyang nama="unduh" ukuran={20} /> Simpan PDF
+        {tersimpan ? (
+          <>
+            <svg viewBox="0 0 24 24" className="centang size-5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+              <path d="m5 12.5 4.5 4.5L19 7.5" />
+            </svg>
+            PDF tersimpan
+          </>
+        ) : (
+          <>
+            <IkonGoyang nama="unduh" ukuran={20} /> Simpan PDF
+          </>
+        )}
       </div>
+      {waktu <= SELESAI && <Penunjuk tuju={(mencari ?? 0) > 0.45 ? "dosen" : (tuju ?? "simpan")} />}
+    </div>
+  );
+}
+
+/** Penunjuk tetikus yang berpindah ke `data-tuju` berikutnya di formulirnya, lalu menekan. */
+function Penunjuk({ tuju }: { tuju: string }) {
+  const penunjuk = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const { style, parentElement } = penunjuk.current!;
+    const sasaran = parentElement!.querySelector(`[data-tuju="${tuju}"]`);
+    if (!sasaran) return;
+    const a = parentElement!.getBoundingClientRect();
+    const b = sasaran.getBoundingClientRect();
+    // Agak ke kanan, supaya tidak menutupi tulisannya.
+    style.transform = `translate(${b.left - a.left + b.width * 0.72}px, ${b.top - a.top + Math.min(b.height * 0.55, 34)}px)`;
+  }, [tuju]);
+  return (
+    <div ref={penunjuk} className="penunjuk pointer-events-none absolute top-0 left-0 z-2">
+      <span
+        key={tuju}
+        className="tekan absolute -top-3.5 -left-3.5 size-7 rounded-full border-2 border-utama"
+        style={{ animationDelay: tuju === "dosen" ? "1.05s" : undefined }}
+      />
+      <svg viewBox="-1 -1 14 20" className="absolute -top-px -left-px h-7 w-5">
+        <path d={JALUR_KURSOR} fill="#fff" stroke="#14181e" strokeWidth={1.1} strokeLinejoin="round" />
+      </svg>
     </div>
   );
 }
 
 function KolomTiruan({
+  nama,
   label,
   aktif,
   mengetik = false,
@@ -146,6 +183,7 @@ function KolomTiruan({
   tinggi = false,
   children,
 }: {
+  nama: string;
   label: string;
   aktif: boolean;
   mengetik?: boolean;
@@ -157,6 +195,7 @@ function KolomTiruan({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
       <p className="text-sm font-bold">{label}</p>
       <div
+        data-tuju={nama}
         className={`flex items-start gap-2 rounded-2xl border bg-kartu px-3 py-2.5 transition-[border-color,box-shadow] duration-200 sm:px-3.5 ${tinggi ? "min-h-23 sm:min-h-19" : "min-h-11.5"} ${aktif ? "border-tautan ring-3 ring-utama/40" : "border-garis-tegas"}`}
       >
         <p className={`min-w-0 flex-1 ${tinggi ? "" : "truncate"}`}>

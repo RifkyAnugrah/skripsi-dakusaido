@@ -1,5 +1,6 @@
 "use client";
 
+import { SKRIP_INTRO } from "@/lib/intro";
 import { SKRIP_TEMA } from "@/lib/tema";
 
 /** Hanya dijalankan dari HTML awal; di browser tipenya diganti supaya React tidak memperingatkan. */
@@ -8,7 +9,7 @@ export function SkripTema() {
     <script
       type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
       suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }}
+      dangerouslySetInnerHTML={{ __html: `${SKRIP_TEMA};${SKRIP_INTRO}` }}
     />
   );
 }

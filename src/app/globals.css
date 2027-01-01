@@ -466,6 +466,113 @@ body {
   }
 }
 
+/* ---------- Beranda ---------- */
+
+/* Menutup Beranda pada kunjungan pertama sampai intronya siap; terbuka sendiri bila intronya gagal dimuat. */
+html[data-intro]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-latar);
+  animation: buka-tirai 0.3s 6s forwards;
+  animation-delay: 6s !important;
+}
+
+@keyframes buka-tirai {
+  to {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
+
+/*
+ * Pesawat kertas berangkat dari mesin lembar di detik 4,6 dan melintasi enam tahap dalam 5 detik.
+ * Satu putaran peta sama dengan tiga putaran mesin, jadi pesawatnya selalu berangkat bersamaan.
+ */
+.melintas {
+  opacity: 0;
+  animation: melintas-baris 15s linear 4.6s infinite;
+}
+
+.lintasan[data-baris="2"] > .melintas {
+  animation-delay: 7.1s;
+}
+
+@media (width >= 64rem) {
+  .melintas {
+    animation-name: melintas;
+  }
+}
+
+@keyframes melintas-baris {
+  0% {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  16.66% {
+    opacity: 1;
+    transform: none;
+  }
+  16.67%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes melintas {
+  0% {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  33.33% {
+    opacity: 1;
+    transform: none;
+  }
+  33.34%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+/* Bulatan tahap melompat saat pesawatnya lewat di belakangnya; `--urut` nomor tahapnya dari nol. */
+.dilewati {
+  animation: dilewati 15s calc(4.45s + (var(--urut) + 0.5) * 0.8333s) infinite;
+}
+
+@keyframes dilewati {
+  0%,
+  4.4%,
+  100% {
+    transform: none;
+  }
+  1.2% {
+    transform: translateY(-8px) rotate(-7deg);
+  }
+  2.4% {
+    transform: translateY(0) scale(1.07, 0.93);
+  }
+  3.4% {
+    transform: translateY(-2px) rotate(3deg);
+  }
+}
+
+/* `!important` karena gaya mesinnya dimuat belakangan. */
+[data-jeda="true"] :is(.mesin *, .melintas, .dilewati, .denyut) {
+  animation-play-state: paused !important;
+}
+
+/* Ikon di daftar Beranda muncul sedikit setelah barisnya. */
+.daftar-muncul .ikon-baris {
+  animation: bintang-muncul 0.45s var(--ease-gigi) calc(var(--urut) * 50ms + 120ms) backwards;
+}
+
+.daftar-muncul:is([data-keadaan="tunggu"], [data-keadaan="selesai"]) .ikon-baris {
+  animation: none;
+}
+
 /* ---------- Roda gigi progres ---------- */
 
 .roda-garis {

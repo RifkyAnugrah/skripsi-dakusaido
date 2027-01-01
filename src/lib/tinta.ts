@@ -11,7 +11,7 @@ export type Goresan = {
   skala: number;
   mulai: number;
   lama: number;
-  /** Pemilik tanda tangan, paraf, atau stempel ini, untuk daftar di panduan. */
+  /** Pemilik tulisan, tanda tangan, paraf, atau stempel ini, untuk daftar di panduan dan di beranda. */
   oleh?: string;
   /** Hanya untuk lingkaran penunjuk: tulisan di bawahnya. */
   label?: string;
@@ -44,7 +44,7 @@ export const TANDA_TANGAN = [
 ];
 
 /** Paraf karangan dalam kotak kira-kira 30 x 20. */
-const PARAF = [
+export const PARAF = [
   "M3 16C6 3 12 1 13 8C14 17 6 21 8 14C12 5 20 5 20 12C20 19 26 14 31 6",
   "M4 5C3 16 10 21 14 10C16 2 19 13 16 20C14 14 24 8 30 10",
 ];
@@ -91,8 +91,8 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     waktu += lama + jeda;
   };
   const teks = halaman.filter((e) => e.k === "teks");
-  const tulis = (x: number, y: number, lebar: number, benih: number) => {
-    for (const k of tulisan(lebar, benih)) gores(k.d, x + k.x, y, 1, 80);
+  const tulis = (oleh: string, x: number, y: number, lebar: number, benih: number) => {
+    for (const k of tulisan(lebar, benih)) gores(k.d, x + k.x, y, 1, 80, 0, oleh);
   };
   /** `y` adalah garis dasar nama; tanda tangan berada di ruang kosong di atasnya. */
   const tandaTangan = (oleh: string, nama: string, i: number, skala = 0.95) => {
@@ -108,22 +108,24 @@ export function tintaUntuk(lembar: Lembar, halaman: Halaman): Goresan[] {
     const kepala = teks.find((e) => e.teks === "Paraf");
     for (let i = 0; kepala && i < 3; i++) {
       const y = kepala.y + 40 + i * 46;
-      tulis(98, y, 74, 11 + i);
-      tulis(192, y, 255, 31 + i);
-      tulis(192, y + 16, [150, 210, 120][i], 71 + i);
-      gores(PARAF[0], 494, y - 12, 1.25, 420, 120);
+      const oleh = `Catatan dan paraf bimbingan ke-${i + 1}`;
+      tulis(oleh, 98, y, 74, 11 + i);
+      tulis(oleh, 192, y, 255, 31 + i);
+      tulis(oleh, 192, y + 16, [150, 210, 120][i], 71 + i);
+      gores(PARAF[0], 494, y - 12, 1.25, 420, 120, oleh);
     }
     tandaTangan("Pembimbing I", CONTOH.pembimbing1Nama, 0, 0.75);
     return goresan;
   }
 
   if (lembar.jenis === "rekap") {
-    lembar.bagian.forEach((_, i) => {
+    lembar.bagian.forEach((bagian, i) => {
+      const oleh = `Saran untuk ${bagian}`;
       const nomor = teks.find((e) => e.teks === `${i + 1}.`);
       if (!nomor) return;
-      tulis(326, nomor.y - 14, 190, 17 + i);
-      tulis(326, nomor.y + 6, 196, 43 + i);
-      tulis(326, nomor.y + 26, [120, 80, 150][i % 3], 89 + i);
+      tulis(oleh, 326, nomor.y - 14, 190, 17 + i);
+      tulis(oleh, 326, nomor.y + 6, 196, 43 + i);
+      tulis(oleh, 326, nomor.y + 26, [120, 80, 150][i % 3], 89 + i);
     });
     return goresan;
   }

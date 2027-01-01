@@ -5,6 +5,7 @@ import { Jendela, type Adegan } from "./adegan-bagian";
 import { ADEGAN_AKUN_SIMPEL } from "./adegan-akun-simpel";
 import { ADEGAN_BEBAS_LAB } from "./adegan-bebas-lab";
 import { ADEGAN_BERITA_ACARA } from "./adegan-berita-acara";
+import { ADEGAN_BERKAS_PROPOSAL } from "./adegan-berkas-proposal";
 import { ADEGAN_DAFTAR_SEMINAR } from "./adegan-daftar-seminar";
 import { ADEGAN_FINALISASI_AWAL } from "./adegan-finalisasi-awal";
 import { ADEGAN_KIRIM_UNDANGAN } from "./adegan-kirim-undangan";
@@ -29,6 +30,7 @@ const PERAGAAN: Record<KodePeragaan, Peragaan> = {
   "sk-pembimbing": { judul: "Cara mengunduh SK Pembimbing", alamat: "my-sams.ftunm.com", adegan: ADEGAN_SK_PEMBIMBING },
   "finalisasi-awal": { judul: "Cara mengajukan finalisasi nilai awal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_FINALISASI_AWAL },
   "daftar-proposal": { judul: "Cara mendaftar seminar proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_DAFTAR_SEMINAR.proposal },
+  "berkas-proposal": { judul: "Contoh berkas seminar proposal", adegan: ADEGAN_BERKAS_PROPOSAL, tombol: "Lihat contoh berkas" },
   "daftar-hasil": { judul: "Cara mendaftar seminar hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_DAFTAR_SEMINAR.hasil },
   "undangan-proposal": { judul: "Cara mengunduh undangan proposal", alamat: "my-sams.ftunm.com", adegan: ADEGAN_UNDANGAN.proposal },
   "undangan-hasil": { judul: "Cara mengunduh undangan hasil", alamat: "my-sams.ftunm.com", adegan: ADEGAN_UNDANGAN.hasil },

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 
 const KURANGI_GERAK = "(prefers-reduced-motion: reduce)";
 
@@ -15,6 +15,18 @@ export function useKurangiGerak(): boolean {
     gerakDikurangi,
     () => true,
   );
+}
+
+/** Benar selama `bagian` dari elemennya terlihat di layar. */
+export function useTerlihat(elemen: RefObject<HTMLElement | null>, bagian = 0, awal = false): boolean {
+  const [terlihat, setTerlihat] = useState(awal);
+  useEffect(() => {
+    if (!elemen.current) return;
+    const pengamat = new IntersectionObserver(([e]) => setTerlihat(e.isIntersecting), { threshold: bagian });
+    pengamat.observe(elemen.current);
+    return () => pengamat.disconnect();
+  }, [elemen, bagian]);
+  return terlihat;
 }
 
 /** Memicu gerakan ikon di dalam tombol sekali saat ditekan. */

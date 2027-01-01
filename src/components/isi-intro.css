@@ -1,0 +1,174 @@
+/*
+ * Gerakan di isi-intro.tsx. `data-adegan` di dialognya menentukan letak kertas: 0 memencar di sekitar
+ * logo, 1 berantakan, 2 urut dan tercentang, 3 dan seterusnya masuk ke mesin.
+ */
+html:has(.intro[open]:not(.intro-naik)) {
+  overflow: hidden;
+}
+
+.intro-naik {
+  animation: intro-naik 0.55s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+
+@keyframes intro-naik {
+  to { transform: translateY(-100%); }
+}
+
+/* Selebar mungkin, tetapi menyisakan tinggi untuk tulisan dan tombolnya. */
+.intro-gambar {
+  --tinggi: max(9rem, min(50dvh, 100dvh - 20rem));
+  width: min(100%, 34rem, var(--tinggi) * 480 / 340);
+}
+
+.intro-waktu {
+  animation: intro-waktu linear;
+}
+
+@keyframes intro-waktu {
+  from { transform: scaleX(0); }
+}
+
+.intro-tulisan {
+  animation: intro-tulisan 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes intro-tulisan {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.intro-lapis {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+
+  &[data-tampil="true"] {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.25s;
+  }
+}
+
+.intro-logo {
+  animation: intro-logo 0.8s var(--ease-gigi) 0.15s backwards;
+}
+
+@keyframes intro-logo {
+  from {
+    opacity: 0;
+    transform: translateY(-90px) scale(0.5) rotate(-12deg);
+  }
+}
+
+.intro-kertas {
+  --x: var(--x0);
+  --y: var(--y0);
+  --r: var(--r0);
+  --s: 0.82;
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
+  transition:
+    transform 0.85s cubic-bezier(0.34, 1.25, 0.5, 1) calc(var(--urut) * 45ms),
+    opacity 0.3s calc(var(--urut) * 45ms);
+}
+
+.intro[data-adegan="0"] .intro-kertas {
+  animation: intro-pencar 0.9s var(--ease-gigi) calc(0.75s + var(--urut) * 60ms) backwards;
+}
+
+@keyframes intro-pencar {
+  from {
+    opacity: 0;
+    transform: translate(240px, 170px) scale(0.2);
+  }
+}
+
+.intro[data-adegan="1"] .intro-kertas {
+  --x: var(--x1);
+  --y: var(--y1);
+  --r: var(--r1);
+  --s: 1;
+}
+
+.intro[data-adegan="2"] .intro-kertas {
+  --x: var(--x2);
+  --y: var(--y2);
+  --r: var(--r2);
+  --s: 1.08;
+}
+
+.intro:is([data-adegan="3"], [data-adegan="4"], [data-adegan="5"]) .intro-kertas {
+  --x: 70px;
+  --y: 150px;
+  --r: 40deg;
+  --s: 0.1;
+  opacity: 0;
+}
+
+.intro-goyang {
+  animation: intro-melayang 3.2s ease-in-out calc(var(--urut) * -0.7s) infinite alternate;
+}
+
+@keyframes intro-melayang {
+  from { transform: translateY(-4px) rotate(-1.5deg); }
+  to { transform: translateY(5px) rotate(1.5deg); }
+}
+
+.intro[data-adegan="1"] .intro-goyang {
+  animation: intro-gelisah 0.42s ease-in-out calc(var(--urut) * -0.13s) infinite alternate;
+}
+
+@keyframes intro-gelisah {
+  from { transform: translate(-3px, 2px) rotate(-4deg); }
+  to { transform: translate(3px, -3px) rotate(4deg); }
+}
+
+.intro[data-adegan="2"] .intro-goyang {
+  animation: none;
+}
+
+.intro-cek {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.intro[data-adegan="2"] .intro-cek {
+  opacity: 1;
+  animation: centang 0.35s var(--ease-gigi) calc(1.2s + var(--urut) * 0.3s) backwards;
+}
+
+.intro-tanya {
+  opacity: 0;
+  transition: opacity 0.3s;
+
+  & text {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: intro-tanya 1.1s ease-in-out calc(var(--urut) * -0.4s) infinite alternate;
+  }
+}
+
+.intro[data-adegan="1"] .intro-tanya {
+  opacity: 1;
+  transition-delay: 0.6s;
+}
+
+@keyframes intro-tanya {
+  from { transform: rotate(-14deg) scale(0.9); }
+  to { transform: rotate(14deg) scale(1.1); }
+}
+
+.intro-keliling {
+  animation: intro-keliling 7s linear infinite;
+}
+
+@keyframes intro-keliling {
+  to { transform: rotate(360deg); }
+}
+
+/* Yang baru masuk tetap berjalan sampai selesai, supaya tulisan dan logonya tidak berhenti setengah terlihat. */
+.intro[data-jeda="true"] :not(.intro-tulisan, .intro-logo) {
+  animation-play-state: paused !important;
+}

@@ -2,6 +2,12 @@ import { garisIkon } from "./ikon-peta";
 
 const garis = { ...garisIkon, className: "size-5 shrink-0" } as const;
 
+/** Pesawat kertas yang menghadap kanan atas, di kotak 24 x 24. */
+/** Penunjuk tetikus; ujungnya di titik nol. */
+export const JALUR_KURSOR = "M0 0v14.5l3.6-3.3 2.5 5.6 2.7-1.2-2.5-5.5h4.9Z";
+
+export const JALUR_PESAWAT = "M21 3 3 10l7 4 4 7zM21 3 10 14";
+
 export const IkonCetak = () => (
   <svg {...garis}>
     <path d="M7 8V3h10v5M7 17H4V8h16v9h-3M7 13h10v8H7z" />
@@ -31,7 +37,7 @@ export const IkonWa = () => (
 export const IkonKirimWa = () => (
   <span className="relative shrink-0">
     <svg {...garis} className="pesawat absolute inset-0 size-5">
-      <path d="M21 3 3 10l7 4 4 7zM21 3 10 14" />
+      <path d={JALUR_PESAWAT} />
     </svg>
     <IkonWa />
   </span>

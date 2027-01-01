@@ -1,0 +1,232 @@
+/*
+ * Gerakan mesin-lembar.tsx. Satu putaran (`--lama`): kertas maju satu pos sampai 20%, lalu semua
+ * pos bekerja bersamaan. Kertas yang selesai di satu pos sama persis dengan yang berangkat ke pos
+ * berikutnya, jadi ulangannya tidak terlihat. Ukurannya mengikuti satuan viewBox.
+ */
+.mesin {
+  --lama: 5s;
+  --dorong: cubic-bezier(0.5, 0, 0.25, 1);
+
+  & :is(
+      .maju, .condong, .keluar, .teken, .tertekan, .tercap, .lipat, .lipatan, .gerak-pena, .gerak-stempel,
+      .hentak, .lepas, .jejak, .jejak-maju, .ketik, .lampu, .alur, .gulir, .roda-kiri, .roda-kanan
+    ) {
+    animation: var(--gerak) var(--lama) linear infinite;
+  }
+
+  & .maju { --gerak: mesin-maju; }
+  & .condong { --gerak: mesin-condong; }
+  & .keluar { --gerak: mesin-keluar; }
+  & .teken { --gerak: mesin-teken; }
+  & .tertekan { --gerak: mesin-tertekan; }
+  & .tercap { --gerak: mesin-tercap; }
+  & .alur { --gerak: mesin-alur; }
+  & .gulir { --gerak: mesin-gulir; }
+  & .roda-kiri { --gerak: mesin-roda-kiri; }
+  & .roda-kanan { --gerak: mesin-roda-kanan; }
+  & .lampu { --gerak: mesin-lampu; }
+  & .hentak { --gerak: mesin-hentak; opacity: 0; }
+  & .ketik { transform-box: fill-box; transform-origin: left center; }
+  & .ketik-1 { --gerak: mesin-ketik-1; }
+  & .ketik-2 { --gerak: mesin-ketik-2; }
+  & .gerak-pena { --gerak: mesin-pena; transform: translate(34px, -84px); }
+  & .gerak-stempel { --gerak: mesin-stempel; transform: translateY(-82px); }
+
+  /* Tanpa animasi, lembar terakhir sudah jadi pesawat yang sedang terbang. */
+  & .lipat { --gerak: mesin-lipat; transform-origin: 0 -47px; opacity: 0; }
+  & .lipatan { --gerak: mesin-lipatan; }
+  & .lepas { --gerak: mesin-lepas; transform: translate(27.3px, -119.9px) rotate(-385deg); }
+  & .jejak { --gerak: mesin-jejak; opacity: 0.7; }
+  & .jejak-maju { --gerak: mesin-jejak-maju; stroke-dashoffset: 0.25; }
+
+  & .awan { animation: mesin-awan 11s ease-in-out infinite alternate; }
+  & .kelip { animation: mesin-kelip 2.8s ease-in-out infinite; }
+  & .sinar { animation: putar 36s linear infinite; }
+}
+
+@keyframes mesin-maju {
+  0% { transform: translateX(-120px); animation-timing-function: var(--dorong); }
+  20%, 100% { transform: none; }
+}
+
+@keyframes mesin-condong {
+  0% { transform: none; }
+  6% { transform: rotate(-4deg); }
+  18% { transform: rotate(3deg); }
+  22% { transform: rotate(-1deg); }
+  25%, 100% { transform: none; }
+}
+
+@keyframes mesin-alur {
+  0% { stroke-dashoffset: 0; animation-timing-function: var(--dorong); }
+  20%, 100% { stroke-dashoffset: -120; }
+}
+
+@keyframes mesin-gulir {
+  0% { transform: none; animation-timing-function: var(--dorong); }
+  20%, 100% { transform: rotate(2turn); }
+}
+
+/* Enam gigi tiap putaran di kedua roda: 6 x 30 derajat dan 6 x 45 derajat. */
+@keyframes mesin-roda-kiri {
+  0% { transform: none; animation-timing-function: var(--dorong); }
+  20%, 24% { transform: rotate(60deg); }
+  62%, 100% { transform: rotate(180deg); }
+}
+
+@keyframes mesin-roda-kanan {
+  0% { transform: none; animation-timing-function: var(--dorong); }
+  20%, 24% { transform: rotate(-90deg); }
+  62%, 100% { transform: rotate(-270deg); }
+}
+
+@keyframes mesin-ketik-1 {
+  0%, 3% { transform: scaleX(0); animation-timing-function: steps(7); }
+  13%, 96% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes mesin-ketik-2 {
+  0%, 13% { transform: scaleX(0); animation-timing-function: steps(5); }
+  22%, 96% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes mesin-lampu {
+  0%, 24%, 32%, 40%, 48%, 56%, 64%, 100% { opacity: 0.25; }
+  28%, 36%, 44%, 52%, 60% { opacity: 1; }
+}
+
+/* Kertas turun sebaris demi sebaris, lalu jatuh ke ban. */
+@keyframes mesin-keluar {
+  0%, 24% { transform: translateY(-120px); }
+  32% { transform: translateY(-100px); }
+  34% { transform: translateY(-96px); }
+  42% { transform: translateY(-74px); }
+  44% { transform: translateY(-70px); }
+  52% { transform: translateY(-48px); }
+  54% { transform: translateY(-44px); }
+  62% { transform: translateY(-24px); animation-timing-function: ease-in; }
+  67% { transform: none; animation-timing-function: ease-out; }
+  70% { transform: translateY(-4px); animation-timing-function: ease-in; }
+  73%, 100% { transform: none; }
+}
+
+@keyframes mesin-teken {
+  0%, 26% { stroke-dashoffset: 1; opacity: 0; }
+  26.5% { opacity: 1; }
+  50%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+/* Titik 26% sampai 50% diambil dari jalur tanda tangannya, berjarak sama. */
+@keyframes mesin-pena {
+  0%, 20% { transform: translate(34px, -84px); animation-timing-function: ease-in-out; }
+  26% { transform: translate(-12.3px, -19.7px); }
+  27.7% { transform: translate(-10.4px, -26px); }
+  29.4% { transform: translate(-6.3px, -29.8px); }
+  31.1% { transform: translate(-5.9px, -23.4px); }
+  32.9% { transform: translate(-9.1px, -18px); }
+  34.6% { transform: translate(-7.3px, -23.3px); }
+  36.3% { transform: translate(-1.3px, -25.5px); }
+  38% { transform: translate(0.5px, -21.1px); }
+  39.7% { transform: translate(3.7px, -22.7px); }
+  41.4% { transform: translate(6.6px, -23.3px); }
+  43.1% { transform: translate(9.4px, -21.9px); }
+  44.9% { transform: translate(13.3px, -25px); }
+  46.6% { transform: translate(16.2px, -21.8px); }
+  48.3% { transform: translate(21.6px, -25.4px); }
+  50% { transform: translate(27.2px, -29px); animation-timing-function: ease-out; }
+  58% { transform: translate(34px, -84px); animation-timing-function: ease-in-out; }
+  79% { transform: translate(34px, -88px); animation-timing-function: ease-in-out; }
+  100% { transform: translate(34px, -84px); }
+}
+
+@keyframes mesin-stempel {
+  0%, 24% { transform: translateY(-82px); animation-timing-function: ease-out; }
+  32% { transform: translateY(-90px); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.7); }
+  37%, 41% { transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1); }
+  52%, 100% { transform: translateY(-82px); }
+}
+
+@keyframes mesin-tercap {
+  0%, 36.9% { opacity: 0; }
+  37%, 100% { opacity: 1; }
+}
+
+@keyframes mesin-tertekan {
+  0%, 36.5% { transform: none; }
+  38% { transform: scale(1.03, 0.94); }
+  42% { transform: scale(0.99, 1.02); }
+  46%, 100% { transform: none; }
+}
+
+@keyframes mesin-hentak {
+  0%, 36.5% { opacity: 0; transform: scale(0.85); }
+  38% { opacity: 1; animation-timing-function: ease-out; }
+  46%, 100% { opacity: 0; transform: scale(1.12); }
+}
+
+/* Sudut atas dilipat ke tengah, lalu kertasnya menyempit dan berganti jadi pesawat. */
+@keyframes mesin-lipat {
+  0%, 23% { opacity: 1; transform: none; clip-path: polygon(0% 0%, 50% 0%, 100% 0%, 100% 100%, 0% 100%); }
+  31% { transform: none; clip-path: polygon(0% 35%, 50% 0%, 100% 35%, 100% 100%, 0% 100%); animation-timing-function: ease-in; }
+  39% { opacity: 1; transform: rotate(40deg) scale(0.5); clip-path: polygon(20% 60%, 50% 0%, 80% 60%, 70% 100%, 30% 100%); }
+  41%, 100% { opacity: 0; transform: rotate(45deg) scale(0.42); clip-path: polygon(20% 60%, 50% 0%, 80% 60%, 70% 100%, 30% 100%); }
+}
+
+@keyframes mesin-lipatan {
+  0%, 25% { opacity: 0; }
+  31%, 100% { opacity: 1; }
+}
+
+/* Dua puluh titik berjarak sama di sepanjang JALUR_LEPAS; makin jauh makin cepat. */
+@keyframes mesin-lepas {
+  0%, 38% { opacity: 0; transform: translate(0, -50px) rotate(-40deg) scale(0.5); }
+  41% { opacity: 1; animation-timing-function: ease-out; }
+  46% { transform: translate(0, -50px) rotate(0deg) scale(1.12); }
+  50% { transform: translate(0, -50px) rotate(-6deg); }
+  54.7% { transform: translate(11.7px, -62.7px) rotate(-5deg); }
+  57.8% { transform: translate(20.4px, -77.4px) rotate(-29deg); }
+  60.6% { transform: translate(23px, -94.4px) rotate(-44deg); }
+  63.2% { transform: translate(20.3px, -111.3px) rotate(-70deg); }
+  65.6% { transform: translate(9.2px, -124.3px) rotate(-97deg); }
+  67.8% { transform: translate(-6.2px, -131.8px) rotate(-125deg); }
+  70% { transform: translate(-22.8px, -128.2px) rotate(-161deg); }
+  72.1% { transform: translate(-36.6px, -118px) rotate(-186deg); }
+  74.2% { transform: translate(-40.7px, -101.7px) rotate(-228deg); }
+  76.2% { transform: translate(-35.6px, -85.5px) rotate(-266deg); }
+  78.1% { transform: translate(-20.5px, -77.7px) rotate(-303deg); }
+  80% { transform: translate(-3.7px, -79.8px) rotate(-343deg); }
+  81.9% { transform: translate(9.7px, -90.6px) rotate(-361deg); }
+  83.7% { transform: translate(20.1px, -104.2px) rotate(-374deg); }
+  85.5% { transform: translate(27.3px, -119.9px) rotate(-385deg); }
+  87.2% { transform: translate(32.4px, -136.4px) rotate(-390deg); }
+  89% { transform: translate(36.8px, -153.1px) rotate(-392deg); }
+  90.7% { opacity: 1; transform: translate(40.2px, -170px) rotate(-395deg); }
+  92.3% { transform: translate(43.2px, -187px) rotate(-396deg); }
+  94%, 100% { opacity: 0; transform: translate(46px, -204px) rotate(-395deg); }
+}
+
+@keyframes mesin-jejak {
+  0%, 50% { opacity: 0; }
+  54%, 88% { opacity: 0.7; }
+  98%, 100% { opacity: 0; }
+}
+
+@keyframes mesin-jejak-maju {
+  0%, 50% { stroke-dashoffset: 1; }
+  57.8% { stroke-dashoffset: 0.9; }
+  65.6% { stroke-dashoffset: 0.75; }
+  76.2% { stroke-dashoffset: 0.5; }
+  85.5% { stroke-dashoffset: 0.25; }
+  94%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes mesin-awan {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(14px); }
+}
+
+@keyframes mesin-kelip {
+  50% { opacity: 0.2; }
+}
