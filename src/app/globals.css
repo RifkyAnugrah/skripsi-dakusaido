@@ -1159,34 +1159,14 @@ main {
 
 /* ---------- Sapuan ganti tema ---------- */
 
-/* Lingkaran dan cincinnya digerakkan dari pilih-tema.tsx; di sini hanya mematikan pudar bawaan browser. */
-:root[data-sapuan]::view-transition-old(root),
-:root[data-sapuan]::view-transition-new(root),
-:root[data-sapuan]::view-transition-group(cincin-sapuan),
-:root[data-sapuan]::view-transition-new(cincin-sapuan) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
-/* Cincinnya dilukis pada lapisan milik browser, bukan pada elemennya, supaya tidak pernah tampak di halaman. */
-:root[data-sapuan]::view-transition-group(cincin-sapuan) {
-  background: var(--color-utama);
-  mask-image: radial-gradient(
-    closest-side,
-    transparent calc(100% - 18px),
-    #000 calc(100% - 5px),
-    transparent 100%
-  );
-  mask-repeat: no-repeat;
-  mask-size: 0 0;
-}
-
-/* Kotak kosong penuh layar; hanya memberi tempat bagi cincin selama sapuan. */
-.cincin-sapuan {
-  view-transition-name: cincin-sapuan;
+/* Lingkaran warna tema baru; digerakkan dari pilih-tema.tsx dengan transform dan opacity saja. */
+.sapuan-tema {
   position: fixed;
-  inset: 0;
+  z-index: 60;
+  border-radius: 50%;
   pointer-events: none;
+  transform: scale(0);
+  will-change: transform, opacity;
 }
 
 /* Tombol tema mengecil saat ditekan, lalu ikon pilihan baru berputar masuk dengan membal. */
