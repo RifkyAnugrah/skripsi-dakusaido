@@ -1159,11 +1159,82 @@ main {
 
 /* ---------- Sapuan ganti tema ---------- */
 
-/* Lingkarannya digerakkan dari pilih-tema.tsx; di sini hanya mematikan pudar bawaan browser. */
+/* Lingkaran dan cincinnya digerakkan dari pilih-tema.tsx; di sini hanya mematikan pudar bawaan browser. */
 :root[data-sapuan]::view-transition-old(root),
-:root[data-sapuan]::view-transition-new(root) {
+:root[data-sapuan]::view-transition-new(root),
+:root[data-sapuan]::view-transition-group(cincin-sapuan),
+:root[data-sapuan]::view-transition-new(cincin-sapuan) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* Cincinnya dilukis pada lapisan milik browser, bukan pada elemennya, supaya tidak pernah tampak di halaman. */
+:root[data-sapuan]::view-transition-group(cincin-sapuan) {
+  background: var(--color-utama);
+  mask-image: radial-gradient(
+    closest-side,
+    transparent calc(100% - 18px),
+    #000 calc(100% - 5px),
+    transparent 100%
+  );
+  mask-repeat: no-repeat;
+  mask-size: 0 0;
+}
+
+/* Kotak kosong penuh layar; hanya memberi tempat bagi cincin selama sapuan. */
+.cincin-sapuan {
+  view-transition-name: cincin-sapuan;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Tombol tema mengecil saat ditekan, lalu ikon pilihan baru berputar masuk dengan membal. */
+.pilihan-tema {
+  transition:
+    color 0.25s,
+    scale 0.15s ease-out;
+
+  &:active {
+    scale: 0.92;
+  }
+
+  & svg {
+    transition: scale 0.2s;
+  }
+
+  &:has(:checked) svg {
+    animation: ikon-tema 0.6s var(--ease-gigi);
+  }
+
+  &[data-tema-ikon="terang"]:has(:checked) svg {
+    animation-name: ikon-matahari;
+  }
+
+  &[data-tema-ikon="gelap"]:has(:checked) svg {
+    animation-name: ikon-bulan;
+  }
+}
+
+@keyframes ikon-tema {
+  from {
+    translate: 0 6px;
+    scale: 0.5;
+  }
+}
+
+@keyframes ikon-matahari {
+  from {
+    rotate: -120deg;
+    scale: 0.3;
+  }
+}
+
+@keyframes ikon-bulan {
+  from {
+    rotate: 70deg;
+    scale: 0.3;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
