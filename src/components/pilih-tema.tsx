@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { KUNCI_TEMA, WARNA_KEPALA, type Tema } from "@/lib/tema";
 
 const pendengar = new Set<() => void>();
@@ -14,7 +15,7 @@ function pasang(tema: string | null) {
   kabari();
 }
 
-function ubahTema(tema: Tema) {
+function simpanTema(tema: Tema) {
   pasang(tema);
   try {
     if (tema === "perangkat") localStorage.removeItem(KUNCI_TEMA);
@@ -22,6 +23,45 @@ function ubahTema(tema: Tema) {
   } catch {
     // Penyimpanan diblokir: temanya tetap berubah sampai halaman ditutup.
   }
+}
+
+/** Apakah layar benar-benar gelap dengan tema ini; "perangkat" mengikuti pengaturan HP atau laptop. */
+const tampakGelap = (tema: Tema) =>
+  tema === "gelap" || (tema === "perangkat" && matchMedia("(prefers-color-scheme: dark)").matches);
+
+/**
+ * Ganti tema dengan sapuan: tampilan baru melebar dalam lingkaran dari tombol yang ditekan.
+ * Tanpa animasi bila warnanya tidak berubah, gerakan dikurangi di perangkat, atau browser belum mendukung.
+ */
+function ubahTema(tema: Tema, asal: Element | null) {
+  const akar = document.documentElement;
+  const bisa =
+    asal &&
+    "startViewTransition" in document &&
+    tampakGelap(baca()) !== tampakGelap(tema) &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!bisa) {
+    simpanTema(tema);
+    return;
+  }
+
+  const kotak = asal.getBoundingClientRect();
+  const x = kotak.left + kotak.width / 2;
+  const y = kotak.top + kotak.height / 2;
+  // Jarak ke sudut layar terjauh, supaya lingkarannya menutup seluruh layar.
+  const jari = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  akar.dataset.sapuan = "";
+  const transisi = document.startViewTransition(() => flushSync(() => simpanTema(tema)));
+  transisi.ready
+    .then(() =>
+      akar.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {});
+  transisi.finished.finally(() => delete akar.dataset.sapuan);
 }
 
 /** Tab lain yang sedang terbuka ikut berganti tema. */
@@ -112,7 +152,7 @@ export function PilihTema() {
               name="tema"
               className="sr-only"
               checked={tema === t.kode}
-              onChange={() => ubahTema(t.kode)}
+              onChange={(e) => ubahTema(t.kode, e.currentTarget.closest("label"))}
             />
             {t.ikon}
             {t.label}

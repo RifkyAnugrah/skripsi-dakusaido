@@ -1157,6 +1157,15 @@ main {
   }
 }
 
+/* ---------- Sapuan ganti tema ---------- */
+
+/* Lingkarannya digerakkan dari pilih-tema.tsx; di sini hanya mematikan pudar bawaan browser. */
+:root[data-sapuan]::view-transition-old(root),
+:root[data-sapuan]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .roda,
   .ikon-roda {
