@@ -1159,14 +1159,36 @@ main {
 
 /* ---------- Sapuan ganti tema ---------- */
 
-/* Lingkaran warna tema baru; digerakkan dari pilih-tema.tsx dengan transform dan opacity saja. */
-.sapuan-tema {
-  position: fixed;
-  z-index: 60;
+/* Lingkarannya digerakkan dari pilih-tema.tsx; di sini hanya mematikan pudar bawaan browser. */
+:root[data-sapuan]::view-transition-old(root),
+:root[data-sapuan]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Riak biru yang melebar dan memudar dari tengah tombol tema yang ditekan. */
+.riak-tema {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem 0 0 -1.375rem;
+  border: 2px solid var(--color-utama);
   border-radius: 50%;
   pointer-events: none;
-  transform: scale(0);
-  will-change: transform, opacity;
+  animation: riak-tema 0.55s ease-out forwards;
+}
+
+@keyframes riak-tema {
+  from {
+    scale: 0.3;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.8;
+    opacity: 0;
+  }
 }
 
 /* Tombol tema mengecil saat ditekan, lalu ikon pilihan baru berputar masuk dengan membal. */

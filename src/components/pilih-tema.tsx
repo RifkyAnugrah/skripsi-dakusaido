@@ -11,11 +11,6 @@ const kabari = () => pendengar.forEach((f) => f());
 
 const baca = (): Tema => (document.documentElement.dataset.tema as Tema | undefined) ?? "perangkat";
 
-/** Pilihan yang sudah ditekan tetapi warnanya masih menunggu sapuan selesai. */
-let tertunda: Tema | undefined;
-/** Yang ditampilkan tombol tema: pilihan baru langsung tampak walau warnanya belum berganti. */
-const bacaPilihan = (): Tema => tertunda ?? baca();
-
 function pasang(tema: string | null) {
   if (tema === "terang" || tema === "gelap") document.documentElement.dataset.tema = tema;
   else delete document.documentElement.dataset.tema;
@@ -36,23 +31,19 @@ function simpanTema(tema: Tema) {
 const tampakGelap = (tema: Tema) =>
   tema === "gelap" || (tema === "perangkat" && matchMedia("(prefers-color-scheme: dark)").matches);
 
-/** Warna latar tiap tema; sama dengan --color-latar di globals.css. */
-const WARNA_LATAR = { terang: "#f3f6f9", gelap: "#14181e" };
-
-let giliran = 0;
+const LAMA_SAPUAN = 600;
+/** Cepat di awal lalu melambat halus, supaya terasa langsung menanggapi ketukan. */
+const GERAK_SAPUAN = "cubic-bezier(0.25, 1, 0.5, 1)";
 
 /**
- * Ganti tema dengan sapuan: lingkaran berwarna latar tema baru melebar dari tombol yang ditekan
- * sampai menutup layar, warnanya berganti di baliknya, lalu lingkarannya memudar.
- * Hanya transform dan opacity yang digerakkan, supaya tetap mulus di HP.
- * Tanpa animasi bila warnanya tidak berubah atau gerakan dikurangi di perangkat.
+ * Ganti tema dengan sapuan: tampilan baru terbuka dalam lingkaran yang melebar dari tombol yang
+ * ditekan. Hanya satu lapisan yang digerakkan, supaya tetap ringan di HP. Tanpa animasi bila
+ * warnanya tidak berubah, gerakan dikurangi di perangkat, atau browser belum mendukung.
  */
 function ubahTema(tema: Tema, asal: Element | null) {
-  const ke = ++giliran;
-  document.querySelectorAll(".sapuan-tema").forEach((e) => e.remove());
-  const gelap = tampakGelap(tema);
-  if (!asal || gelap === tampakGelap(baca()) || gerakDikurangi()) {
-    tertunda = undefined;
+  const akar = document.documentElement;
+  const bisa = asal && "startViewTransition" in document && tampakGelap(baca()) !== tampakGelap(tema) && !gerakDikurangi();
+  if (!bisa) {
     simpanTema(tema);
     return;
   }
@@ -63,32 +54,27 @@ function ubahTema(tema: Tema, asal: Element | null) {
   // Jarak ke sudut layar terjauh, supaya lingkarannya menutup seluruh layar.
   const jari = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
 
-  const bulatan = document.createElement("div");
-  bulatan.className = "sapuan-tema";
-  Object.assign(bulatan.style, {
-    width: `${2 * jari}px`,
-    height: `${2 * jari}px`,
-    left: `${x - jari}px`,
-    top: `${y - jari}px`,
-    background: gelap ? WARNA_LATAR.gelap : WARNA_LATAR.terang,
-  });
-  // Di dalam pop-up yang terbuka, supaya lingkarannya juga menutup pop-up itu.
-  (asal.closest("dialog[open]") ?? document.body).append(bulatan);
+  akar.dataset.sapuan = "";
+  const transisi = document.startViewTransition(() => flushSync(() => simpanTema(tema)));
+  transisi.ready
+    .then(() =>
+      akar.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${jari}px at ${x}px ${y}px)`] },
+        { duration: LAMA_SAPUAN, easing: GERAK_SAPUAN, pseudoElement: "::view-transition-new(root)" },
+      ),
+    )
+    .catch(() => {});
+  transisi.finished.finally(() => delete akar.dataset.sapuan);
+}
 
-  // Tombolnya langsung menandai pilihan baru selagi lingkarannya melebar.
-  tertunda = tema;
-  kabari();
-
-  bulatan
-    .animate({ transform: ["scale(0)", "scale(1)"] }, { duration: 420, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" })
-    .finished.then(() => {
-      if (ke !== giliran) return;
-      tertunda = undefined;
-      flushSync(() => simpanTema(tema));
-      return bulatan.animate({ opacity: [1, 0] }, { duration: 280, easing: "ease-out", fill: "forwards" }).finished;
-    })
-    .catch(() => {})
-    .finally(() => bulatan.remove());
+/** Riak kecil di tombol yang ditekan; hanya sebesar tombolnya, jadi ringan. */
+function riak(tombol: Element | null) {
+  if (!tombol || gerakDikurangi()) return;
+  const r = document.createElement("span");
+  r.className = "riak-tema";
+  r.setAttribute("aria-hidden", "true");
+  r.addEventListener("animationend", () => r.remove());
+  tombol.append(r);
 }
 
 /** Tab lain yang sedang terbuka ikut berganti tema. */
@@ -147,7 +133,7 @@ const TEMA: { kode: Tema; label: string; ikon: ReactNode }[] = [
   },
 ];
 
-const useTema = () => useSyncExternalStore(dengarkan, bacaPilihan, () => "perangkat" as const);
+const useTema = () => useSyncExternalStore(dengarkan, baca, () => "perangkat" as const);
 
 /** Bilah alamat browser di HP mengikuti tema yang dipilih sendiri. Dipasang di semua halaman. */
 export function WarnaBilah() {
@@ -180,7 +166,11 @@ export function PilihTema() {
               name="tema"
               className="sr-only"
               checked={tema === t.kode}
-              onChange={(e) => ubahTema(t.kode, e.currentTarget.closest("label"))}
+              onChange={(e) => {
+                const tombol = e.currentTarget.closest("label");
+                riak(tombol);
+                ubahTema(t.kode, tombol);
+              }}
             />
             {/* Latar pilihan yang aktif; bergeser dari pilihan lama saat tema berganti. */}
             {tema === t.kode && (
